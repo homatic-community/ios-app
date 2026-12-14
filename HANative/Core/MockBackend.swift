@@ -33,6 +33,8 @@ final class MockBackend {
     @ObservationIgnored var serviceBehavior: ServiceBehavior = .instant
     /// Music Assistant's own API (catalog music screens); nil → MA isn't reachable, the app falls back to HA services.
     @ObservationIgnored var musicAssistant: MusicAssistantMock?
+    /// Cameras whose live stream "plays" (one fixed frame); others show only their still.
+    @ObservationIgnored var liveCameras: Set<String> = []
 
     @ObservationIgnored private var entityHandlers: [Int: (JSON) -> Void] = [:]
     @ObservationIgnored private var templateSubs: [Int: (template: String, entity: String?, handler: (JSON) -> Void)] = [:]
@@ -203,6 +205,25 @@ final class MockBackend {
         }
         return url.absoluteString
     }()
+
+    /// The frame a live camera streams: a night scene with a "LIVE" tag, unlike its still.
+    func liveCameraFrame(_ entityID: String) -> UIImage? {
+        guard liveCameras.contains(entityID) else { return nil }
+        return Self.liveFrame
+    }
+
+    private static let liveFrame = UIGraphicsImageRenderer(size: CGSize(width: 640, height: 360)).image { ctx in
+        let colors = [UIColor(red: 0.05, green: 0.08, blue: 0.16, alpha: 1).cgColor,
+                      UIColor(red: 0.16, green: 0.22, blue: 0.30, alpha: 1).cgColor]
+        let g = CGGradient(colorsSpace: nil, colors: colors as CFArray, locations: [0, 1])!
+        ctx.cgContext.drawLinearGradient(g, start: .zero, end: CGPoint(x: 0, y: 360), options: [])
+        UIColor(red: 0.95, green: 0.85, blue: 0.45, alpha: 0.9).setFill()
+        ctx.cgContext.fill(CGRect(x: 280, y: 150, width: 80, height: 110))  // a lit door
+        UIColor.systemRed.setFill()
+        ctx.cgContext.fillEllipse(in: CGRect(x: 24, y: 24, width: 16, height: 16))
+        NSAttributedString(string: "LIVE", attributes: [.font: UIFont.systemFont(ofSize: 20, weight: .bold),
+                                                         .foregroundColor: UIColor.white]).draw(at: CGPoint(x: 48, y: 19))
+    }
 
     // MARK: - API surface used by HAConnection
 
@@ -638,6 +659,23 @@ final class MockBackend {
                 var p: [String: JSON] = ["s": "heat", "lu": .number(max(t, s))]
                 if attributes {
                     p["a"] = ["current_temperature": .number(measured), "temperature": .number(target), "hvac_action": .string(action)]
+                }
+                pts.append(.object(p))
+                t += step
+            }
+            return pts
+        }
+        if id.hasPrefix("humidifier."), state != "unavailable" {
+            let step = max(600, (span / 144 / 600).rounded(.down) * 600)
+            let baseH = cur["a"]?["current_humidity"]?.double ?? 45
+            let target = cur["a"]?["humidity"]?.double ?? 50
+            var t = (s / step).rounded(.down) * step, pts: [JSON] = []
+            while t <= e {
+                let measured = Self.wave(id, base: baseH, at: t)
+                var p: [String: JSON] = ["s": .string(state), "lu": .number(max(t, s))]
+                if attributes {
+                    p["a"] = ["current_humidity": .number(measured), "humidity": .number(target),
+                              "action": .string(state == "on" && measured < target - 1 ? "humidifying" : "idle")]
                 }
                 pts.append(.object(p))
                 t += step

@@ -96,6 +96,8 @@ final class HAStore {
     /// The native Music screen is offered: MA is loaded and has players.
     var hasMusic: Bool { musicEntryID != nil && !musicPlayers.isEmpty }
     @ObservationIgnored private(set) var music: MusicModel!
+    /// Live camera streams, shared by every view of the same camera.
+    @ObservationIgnored private(set) var cameras: CameraStreams!
     /// Action sources (see `Actions.sourceKey`) whose call has been running for over 300 ms: their card shows a spinner.
     var slow: Set<String> = []
     /// The last failed action (one snackbar at a time).
@@ -110,6 +112,7 @@ final class HAStore {
         connection = HAConnection(credentials: credentials)
         Telemetry.setServer(credentials)
         music = MusicModel(store: self)
+        cameras = CameraStreams(store: self)
         connection.onConnected = { [weak self] in await self?.didConnect() }
         widgetSync = WidgetSync()
     }

@@ -50,6 +50,8 @@ struct Story: Identifiable {
     /// Preset pending sources / snackbar – the screenshot runner can't tap.
     var slow: Set<String> = []
     var toast: ActionError?
+    /// Cameras streaming a mock live frame (`MockBackend.liveCameras`).
+    var liveCameras: Set<String> = []
 
     var id: String { Self.slug(group) + "-" + Self.slug(title) }
 
@@ -77,6 +79,7 @@ struct Story: Identifiable {
             m = MockBackend()
         }
         m.serviceBehavior = serviceBehavior
+        m.liveCameras = liveCameras
         return m
     }
 

@@ -29,7 +29,16 @@ enum MoreInfoStories {
         story("Kamera", "camera.bejarat", [("álló", Stories.camera),
                                             ("nem elérhető", st("unavailable", ["friendly_name": "Bejárat kamera"]))]),
         story("Kamera – elfordítva", "camera.bejarat", [("alap", Stories.camera)], height: 760, landscape: true),
+        live(story("Kamera – élő", "camera.bejarat", [("alap", Stories.camera)])),
+        live(story("Kamera – élő, elfordítva", "camera.bejarat", [("alap", Stories.camera)], height: 760, landscape: true)),
     ]
+
+    /// The camera streams (the shared `CameraStreams` feed reaches the sheet).
+    private static func live(_ s: Story) -> Story {
+        var s = s
+        s.liveCameras = [s.config["entity"]?.string ?? ""]
+        return s
+    }
 
     static let controls: [Story] = [
         story("Párásító", "humidifier.gyerekszoba", [("be", humidifier("on")), ("ki", humidifier("off", mode: "normal")),
