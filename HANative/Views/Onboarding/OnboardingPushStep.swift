@@ -28,7 +28,10 @@ struct OnboardingPushStep: View {
         OnboardingPage(nav: nav, primary: state == .notAsked ? "Enable push notifications" : "Continue",
                        primaryBusy: preset == nil && push.busy,
                        action: { state == .notAsked ? enable() : nav.next() },
-                       later: state == .notAsked ? nav.next : nil) {
+                       later: state == .notAsked ? {
+                           Telemetry.signal("Onboarding.skipped", ["step": "push"])
+                           nav.next()
+                       } : nil) {
             PhoneMockup()
                 .padding(.top, 4)
             OnboardingTitle(title: "Notifications", subtitle: "Your automations reach you even when the app is closed.")

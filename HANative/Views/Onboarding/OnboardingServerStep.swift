@@ -153,10 +153,23 @@ struct OnboardingServerStep: View {
         signingIn = true; defer { signingIn = false }
         do {
             let c = try ServerAddress.validate(local: local, remote: remote, auth: .longLived(""))
-            if let signedIn = try await LoginFlow.run(c, webAuth: webAuth) { onSignedIn(signedIn) }
+            Telemetry.signal("Onboarding.signIn", ["method": "login", "result": "started", "local": String(c.localURL != nil),
+                                                   "remote": String(c.remoteURL != nil)])
+            if let signedIn = try await LoginFlow.run(c, webAuth: webAuth) {
+                Telemetry.signal("Onboarding.signIn", ["method": "login", "result": "ok"])
+                onSignedIn(signedIn)
+            } else {
+                Telemetry.signal("Onboarding.signIn", ["method": "login", "result": "cancelled"])
+            }
         } catch {
             self.error = error.localizedDescription
+            Telemetry.signal("Onboarding.signIn", ["method": "login", "result": "failed", "kind": Self.failureKind(error)])
         }
+    }
+
+    /// Address validation errors by kind; the rest via `Telemetry.kind`.
+    private static func failureKind(_ error: Error) -> String {
+        error is ServerAddress.Invalid ? "invalidAddress" : Telemetry.kind(error)
     }
 
     /// The demo server as the (remote) address, signed in with the demo account; if that fails, its login page
@@ -167,15 +180,24 @@ struct OnboardingServerStep: View {
         local = ""
         remote = DemoServer.url.absoluteString
         var c = Credentials(localURL: nil, remoteURL: DemoServer.url, auth: .longLived(""))
+        Telemetry.signal("Onboarding.signIn", ["method": "demo", "result": "started"])
         do {
             c.auth = try await HAAuth.demoLogin()
             c.save()
+            Telemetry.signal("Onboarding.signIn", ["method": "demo", "result": "ok"])
             onSignedIn(c)
         } catch {
+            Telemetry.signal("Onboarding.signIn", ["method": "demo", "result": "browserFallback", "kind": Telemetry.kind(error)])
             do {
-                if let signedIn = try await LoginFlow.run(c, webAuth: webAuth) { onSignedIn(signedIn) }
+                if let signedIn = try await LoginFlow.run(c, webAuth: webAuth) {
+                    Telemetry.signal("Onboarding.signIn", ["method": "demo", "result": "ok"])
+                    onSignedIn(signedIn)
+                } else {
+                    Telemetry.signal("Onboarding.signIn", ["method": "demo", "result": "cancelled"])
+                }
             } catch {
                 self.error = error.localizedDescription
+                Telemetry.signal("Onboarding.signIn", ["method": "demo", "result": "failed", "kind": Telemetry.kind(error)])
             }
         }
     }
@@ -187,14 +209,22 @@ struct OnboardingServerStep: View {
         let tok = token.trimmingCharacters(in: .whitespacesAndNewlines)
         let c: Credentials
         do { c = try ServerAddress.validate(local: local, remote: remote, auth: .longLived(tok)) }
-        catch { self.error = error.localizedDescription; return }
+        catch {
+            self.error = error.localizedDescription
+            Telemetry.signal("Onboarding.signIn", ["method": "token", "result": "failed", "kind": "invalidAddress"])
+            return
+        }
+        Telemetry.signal("Onboarding.signIn", ["method": "token", "result": "started", "local": String(c.localURL != nil),
+                                               "remote": String(c.remoteURL != nil)])
         do {
             try await Self.probe(c.remoteURL ?? c.localURL!, token: tok, timeout: c.remoteURL == nil ? 5 : 10)
         } catch {
             self.error = error.localizedDescription
+            Telemetry.signal("Onboarding.signIn", ["method": "token", "result": "failed", "kind": Telemetry.kind(error)])
             return
         }
         c.save()
+        Telemetry.signal("Onboarding.signIn", ["method": "token", "result": "ok"])
         onSignedIn(c)
     }
 

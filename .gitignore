@@ -6,3 +6,6 @@ build-device/
 snapshots/*/current/
 snapshots/*/diff/
 .DS_Store
+
+# TelemetryDeck App ID etc. – see Secrets.example.plist
+HANative/Secrets.plist

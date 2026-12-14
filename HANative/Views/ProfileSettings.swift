@@ -11,6 +11,7 @@ struct AppearanceSettingsView: View {
             }
             .pickerStyle(.inline)
             .labelsHidden()
+            .onChange(of: appearance) { _, a in Telemetry.signal("Settings.appearance", ["value": a]) }
         }
         .scrollContentBackground(.hidden)
         .background(AppBackground())
@@ -31,7 +32,10 @@ struct LanguageSettingsView: View {
                 }
                 .pickerStyle(.inline)
                 .labelsHidden()
-                .onChange(of: language) { _, l in AppLanguage.apply(l) }
+                .onChange(of: language) { _, l in
+                    AppLanguage.apply(l)
+                    Telemetry.signal("Settings.language", ["value": l])
+                }
             } footer: {
                 if language != AppLanguage.atLaunch.rawValue {
                     Text("The new language takes effect after the app is restarted.")

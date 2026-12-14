@@ -113,7 +113,10 @@ struct SiriSettingsScreen: View {
 
     var body: some View {
         SiriSettingsView(exposure: $exposure)
+            .onAppear { Telemetry.signal("Feature.siriSettings") }
             .onChange(of: exposure) { _, e in
+                Telemetry.signal("Settings.siriExposure", ["allCategories": Telemetry.bucket(e.allCategories.count),
+                                                           "included": Telemetry.bucket(e.included.count)])
                 e.save()
                 HomaticShortcuts.updateAppShortcutParameters()
                 WidgetSync.reloadAll()

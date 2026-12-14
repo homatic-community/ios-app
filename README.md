@@ -104,6 +104,24 @@ No external dependencies. iOS 18+, Xcode 27.
   - On/off entity: timeline, daily on-time for 7 / 30 days; summary tiles (min / max / mean / total / switch-ons).
   - Debug: `HA_STATS=<id1,id2>|<day|week|month|year>` opens this on launch (DEBUG build only).
 
+## Diagnostics, MetricKit, usage statistics
+- **Log:** `Shared/Core/AppLog.swift` – `os.Logger`, subsystem `com.istvanmakary.homatic`, categories `connection`,
+  `dashboard`, `actions`, `push`, `metrics`. Profile → Diagnostics shows this launch's lines and shares them as text;
+  Console.app on a Mac shows them live. Hosts only – never tokens or full URLs.
+- **MetricKit:** `Core/MetricReports.swift` – daily metrics + diagnostics (crashes, hangs…), the last 30 kept as JSON in
+  Application Support/MetricKit, listed and shareable in Diagnostics. On by default; turning it off deletes them.
+- **TelemetryDeck:** `Core/Telemetry.swift` – every signal goes through it (prefix `Homatic.`, plus `server: own|demo|none`).
+  The App ID lives in the git-ignored **`HANative/Secrets.plist`** (copy `Secrets.example.plist`, key `TelemetryDeckAppID`);
+  without it nothing is sent. On by default, off in Diagnostics. Debug / TestFlight signals are test data (SDK).
+  Not in catalog / screenshot runs or tests. Only fixed names, buckets, card types, domains and error kinds – no entity ids,
+  names, addresses, Wi-Fi names or server error texts. Signals:
+  - `Onboarding.started / step / skipped / signIn (method login|token|demo, result) / homeLoaded / wifi / compatibility / completed`
+  - `App.home` (once per launch), `App.deepLink`, `Connection.connected / dropped / signedOutByServer`
+  - `Dashboard.loaded` (once per dashboard), `Dashboard.unsupportedCard` (once per type), `Dashboard.loadFailed`
+  - `Feature.moreInfo / music / musicSearch / siriSettings / diagnostics`, `Action.failed`, `Push.enable / disable`
+  - `Settings.appearance / language / dashboardOrder / server / addCurrentWiFi / siriExposure / signOut / metricKit / telemetry`
+  - `MetricKit.diagnostics / exits` (counts only)
+
 ## Demo server (`demo.homatic.app`)
 A public mock Home Assistant for the App Store review and the website: the app connects to it exactly as to a real HA
 (OAuth login page → WebSocket API → REST, Music Assistant through "ingress"), no app changes. Source: `../demo-server/`

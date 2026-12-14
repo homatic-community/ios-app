@@ -40,6 +40,8 @@ struct MusicScreen: View {
                 }
             }
             .sheet(isPresented: $showSettings) { MusicSettingsSheet() }
+            .onAppear { Telemetry.once("Feature.music") }
+            .onChange(of: searchActive) { _, a in if a { Telemetry.once("Feature.musicSearch") } }
             .background(AppBackground())
             .modifier(MusicChrome())
             #if DEBUG

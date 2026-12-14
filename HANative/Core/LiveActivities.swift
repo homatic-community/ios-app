@@ -28,7 +28,7 @@ final class LiveActivities {
         do {
             _ = try Activity.request(attributes: EntityActivityAttributes(entityID: e.id, name: e.name), content: content)
         } catch {
-            print("LiveActivities: start failed: \(error)")
+            AppLog.actions.error("Live Activity start failed: \(error.localizedDescription, privacy: .public)")
         }
         refresh()
     }

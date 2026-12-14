@@ -246,7 +246,15 @@ struct RootView: View {
             if let d = list.first(where: { $0.id == wanted }) { open(d) } else { tab = tabDashboards.first?.id ?? Self.profileTab }
         }
         .onChange(of: tab) { _, t in if t != Self.profileTab { lastDashboard = t } }
+        .onChange(of: store.epoch) { _, e in
+            // The home's shape, once per launch: sizes as buckets, nothing that names anything.
+            guard e > 0 else { return }
+            Telemetry.once("App.home", ["entities": Telemetry.bucket(store.entityIDs.count),
+                                        "dashboards": Telemetry.bucket(store.dashboards.count),
+                                        "music": String(store.hasMusic), "route": store.connection.route.map { "\($0)" } ?? "-"])
+        }
         .onOpenURL { url in
+            Telemetry.signal("App.deepLink", ["entity": String(DeepLink.entityID(url) != nil)])
             if let id = DeepLink.entityID(url) { linkedEntity = id }
         }
         .onChange(of: PushManager.shared.pendingLink, initial: true) { _, url in
@@ -279,6 +287,8 @@ struct RootView: View {
         #if DEBUG
         if store.connection.mock != nil { return } // offline run: keep the real saved credentials
         #endif
+        Telemetry.signal("Settings.signOut")
+        Telemetry.setServer(nil)
         let connection = store.connection
         Task { await connection.signOut() } // stops now, revokes the refresh token in the background
         Credentials.clear()
@@ -348,6 +358,9 @@ struct ProfileView: View {
                 }
                 NavigationLink { SiriSettingsScreen() } label: {
                     Label("Siri, Widgets & Shortcuts", systemImage: "waveform")
+                }
+                NavigationLink { DiagnosticsView() } label: {
+                    Label("Diagnostics", systemImage: "stethoscope")
                 }
             }
             Section {

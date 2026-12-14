@@ -275,7 +275,7 @@ final class MusicModel {
     private func viaAPI<T>(_ f: () async throws -> T) async -> T? {
         if let t = apiFailedAt, Date().timeIntervalSince(t) < 60 { return nil }
         do { return try await f() } catch {
-            if !(error is CancellationError) { print("MA API: \(error)"); apiFailedAt = Date() }
+            if !(error is CancellationError) { AppLog.actions.error("Music Assistant API: \(error.localizedDescription, privacy: .public)"); apiFailedAt = Date() }
             return nil
         }
     }

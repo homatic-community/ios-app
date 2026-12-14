@@ -46,6 +46,8 @@ struct OnboardingView: View {
     @State private var step = OnboardingStep.server
     @State private var store: HAStore?
     @State private var reports: [String: DashboardCompatibility.Report]?
+    @State private var startedAt = Date()
+    @State private var signedInAt: Date?
 
     /// `credentials`: already signed in (the app was closed mid-onboarding) – the server step shows the connection.
     init(credentials: Credentials?, onFinish: @escaping (Credentials, HAStore) -> Void) {
@@ -63,14 +65,35 @@ struct OnboardingView: View {
     var body: some View {
         Group {
             if welcome {
-                OnboardingWelcome(pages: steps.count + 1) { withAnimation { welcome = false } }
+                OnboardingWelcome(pages: steps.count + 1) {
+                    Telemetry.signal("Onboarding.step", ["step": "server"])
+                    withAnimation { welcome = false }
+                }
             } else {
                 current
             }
         }
         .transition(.opacity)
         .animation(.default, value: step)
-        .onAppear { store?.start() }
+        .onAppear {
+            store?.start()
+            Telemetry.once("Onboarding.started", ["resumed": String(store != nil)])
+        }
+        .onChange(of: step) { _, s in Telemetry.signal("Onboarding.step", ["step": "\(s)"]) }
+        .onChange(of: loaded) { _, isLoaded in
+            guard isLoaded, let store else { return }
+            Telemetry.signal("Onboarding.homeLoaded", ["entities": Telemetry.bucket(store.entityIDs.count),
+                                                       "dashboards": Telemetry.bucket(store.dashboards.count),
+                                                       "music": String(store.hasMusic)],
+                             value: signedInAt.map { Date().timeIntervalSince($0) })
+        }
+        .onChange(of: reports) { _, r in
+            guard let r else { return }
+            let total = r.values.reduce(0) { $0 + $1.total }, supported = r.values.reduce(0) { $0 + $1.supported }
+            let percent = total == 0 ? 100 : supported * 100 / total
+            Telemetry.signal("Onboarding.compatibility", ["coverage": String(percent / 10 * 10), "cards": Telemetry.bucket(total)],
+                             value: Double(percent))
+        }
         .onChange(of: store?.epoch) {
             // Waited on the music step and there is no MA: straight on.
             if step == .music, loaded, store?.hasMusic != true { step = .dashboards }
@@ -85,6 +108,7 @@ struct OnboardingView: View {
             OnboardingServerStep(nav: nav, status: serverStatus, onSignedIn: signedIn)
         case .wifi:
             OnboardingWiFiStep(nav: nav, saved: store?.credentials.homeSSIDs ?? [], live: true) { ssids in
+                Telemetry.signal("Onboarding.wifi", ["networks": Telemetry.bucket(ssids.count)])
                 guard let store, ssids != store.credentials.homeSSIDs else { return }
                 var c = store.credentials
                 c.homeSSIDs = ssids
@@ -126,6 +150,7 @@ struct OnboardingView: View {
     }
 
     private func signedIn(_ c: Credentials) {
+        signedInAt = Date()
         let s = HAStore(credentials: c)
         store = s
         reports = nil
@@ -146,6 +171,9 @@ struct OnboardingView: View {
 
     private func finish() {
         guard let store else { return }
+        Telemetry.signal("Onboarding.completed", ["push": String(PushManager.shared.isOn),
+                                                  "homeWiFi": Telemetry.bucket(store.credentials.homeSSIDs.count)],
+                         value: Date().timeIntervalSince(startedAt))
         onFinish(store.credentials, store)
     }
 

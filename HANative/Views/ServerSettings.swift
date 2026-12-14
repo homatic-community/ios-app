@@ -86,6 +86,7 @@ struct ServerSettingsView: View {
             return
         }
         if !ssids.contains(s) { ssids.append(s) }
+        Telemetry.signal("Settings.addCurrentWiFi")
     }
 
     private func save() {
@@ -93,7 +94,11 @@ struct ServerSettingsView: View {
         let c: Credentials
         do { c = try ServerAddress.validate(local: local, remote: remote, auth: store.credentials.auth, ssids: ssids) }
         catch { self.error = error.localizedDescription; return }
-        if c != store.credentials { store.connection.update(c) }
+        if c != store.credentials {
+            Telemetry.signal("Settings.server", ["local": String(c.localURL != nil), "remote": String(c.remoteURL != nil),
+                                                 "homeWiFi": Telemetry.bucket(c.homeSSIDs.count)])
+            store.connection.update(c)
+        }
         dismiss()
     }
 }

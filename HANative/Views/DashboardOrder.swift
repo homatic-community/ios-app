@@ -39,13 +39,17 @@ struct DashboardOrderView: View {
                     var ids = ordered.map(\.id)
                     ids.move(fromOffsets: from, toOffset: to)
                     raw = ids.joined(separator: "\n")
+                    Telemetry.signal("Settings.dashboardOrder", ["action": "move"])
                 }
             } footer: {
                 Text("The first \(RootView.maxDashboardTabs) dashboards (shown in the HA sidebar) go to the tab bar, the rest under Profile. The order is stored only on this device; nothing changes in HA.")
             }
             if !raw.isEmpty {
                 Section {
-                    Button("Reset to HA order") { raw = "" }
+                    Button("Reset to HA order") {
+                        raw = ""
+                        Telemetry.signal("Settings.dashboardOrder", ["action": "reset"])
+                    }
                 }
             }
         }

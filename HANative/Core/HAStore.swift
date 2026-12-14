@@ -108,6 +108,7 @@ final class HAStore {
 
     init(credentials: Credentials) {
         connection = HAConnection(credentials: credentials)
+        Telemetry.setServer(credentials)
         music = MusicModel(store: self)
         connection.onConnected = { [weak self] in await self?.didConnect() }
         widgetSync = WidgetSync()
@@ -153,7 +154,7 @@ final class HAStore {
             _ = try await connection.subscribe(["type": "subscribe_entities"]) { [weak self] ev in
                 self?.applyEntityEvent(ev)
             }
-        } catch { print("subscribe_entities failed: \(error)") }
+        } catch { AppLog.connection.error("subscribe_entities failed: \(error.localizedDescription, privacy: .public)") }
         _ = try? await connection.subscribe(["type": "subscribe_events", "event_type": "lovelace_updated"]) { [weak self] ev in
             let key = ev["data"]?["url_path"]?.string ?? "lovelace"
             self?.configVersions[key, default: 0] += 1
@@ -386,6 +387,7 @@ final class HAStore {
                 try await op()
             } catch {
                 toast = ActionError(title: label, message: error.localizedDescription)
+                Telemetry.signal("Action.failed", ["kind": Telemetry.kind(error)])
                 UINotificationFeedbackGenerator().notificationOccurred(.error)
             }
             timer.cancel()

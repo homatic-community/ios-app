@@ -272,6 +272,7 @@ final class HAConnection {
             busy = .syncing
             reconnectDelay = 1
             note("connected via \(r) in \(Self.ms(since: started)) ms")
+            Telemetry.once("Connection.connected", key: "connected.\(r)", ["route": "\(r)"], value: Double(Self.ms(since: started)))
             keepTokenFresh()
             await onConnected?()
             if task === t, busy == .syncing {
@@ -292,6 +293,7 @@ final class HAConnection {
         needsLogin = true
         busy = nil
         note("refresh token revoked: sign-in needed")
+        Telemetry.signal("Connection.signedOutByServer")
         task?.cancel(with: .goingAway, reason: nil); task = nil
         failAll(HAError.notConnected)
         tokenKeeper?.cancel(); tokenKeeper = nil
@@ -374,7 +376,11 @@ final class HAConnection {
         case "result":
             guard let id = msg["id"]?.int, let c = pending.removeValue(forKey: id) else { return }
             if msg["success"]?.bool == true { c.resume(returning: msg["result"] ?? .null) }
-            else { c.resume(throwing: HAError.server(msg["error"]?["message"]?.string ?? String(localized: "Unknown error"))) }
+            else {
+                let code = msg["error"]?["code"]?.string ?? "?", m = msg["error"]?["message"]?.string ?? ""
+                AppLog.connection.error("command #\(id) failed (\(code, privacy: .public)): \(m, privacy: .public)")
+                c.resume(throwing: HAError.server(m.isEmpty ? String(localized: "Unknown error") : m))
+            }
         case "event":
             if let id = msg["id"]?.int, let h = subscriptions[id] { h(msg["event"] ?? .null) }
         case "pong":
@@ -398,6 +404,8 @@ final class HAConnection {
         busy = nil
         guard !stopped else { return }
         note("dropped (\(wasRoute.map { "\($0)" } ?? "?")): \(error.localizedDescription)")
+        Telemetry.once("Connection.dropped", key: "dropped.\(Telemetry.kind(error))",
+                       ["route": wasRoute.map { "\($0)" } ?? "-", "kind": Telemetry.kind(error)])
         status = .failed(error.localizedDescription)
         // Local didn't work: go remote immediately instead of backing off.
         if wasRoute == .local, credentials.remoteURL != nil {
@@ -421,9 +429,7 @@ final class HAConnection {
         logID += 1
         log.append(LogEntry(id: logID, date: Date(), text: text))
         if log.count > 60 { log.removeFirst(log.count - 60) }
-        #if DEBUG
-        print("HAConnection: \(text)")
-        #endif
+        AppLog.connection.notice("\(text, privacy: .public)")
     }
 
     private static func ms(since d: Date) -> Int { Int(Date().timeIntervalSince(d) * 1000) }
@@ -531,7 +537,7 @@ final class HAConnection {
         var msg: [String: JSON] = ["type": "call_service", "domain": .string(domain), "service": .string(service),
                                    "service_data": .object(data)]
         if let entityID { msg["target"] = ["entity_id": .string(entityID)] }
-        do { try await command(.object(msg)) } catch { print("call_service \(domain).\(service) failed: \(error)") }
+        do { try await command(.object(msg)) } catch { AppLog.actions.error("\(domain, privacy: .public).\(service, privacy: .public) on \(entityID ?? "-", privacy: .public) failed: \(error.localizedDescription, privacy: .public)") }
     }
 
     /// A user action's service call: waits up to 5 s (local) / 10 s (remote) for a connection (reconnect, local ↔ remote

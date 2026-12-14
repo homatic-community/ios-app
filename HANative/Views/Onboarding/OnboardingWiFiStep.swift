@@ -28,7 +28,10 @@ struct OnboardingWiFiStep: View {
     }
 
     var body: some View {
-        OnboardingPage(nav: nav, primary: "Continue", action: { onSave(ssids); nav.next() }, later: nav.next) {
+        OnboardingPage(nav: nav, primary: "Continue", action: { onSave(ssids); nav.next() }, later: {
+            Telemetry.signal("Onboarding.skipped", ["step": "wifi"])
+            nav.next()
+        }) {
             IconTile(symbol: "wifi", size: 52, ring: true)
             OnboardingTitle(title: "Home network", subtitle: "Homatic picks the fastest connection by itself.")
             // Once access is given, the networks take the explanation's place (it all fits on one screen).

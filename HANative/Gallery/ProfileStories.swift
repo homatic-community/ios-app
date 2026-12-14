@@ -5,7 +5,7 @@ import UserNotifications
 /// The Profile tab or one of its pages as a catalog case. Appearance / language read the app's own settings.
 struct ProfileStory {
     enum Screen {
-        case main, appearance, language, server, notifications
+        case main, appearance, language, server, notifications, diagnostics
         /// Kept in the Keychain from before a reinstall, iOS not asked yet: not "on".
         case notificationsWithoutPermission
     }
@@ -27,6 +27,8 @@ struct ProfileStory {
         Story(group: "Profil", title: "Értesítések – újratelepítés után", config: [:],
               variants: [Story.Variant(name: "alap", states: [:])],
               kind: .profile(ProfileStory(screen: .notificationsWithoutPermission, height: 400))),
+        Story(group: "Profil", title: "Diagnosztika", config: [:], variants: [Story.Variant(name: "alap", states: [:])],
+              kind: .profile(ProfileStory(screen: .diagnostics))),
         Story(group: "Betöltés", title: "Betöltés", config: [:], variants: [Story.Variant(name: "alap", states: [:])],
               kind: .loading(height: 500)),
         Story(group: "Kapcsolat", title: "Kapcsolódás", config: [:], variants: [Story.Variant(name: "alap", states: [:])],
@@ -34,6 +36,36 @@ struct ProfileStory {
         Story(group: "Kapcsolat", title: "Nincs kapcsolat", config: [:], variants: [Story.Variant(name: "alap", states: [:])],
               kind: .connection(.offline)),
     ]
+
+    static let logLines: [AppLog.Line] = {
+        let start = Date(timeIntervalSince1970: 1_765_700_000)
+        let lines: [(TimeInterval, String, String, String)] = [
+            (0, "connection", "notice", "connecting local 192.168.1.243 (route picked in 412 ms)"),
+            (0.3, "connection", "notice", "token ready in 180 ms"),
+            (0.5, "connection", "notice", "connected via local in 486 ms"),
+            (1.4, "dashboard", "notice", "otthon-uj: 3 view(s) in 220 ms"),
+            (1.6, "connection", "notice", "synced in 1590 ms"),
+            (40, "dashboard", "notice", "map: 4 of 4 entities placed"),
+            (40.1, "dashboard", "notice", "map: 4 view(s), strategy map in 35 ms"),
+            (95, "actions", "error", "light.turn_on on light.nappali failed: Entity not found"),
+            (180, "connection", "notice", "network: cellular"),
+            (184, "connection", "notice", "dropped (local): The server is not responding"),
+            (184.2, "connection", "notice", "connecting remote ….ui.nabu.casa (route picked in 3 ms)"),
+        ]
+        return lines.enumerated().map { i, l in
+            AppLog.Line(id: i, date: start.addingTimeInterval(l.0), category: l.1, level: l.2, text: l.3)
+        }
+    }()
+
+    static let reports: [MetricReports.Report] = {
+        let day: TimeInterval = 86_400, end = Date(timeIntervalSince1970: 1_765_700_000)
+        return [
+            MetricReports.Report(url: URL(fileURLWithPath: "/tmp/diagnostics-1.json"), kind: .diagnostics,
+                                 begin: end - day, end: end, summary: "1 crash, 2 hang"),
+            MetricReports.Report(url: URL(fileURLWithPath: "/tmp/metrics-1.json"), kind: .metrics, begin: end - day, end: end,
+                                 summary: "0.1.1 · foreground exits: 1 abnormal, 0 memory, 0 watchdog"),
+        ]
+    }()
 
     static let others = [
         DashboardInfo(urlPath: "energia", title: "Energia", icon: "mdi:lightning-bolt"),
@@ -55,6 +87,7 @@ struct ProfileStoryScreen: View {
             case .language: LanguageSettingsView()
             case .server: ServerSettingsView()
             case .notifications: NotificationSettingsView()
+            case .diagnostics: DiagnosticsView(preset: ProfileStory.logLines, presetReports: ProfileStory.reports)
             case .notificationsWithoutPermission:
                 NotificationSettingsView(preset: .init(
                     registration: PushRegistration(webhookID: "x", pushToken: "sandbox:00",

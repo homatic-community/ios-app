@@ -157,9 +157,7 @@ final class HAAuth {
         let json = try await post(base, "auth/token", ["grant_type": "refresh_token", "refresh_token": refresh,
                                                        "client_id": Credentials.clientID])
         guard let token = token(json) else { throw Failure.badState }
-        #if DEBUG
-        print("HAAuth: refreshed via \(base.host() ?? "?") in \(Int(Date().timeIntervalSince(started) * 1000)) ms")
-        #endif
+        AppLog.connection.notice("token refreshed via \(base.host() ?? "?", privacy: .public) in \(Int(Date().timeIntervalSince(started) * 1000)) ms")
         return token
     }
 

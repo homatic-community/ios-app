@@ -60,6 +60,7 @@ final class PushManager {
             await refreshPermission()
             guard granted else {
                 error = String(localized: "Notifications are turned off for Homatic in iOS Settings.")
+                Telemetry.signal("Push.enable", ["result": "denied"])
                 return
             }
             let token = PushRegistration.token(try await deviceToken())
@@ -69,6 +70,7 @@ final class PushManager {
                     r.pushToken = token
                     r.save()
                     registration = r
+                    Telemetry.signal("Push.enable", ["result": "updated"])
                     return
                 } catch HAQuickClient.Failure.http(410, _) {
                     PushRegistration.clear() // deleted in HA meanwhile: register anew (keeping the new token)
@@ -78,13 +80,16 @@ final class PushManager {
             let r = try await register(token, name: PushRegistration.deviceName(user: userName, model: UIDevice.current.model))
             r.save()
             registration = r
+            Telemetry.signal("Push.enable", ["result": "registered"])
         } catch {
             self.error = error.localizedDescription
+            Telemetry.signal("Push.enable", ["result": "failed", "kind": Telemetry.kind(error)])
         }
     }
 
     /// Forgets the registration here; the device stays in HA until it is deleted there.
     func disable() {
+        Telemetry.signal("Push.disable")
         PushRegistration.clear()
         registration = nil
         UIApplication.shared.unregisterForRemoteNotifications()
@@ -212,6 +217,8 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
                      didFinishLaunchingWithOptions _: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         UNUserNotificationCenter.current().delegate = self
         Task { @MainActor in await PushManager.shared.syncToken() }
+        MetricReports.shared.apply()
+        Telemetry.start()
         return true
     }
 
