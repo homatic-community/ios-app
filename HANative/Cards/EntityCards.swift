@@ -455,28 +455,17 @@ struct WeatherCard: View {
 struct PictureEntityCard: View {
     let config: JSON
     @Environment(HAStore.self) private var store
-    @State private var tick = 0
-    /// `camera_view: live` is showing frames – the still underneath stops refreshing.
-    @State private var playing = false
 
     var body: some View {
         let id = config["entity"]?.string ?? config["camera_image"]?.string ?? ""
         let e = store.entity(id)
-        let contain = config["fit_mode"]?.string == "contain"
-        let live = config["camera_view"]?.string == "live" && id.hasPrefix("camera.") && e.attributes["entity_picture"] != nil
         ZStack(alignment: .bottomLeading) {
             // The frame keeps the card's ratio; the image keeps its own and is cropped (cover) or letterboxed (contain).
             Rectangle().fill(.quaternary)
                 .aspectRatio(ratio, contentMode: .fit)
                 .overlay {
-                    if let pic = e.attributes["entity_picture"]?.string, let url = store.connection.absolute(pic + (pic.contains("?") ? "&" : "?") + "t=\(tick)") {
-                        AsyncImage(url: url, transaction: .init(animation: .easeInOut)) { phase in
-                            if let img = phase.image {
-                                if contain { img.resizable().scaledToFit() } else { img.resizable().scaledToFill() }
-                            }
-                        }
-                    }
-                    if live { LiveCameraView(entityID: id, contain: contain, playing: $playing) }
+                    CameraFeed(entityID: id, contain: config["fit_mode"]?.string == "contain",
+                               live: config["camera_view"]?.string == "live")
                 }
                 .clipped()
             if config["show_name"]?.bool != false {
@@ -489,12 +478,6 @@ struct PictureEntityCard: View {
         }
         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         .lovelaceActions(config, entityID: id)
-        .task {
-            while !Task.isCancelled {
-                try? await Task.sleep(nanoseconds: 10_000_000_000)
-                if !(live && playing) { tick += 1 }
-            }
-        }
     }
 
     /// `aspect_ratio`: "1:1", "16x9", "16:9" or "50%" (height / width) → width / height. Default 16:9.

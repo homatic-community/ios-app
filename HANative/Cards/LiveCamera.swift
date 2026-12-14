@@ -2,6 +2,38 @@ import AVFoundation
 import SwiftUI
 import UIKit
 
+/// An entity's picture (reloaded every 10 s) with, when `live`, the camera stream on top – the still stops refreshing
+/// once frames show. Picture-entity cards and the camera more-info.
+struct CameraFeed: View {
+    let entityID: String
+    let contain: Bool
+    let live: Bool
+    @Environment(HAStore.self) private var store
+    @State private var tick = 0
+    @State private var playing = false
+
+    var body: some View {
+        let e = store.entity(entityID)
+        let live = live && entityID.hasPrefix("camera.") && e.attributes["entity_picture"] != nil
+        ZStack {
+            if let pic = e.attributes["entity_picture"]?.string, let url = store.connection.absolute(pic + (pic.contains("?") ? "&" : "?") + "t=\(tick)") {
+                AsyncImage(url: url, transaction: .init(animation: .easeInOut)) { phase in
+                    if let img = phase.image {
+                        if contain { img.resizable().scaledToFit() } else { img.resizable().scaledToFill() }
+                    }
+                }
+            }
+            if live { LiveCameraView(entityID: entityID, contain: contain, playing: $playing) }
+        }
+        .task {
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 10_000_000_000)
+                if !(live && playing) { tick += 1 }
+            }
+        }
+    }
+}
+
 /// `camera_view: live`: HLS through AVPlayer when the camera can stream (`camera/capabilities`), else HA's MJPEG proxy
 /// (`/api/camera_proxy_stream`). Transparent until the first frame – the card's still shows through meanwhile.
 /// Runs only while on screen with the app active; restarts on a route switch (the stream URLs belong to one base URL).

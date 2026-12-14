@@ -1,0 +1,81 @@
+#if DEBUG
+import SwiftUI
+
+/// Catalog cases for the more-info sheet: the camera picture (and the sideways full screen) and the domain controls.
+@MainActor
+enum MoreInfoStories {
+    static var all: [Story] { camera + controls }
+
+    private static func story(_ title: String, _ entity: String, _ variants: [(String, JSON)], height: CGFloat = 760,
+                              landscape: Bool = false) -> Story {
+        var s = Story("Részletek", title, ["entity": .string(entity)], variants: variants.map { ($0.0, [entity: $0.1]) })
+        s.kind = .moreInfo(height: height, landscape: landscape)
+        return s
+    }
+
+    static func humidifier(_ state: String, mode: String = "auto") -> JSON {
+        var a: [String: JSON] = ["friendly_name": "Gyerekszoba párásító", "min_humidity": 30, "max_humidity": 80,
+                                 "available_modes": ["auto", "normal"], "device_class": "humidifier", "supported_features": 1]
+        if state != "unavailable" {
+            a["humidity"] = 55
+            a["current_humidity"] = 47
+            a["mode"] = .string(mode)
+            a["action"] = .string(state == "on" ? "humidifying" : "off")
+        }
+        return st(state, a)
+    }
+
+    static let camera: [Story] = [
+        story("Kamera", "camera.bejarat", [("álló", Stories.camera),
+                                            ("nem elérhető", st("unavailable", ["friendly_name": "Bejárat kamera"]))]),
+        story("Kamera – elfordítva", "camera.bejarat", [("alap", Stories.camera)], height: 760, landscape: true),
+    ]
+
+    static let controls: [Story] = [
+        story("Párásító", "humidifier.gyerekszoba", [("be", humidifier("on")), ("ki", humidifier("off", mode: "normal")),
+                                                     ("nem elérhető", humidifier("unavailable"))]),
+        story("Ventilátor", "fan.halo", [
+            ("be", st("on", ["friendly_name": "Hálószoba ventilátor", "percentage": 66, "percentage_step": 33.33,
+                             "oscillating": true, "preset_modes": ["normal", "sleep"], "preset_mode": "sleep"])),
+            ("ki/be csak", st("off", ["friendly_name": "Hálószoba ventilátor"])),
+        ]),
+        story("Klíma ventilátor mód", "climate.nappali", [
+            ("hűt", st("cool", ["friendly_name": "Nappali klíma", "temperature": 24, "current_temperature": 26.1,
+                                "hvac_modes": ["off", "cool", "heat"], "fan_modes": ["auto", "low", "high"], "fan_mode": "auto"])),
+        ]),
+        story("Vízmelegítő", "water_heater.boiler", [
+            ("eco", st("eco", ["friendly_name": "HMV", "temperature": 50, "current_temperature": 46, "min_temp": 30, "max_temp": 60,
+                               "operation_list": ["eco", "performance", "off"], "operation_mode": "eco"])),
+        ]),
+        story("Redőny pozíció", "cover.nappali", [("félig", Stories.cover("open", 45))]),
+        story("Szelep", "valve.locsolo", [
+            ("nyitva", st("open", ["friendly_name": "Locsoló szelep", "current_position": 100, "supported_features": 15])),
+        ]),
+        story("Porszívó", "vacuum.robi", [("dokkolva", st("docked", ["friendly_name": "Robi", "supported_features": 13340]))]),
+        story("Riasztó", "alarm_control_panel.otthon", [
+            ("hatástalanítva", st("disarmed", ["friendly_name": "Riasztó", "supported_features": 7, "code_arm_required": false])),
+            ("élesítve, kóddal", st("armed_away", ["friendly_name": "Riasztó", "supported_features": 7, "code_format": "number"])),
+        ]),
+        story("Szöveg", "text.program_nev", [
+            ("szöveg", st("Watering", ["friendly_name": "Program neve", "mode": "text", "min": 1, "max": 32])),
+            ("jelszó", st("********", ["friendly_name": "Ecodan jelszó", "mode": "password", "min": 0, "max": 32])),
+        ]),
+        story("Dátum", "date.locsolas_kezdete", [("alap", st("2026-01-01", ["friendly_name": "Locsolás kezdete"]))]),
+        story("Idő", "time.locsolas_inditas", [("alap", st("08:25:00", ["friendly_name": "Locsolás indítása"]))]),
+        story("Input datetime", "input_datetime.ebresztes", [
+            ("dátum + idő", st("2026-12-02 06:30:00", ["friendly_name": "Ébresztés", "has_date": true, "has_time": true])),
+        ]),
+        story("Időzítő", "timer.lampak", [
+            ("fut", st("active", ["friendly_name": "Lámpák lekapcsolása", "duration": "0:10:00", "remaining": "0:04:12"])),
+            ("áll", st("idle", ["friendly_name": "Lámpák lekapcsolása", "duration": "0:10:00"])),
+        ]),
+        story("Számláló", "counter.mosas", [("alap", st("12", ["friendly_name": "Mosások", "step": 1]))]),
+        story("Frissítés", "update.hikvision", [
+            ("elérhető", st("on", ["friendly_name": "Hikvision Doorbell Update", "installed_version": "3.0.35",
+                                   "latest_version": "3.0.36", "in_progress": false, "supported_features": 29])),
+            ("telepít", st("on", ["friendly_name": "Hikvision Doorbell Update", "installed_version": "3.0.35",
+                                  "latest_version": "3.0.36", "in_progress": true, "supported_features": 29])),
+        ]),
+    ]
+}
+#endif

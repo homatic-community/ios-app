@@ -5,6 +5,7 @@ import SwiftUI
 @MainActor
 enum Stories {
     static let all: [Story] = handWritten + MusicMock.stories + SiriMock.stories + ProfileStory.stories + OnboardingStory.stories + WidgetStory.stories
+        + MoreInfoStories.all
         + RealDashboards.stories
 
     static var groups: [String] {

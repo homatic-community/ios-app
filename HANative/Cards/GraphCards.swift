@@ -274,9 +274,22 @@ struct ClimateSeries {
     var target: [(Date, Double, Int)] = []
     var active: [Active] = []
     var end = Date()
+    /// A humidifier: humidity instead of temperature, humidifying / drying instead of heating / cooling.
+    var humidity = false
 
     var isEmpty: Bool { measured.isEmpty && target.isEmpty }
     var isCooling: Bool { !active.isEmpty && active.allSatisfy(\.cooling) }
+
+    /// The target line and the shading of running spans.
+    var accent: Color { humidity ? HAColor.lightBlue : HAColor.deepOrange }
+    func activeColor(cooling: Bool) -> Color { humidity ? (cooling ? HAColor.amber : HAColor.lightBlue) : (cooling ? HAColor.blue : HAColor.deepOrange) }
+    var activeColor: Color { activeColor(cooling: isCooling) }
+
+    /// "Heating", "Cooling", "Humidifying", "Drying".
+    var activeWord: String {
+        humidity ? (isCooling ? String(localized: "Drying") : String(localized: "Humidifying"))
+                 : (isCooling ? String(localized: "Cooling") : String(localized: "Heating"))
+    }
 
     /// Seconds spent heating / cooling within a…b.
     func activeSeconds(from a: Date, to b: Date) -> Double {
@@ -295,25 +308,28 @@ struct ClimateSeries {
         return (m, t, active.contains { $0.start <= d && d < $0.end })
     }
 
-    static func parse(_ rows: [(Date, String, [String: JSON])], start: Date, end: Date) -> ClimateSeries {
+    static func parse(_ rows: [(Date, String, [String: JSON])], start: Date, end: Date, humidity: Bool = false) -> ClimateSeries {
         var out = ClimateSeries()
         out.end = end
+        out.humidity = humidity
+        let (measuredKey, targetKey, actionKey) = humidity ? ("current_humidity", "humidity", "action")
+                                                           : ("current_temperature", "temperature", "hvac_action")
         var runStart: Date?, runCooling = false, segment = 0, inGap = true
         for (date, state, attrs) in rows {
             let d = max(date, start)
             // Only keep changes: thermostats report every few seconds, mostly with the same values.
-            if let v = attrs["current_temperature"]?.double, out.measured.last?.1 != v { out.measured.append((d, v)) }
+            if let v = attrs[measuredKey]?.double, out.measured.last?.1 != v { out.measured.append((d, v)) }
             // No target while off (or unavailable): break the stepped line instead of drawing a stale value.
-            let tv = state == "off" || state == "unavailable" ? nil : attrs["temperature"]?.double
+            let tv = state == "off" || state == "unavailable" ? nil : attrs[targetKey]?.double
             if let tv {
                 if inGap { segment += 1; inGap = false; out.target.append((d, tv, segment)) }
                 else if out.target.last?.1 != tv { out.target.append((d, tv, segment)) }
             } else if !inGap, let last = out.target.last {
                 out.target.append((d, last.1, segment)); inGap = true
             }
-            let action = attrs["hvac_action"]?.string ?? ""
-            let running = ["heating", "preheating", "cooling"].contains(action)
-            let cooling = action == "cooling"
+            let action = attrs[actionKey]?.string ?? ""
+            let running = ["heating", "preheating", "cooling", "humidifying", "drying"].contains(action)
+            let cooling = action == "cooling" || action == "drying"
             if let s = runStart, !running || cooling != runCooling {
                 out.active.append(Active(start: s, end: d, cooling: runCooling)); runStart = nil
             }
@@ -342,12 +358,12 @@ struct ClimateChart: View {
         let chart = Chart {
             ForEach(series.active) { a in
                 RectangleMark(xStart: .value("Start", a.start), xEnd: .value("End", a.end))
-                    .foregroundStyle((a.cooling ? HAColor.blue : HAColor.deepOrange).opacity(0.18))
+                    .foregroundStyle(series.activeColor(cooling: a.cooling).opacity(0.18))
             }
             ForEach(Array(series.target.enumerated()), id: \.offset) { _, p in
                 LineMark(x: .value("Time", p.0), y: .value("°C", p.1), series: .value("Series", "target \(p.2)"))
                     .interpolationMethod(.stepEnd)
-                    .foregroundStyle(HAColor.deepOrange)
+                    .foregroundStyle(series.accent)
                     .lineStyle(StrokeStyle(lineWidth: 1.4, dash: [4, 3]))
             }
             ForEach(Array(series.measured.enumerated()), id: \.offset) { _, p in
@@ -363,8 +379,8 @@ struct ClimateChart: View {
                     .annotation(position: .top, overflowResolution: selectionOverflow) {
                         SelectionBubble(date: d, span: end.timeIntervalSince(start), lines: [
                             v.measured.map { (HAColor.blue, String(localized: "Measured: \(Format.numberText($0, raw: String($0))) \(unit)")) },
-                            v.target.map { (HAColor.deepOrange, String(localized: "Target: \(Format.numberText($0, raw: String($0))) \(unit)")) },
-                            v.active ? (HAColor.deepOrange, series.isCooling ? String(localized: "Cooling") : String(localized: "Heating")) : nil,
+                            v.target.map { (series.accent, String(localized: "Target: \(Format.numberText($0, raw: String($0))) \(unit)")) },
+                            v.active ? (series.activeColor, series.activeWord) : nil,
                         ].compactMap { $0 })
                     }
             }
@@ -386,19 +402,28 @@ struct ClimateLegend: View {
 
     var body: some View {
         let on = series.activeSeconds(from: start, to: end)
-        let color = series.isCooling ? HAColor.blue : HAColor.deepOrange
+        let color = series.activeColor
         HStack(spacing: 14) {
             item(String(localized: "Measured"), HAColor.blue, dashed: false)
-            item(String(localized: "Target"), HAColor.deepOrange, dashed: true)
+            item(String(localized: "Target"), series.accent, dashed: true)
             if !series.active.isEmpty {
                 HStack(spacing: 5) {
                     RoundedRectangle(cornerRadius: 2).fill(color.opacity(0.35)).frame(width: 12, height: 10)
-                    Text(series.isCooling ? String(localized: "Cooling \(durationText(on))") : String(localized: "Heating \(durationText(on))"))
+                    Text(legendText(durationText(on)))
                 }
             }
         }
         .font(.caption)
         .foregroundStyle(.secondary)
+    }
+
+    private func legendText(_ d: String) -> String {
+        switch (series.humidity, series.isCooling) {
+        case (false, false): return String(localized: "Heating \(d)")
+        case (false, true): return String(localized: "Cooling \(d)")
+        case (true, false): return String(localized: "Humidifying \(d)")
+        case (true, true): return String(localized: "Drying \(d)")
+        }
     }
 
     private func item(_ text: String, _ color: Color, dashed: Bool) -> some View {
@@ -512,6 +537,8 @@ private struct ZoomableTimeAxis: ViewModifier {
 struct ClimateHistoryChart: View {
     let entityID: String
     let hours: Double
+    /// A humidifier (humidity, %).
+    var humidity = false
     @Environment(HAStore.self) private var store
     @State private var series = ClimateSeries()
     @State private var window = (Date(), Date())
@@ -524,7 +551,7 @@ struct ClimateHistoryChart: View {
             } else if series.isEmpty {
                 Text("No data").foregroundStyle(.secondary).frame(maxWidth: .infinity, minHeight: 60)
             } else {
-                ClimateChart(series: series, start: window.0, end: window.1)
+                ClimateChart(series: series, start: window.0, end: window.1, unit: humidity ? "%" : "°C")
                 ClimateLegend(series: series, start: window.0, end: window.1)
             }
         }
@@ -534,7 +561,7 @@ struct ClimateHistoryChart: View {
     private func load() async {
         let end = Date.current, start = end.addingTimeInterval(-hours * 3600)
         if let rows = try? await store.historyWithAttributes(entityID: entityID, start: start, end: end) {
-            series = ClimateSeries.parse(rows, start: start, end: end)
+            series = ClimateSeries.parse(rows, start: start, end: end, humidity: humidity)
             window = (start, end)
         }
         loaded = true

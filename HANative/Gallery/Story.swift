@@ -28,6 +28,8 @@ struct Story: Identifiable {
         case connection(ConnectionPill.Kind)
         /// A widget / Live Activity view (`Shared/WidgetViews/`) in its system size, on the variant's states (`config` unused).
         case widget(WidgetStory)
+        /// The more-info sheet of `config.entity`, `height` tall; `landscape`: a phone turned sideways (compact height).
+        case moreInfo(height: CGFloat, landscape: Bool = false)
     }
 
     let group: String
@@ -62,7 +64,7 @@ struct Story: Identifiable {
     @MainActor func mock(_ v: Variant) -> MockBackend {
         let m: MockBackend
         switch kind {
-        case .card, .widget:
+        case .card, .widget, .moreInfo:
             m = MockBackend(states: v.states, registry: registry, templates: templates, areas: areas)
         case .view(let fixture):
             m = (try? MockBackend.loadFixture(fixture)).map { MockBackend(fixture: $0) } ?? MockBackend()

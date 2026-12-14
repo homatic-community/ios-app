@@ -101,6 +101,7 @@ enum Format {
         case "heating": return String(localized: "state.heating", defaultValue: "Heating")
         case "cooling": return String(localized: "state.cooling", defaultValue: "Cooling")
         case "drying": return String(localized: "state.drying", defaultValue: "Drying")
+        case "humidifying": return String(localized: "Humidifying")
         case "fan": return String(localized: "state.fan", defaultValue: "Fan")
         case "preheating": return String(localized: "state.preheating", defaultValue: "Preheating")
         case "defrosting": return String(localized: "state.defrosting", defaultValue: "Defrosting")
@@ -161,6 +162,9 @@ enum Format {
             let k = key == "target_temperature" ? "temperature" : key
             guard let v = e.attributes[k]?.double else { return nil }
             return "\(numberText(v, raw: e.attributes[k]?.string ?? "")) °C"
+        case "current_humidity", "humidity":
+            guard let v = e.attributes[key]?.double else { return nil }
+            return "\(numberText(v, raw: e.attributes[key]?.string ?? "")) %"
         case "brightness":
             guard let b = e.attributes["brightness"]?.double else { return nil }
             return "\(Int((b / 255 * 100).rounded()))%"
@@ -184,6 +188,11 @@ enum Format {
             var parts: [String] = []
             if let c = attributeText(e, "current_temperature") { parts.append(c) }
             if let a = e.attributes["hvac_action"]?.string { parts.append(stateWord(a)) } else { parts.append(stateWord(e.state)) }
+            return parts.joined(separator: " · ")
+        case "humidifier":
+            var parts: [String] = []
+            if let c = attributeText(e, "current_humidity") { parts.append(c) }
+            if let a = e.attributes["action"]?.string, e.state == "on" { parts.append(stateWord(a)) } else { parts.append(stateWord(e.state)) }
             return parts.joined(separator: " · ")
         case "light":
             if e.state == "on", let b = attributeText(e, "brightness") { return b }

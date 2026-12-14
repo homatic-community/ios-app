@@ -176,7 +176,8 @@ struct StatisticsScreen: View {
             }
         }
         ForEach(climates, id: \.self) { id in
-            Section(climates.count > 1 || entities.count > 1 ? label(id) : String(localized: "Temperature and heating")) { climateSection(id) }
+            Section(climates.count > 1 || entities.count > 1 ? label(id)
+                    : isHumidifier(id) ? String(localized: "Humidity and humidifier") : String(localized: "Temperature and heating")) { climateSection(id) }
         }
         if !timelines.isEmpty {
             Section("Status") { timelineSection(timelines) }
@@ -287,13 +288,13 @@ struct StatisticsScreen: View {
             Text("Detailed thermostat history only covers a few days – pick 24 hours or 7 days.")
                 .font(.callout).foregroundStyle(.secondary)
         } else if let s = data.climate[id], !s.isEmpty {
-            ClimateChart(series: s, start: data.start, end: data.end, unit: store.entity(id).attributes["temperature_unit"]?.string ?? "°C",
+            ClimateChart(series: s, start: data.start, end: data.end, unit: unit(id),
                          selection: $selection, zoom: $zoom, maxZoom: range.maxZoom)
             ClimateLegend(series: s, start: data.start, end: data.end)
             if range == .week {
-                dailyHours(title: s.isCooling ? String(localized: "Cooling per day") : String(localized: "Heating per day"),
+                dailyHours(title: s.humidity ? String(localized: "Running per day") : s.isCooling ? String(localized: "Cooling per day") : String(localized: "Heating per day"),
                            [(id, days.map { ($0.0, s.activeSeconds(from: $0.0, to: $0.1)) })],
-                           tint: s.isCooling ? HAColor.blue : HAColor.deepOrange)
+                           tint: s.activeColor)
             }
         } else {
             noData
@@ -402,10 +403,12 @@ struct StatisticsScreen: View {
         case .climate:
             guard let s = data.climate[id], !s.isEmpty, range == .day || range == .week else { return out }
             let vals = s.measured.map(\.1)
-            if let avg = data.average[id] { out.append((String(localized: "Average"), tempText(avg))) }
-            if let lo = vals.min() { out.append(("Min", tempText(lo))) }
-            if let hi = vals.max() { out.append(("Max", tempText(hi))) }
-            out.append((s.isCooling ? String(localized: "Cooling time") : String(localized: "Heating time"), durationText(s.activeSeconds(from: data.start, to: data.end))))
+            if let avg = data.average[id] { out.append((String(localized: "Average"), valueText(avg, id))) }
+            if let lo = vals.min() { out.append(("Min", valueText(lo, id))) }
+            if let hi = vals.max() { out.append(("Max", valueText(hi, id))) }
+            let activeTitle = s.humidity ? (s.isCooling ? String(localized: "Drying time") : String(localized: "Humidifying time"))
+                : s.isCooling ? String(localized: "Cooling time") : String(localized: "Heating time")
+            out.append((activeTitle, durationText(s.activeSeconds(from: data.start, to: data.end))))
         case .timeline:
             guard !Format.alwaysActiveDomains.contains(e.domain), let pts = data.raw[id], !pts.isEmpty else { return out }
             out.append((String(localized: "On time"), durationText(activeSeconds(id, from: data.start, to: data.end))))
@@ -466,7 +469,7 @@ struct StatisticsScreen: View {
         if range == .day || range == .week {
             for id in ids where kind(id) == .climate {
                 guard let rows = try? await store.historyWithAttributes(entityID: id, start: start, end: end) else { continue }
-                let s = ClimateSeries.parse(rows, start: start, end: end)
+                let s = ClimateSeries.parse(rows, start: start, end: end, humidity: isHumidifier(id))
                 d.climate[id] = s
                 d.average[id] = timeWeightedMean(Array(s.measured.dropLast()), start: start, end: end)
             }
@@ -485,7 +488,7 @@ struct StatisticsScreen: View {
 
     func kind(_ id: String) -> Kind {
         let e = store.entity(id)
-        if e.domain == "climate" || e.domain == "water_heater" { return .climate }
+        if e.domain == "climate" || e.domain == "water_heater" || e.domain == "humidifier" { return .climate }
         switch e.attributes["state_class"]?.string {
         case "measurement": return .measurement
         case "total", "total_increasing": return .counter
@@ -518,7 +521,14 @@ struct StatisticsScreen: View {
         return u == "%" ? "\(text)%" : "\(text) \(u)"
     }
 
-    private func tempText(_ v: Double) -> String { "\(v.formatted(.number.precision(.fractionLength(1)))) °C" }
+    private func valueText(_ v: Double, _ id: String) -> String { "\(v.formatted(.number.precision(.fractionLength(1)))) \(unit(id))" }
+
+    private func isHumidifier(_ id: String) -> Bool { store.entity(id).domain == "humidifier" }
+
+    /// Unit of a thermostat / humidifier chart.
+    private func unit(_ id: String) -> String {
+        isHumidifier(id) ? "%" : store.entity(id).attributes["temperature_unit"]?.string ?? "°C"
+    }
 
     private var noData: some View {
         Text("No data in this period").foregroundStyle(.secondary).frame(maxWidth: .infinity, minHeight: 60)

@@ -240,6 +240,16 @@ struct StoryCanvas: View {
                 .background(AppBackground())
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .environment(\.colorScheme, scheme)
+        } else if case .moreInfo(let height, let landscape) = story.kind {
+            // Sideways: laid out landscape (height × width), then turned so it reads like the rotated phone.
+            MoreInfoSheet(entityID: story.config["entity"]?.string ?? "")
+                .environment(\.verticalSizeClass, landscape ? .compact : .regular)
+                .frame(width: landscape ? height : width, height: landscape ? width : height)
+                .rotationEffect(.degrees(landscape ? 90 : 0))
+                .frame(width: width, height: height)
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .environment(\.screenWidth, width)
+                .environment(\.colorScheme, scheme)
         } else if case .loading(let height) = story.kind {
             LoadingView(animates: false)
                 .frame(width: width, height: height)
@@ -256,7 +266,7 @@ struct StoryCanvas: View {
             switch story.kind {
             case .card: SectionView(section: ["cards": [story.config]])
             case .view: ViewRenderer(view: story.config, width: width)
-            case .music, .siri, .profile, .loading, .widget, .onboarding, .connection: EmptyView()
+            case .music, .siri, .profile, .loading, .widget, .onboarding, .connection, .moreInfo: EmptyView()
             }
         }
         .padding(12)
