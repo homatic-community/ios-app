@@ -144,6 +144,9 @@ final class HAStore {
         return e
     }
 
+    /// Hidden or diagnostic / config entity (registry).
+    func isSecondary(_ id: String) -> Bool { secondaryEntities.contains(id) }
+
     func existingEntity(_ id: String) -> EntityModel? {
         guard let e = entities[id], e.exists else { return nil }
         return e

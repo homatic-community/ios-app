@@ -479,10 +479,20 @@ struct WebView: UIViewRepresentable {
     }
 }
 
+private struct FillsPanelKey: EnvironmentKey { static let defaultValue = false }
+extension EnvironmentValues {
+    /// The card is a panel view's only card, shown full size (the map strategy): fill the height instead of a fixed one.
+    var fillsPanel: Bool {
+        get { self[FillsPanelKey.self] }
+        set { self[FillsPanelKey.self] = newValue }
+    }
+}
+
 /// map card: entities with coordinates (person, device_tracker, zone) as pins.
 struct MapCard: View {
     let config: JSON
     @Environment(HAStore.self) private var store
+    @Environment(\.fillsPanel) private var fillsPanel
 
     var body: some View {
         let ids = entityList(config["entities"]).map(\.0)
@@ -495,7 +505,7 @@ struct MapCard: View {
             if let t = config["title"]?.string { Text(t).font(Typo.cardTitle).padding(12) }
             if pins.isEmpty {
                 Text("No location to show").font(Typo.caption).foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, minHeight: 120)
+                    .frame(maxWidth: .infinity, minHeight: 120, maxHeight: fillsPanel ? .infinity : nil)
             } else {
                 Map(initialPosition: .region(region(pins.map(\.coord)))) {
                     ForEach(pins, id: \.id) { p in
@@ -511,11 +521,22 @@ struct MapCard: View {
                     }
                 }
                 .mapStyle(.standard(pointsOfInterest: .excludingAll))
-                .frame(height: (config["aspect_ratio"]?.string).flatMap { Double($0.dropLast()) }.map { CGFloat($0) * 3.4 } ?? 240)
+                .frame(height: fillsPanel ? nil : (config["aspect_ratio"]?.string).flatMap { Double($0.dropLast()) }.map { CGFloat($0) * 3.4 } ?? 240)
+                .frame(maxHeight: fillsPanel ? .infinity : nil)
             }
         }
         .glassBackground(RoundedRectangle(cornerRadius: 20, style: .continuous))
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .task(id: store.epoch) { logPins(ids: ids, shown: pins.count) }
+    }
+
+    /// Once per connection: what the card got, and the entities it couldn't place (no / unknown coordinates).
+    private func logPins(ids: [String], shown: Int) {
+        let missing = ids.filter { store.entity($0).attributes["latitude"]?.double == nil }
+        AppLog.dashboard.notice("map: \(shown) of \(ids.count) entities placed")
+        if !missing.isEmpty {
+            AppLog.dashboard.notice("map: no coordinates for \(missing.joined(separator: ", "), privacy: .public)")
+        }
     }
 
     private func region(_ cs: [CLLocationCoordinate2D]) -> MKCoordinateRegion {

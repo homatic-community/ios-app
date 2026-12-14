@@ -250,6 +250,13 @@ struct StoryCanvas: View {
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .environment(\.screenWidth, width)
                 .environment(\.colorScheme, scheme)
+        } else if case .strategy(let height) = story.kind {
+            StrategyStoryScreen(config: story.config)
+                .frame(width: width, height: height)
+                .background(AppBackground())
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .environment(\.screenWidth, width)
+                .environment(\.colorScheme, scheme)
         } else if case .loading(let height) = story.kind {
             LoadingView(animates: false)
                 .frame(width: width, height: height)
@@ -266,7 +273,7 @@ struct StoryCanvas: View {
             switch story.kind {
             case .card: SectionView(section: ["cards": [story.config]])
             case .view: ViewRenderer(view: story.config, width: width)
-            case .music, .siri, .profile, .loading, .widget, .onboarding, .connection, .moreInfo: EmptyView()
+            case .music, .siri, .profile, .loading, .widget, .onboarding, .connection, .moreInfo, .strategy: EmptyView()
             }
         }
         .padding(12)

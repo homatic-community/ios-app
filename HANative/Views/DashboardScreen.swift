@@ -53,14 +53,23 @@ struct DashboardScreen: View {
             Group {
                 if let views = config?["views"]?.array, !views.isEmpty {
                     let view = views[min(viewIndex, views.count - 1)]
-                    ScrollView {
-                        ViewRenderer(view: view, width: geo.size.width)
-                            .padding(.horizontal, 12)
-                            .padding(.bottom, 24)
+                    if let map = Self.fullScreenMap(view) {
+                        // Panel view with a map: the map fills the screen and pans; in a ScrollView it would fight the scroll.
+                        CardView(config: map)
+                            .environment(\.fillsPanel, true)
+                            .padding(.horizontal, 12).padding(.bottom, 12)
+                            .environment(\.screenWidth, geo.size.width)
+                            .toolbar { viewPicker(views) }
+                    } else {
+                        ScrollView {
+                            ViewRenderer(view: view, width: geo.size.width)
+                                .padding(.horizontal, 12)
+                                .padding(.bottom, 24)
+                        }
+                        .refreshable { await store.hardRefresh() }
+                        .environment(\.screenWidth, geo.size.width)
+                        .toolbar { viewPicker(views) }
                     }
-                    .refreshable { await store.hardRefresh() }
-                    .environment(\.screenWidth, geo.size.width)
-                    .toolbar { viewPicker(views) }
                 } else if let error {
                     ScrollView {
                         ContentUnavailableView("Couldn't load", systemImage: "exclamationmark.triangle", description: Text(error))
@@ -90,6 +99,7 @@ struct DashboardScreen: View {
             #endif
             .sheet(item: Binding(get: { ctx.moreInfoEntity.map(IdentifiedString.init) }, set: { ctx.moreInfoEntity = $0?.id })) { item in
                 MoreInfoSheet(entityID: item.id, icon: ctx.moreInfoIcon)
+                    .onAppear { Telemetry.signal("Feature.moreInfo", ["domain": String(item.id.prefix { $0 != "." })]) }
                     .environment(\.screenWidth, geo.size.width)
                     .presentationDetents(Self.moreInfoDetents)
                     .presentationDragIndicator(.visible)
@@ -151,14 +161,51 @@ struct DashboardScreen: View {
 
     private func load() async {
         guard store.epoch > 0 else { return }
+        let path = dashboard.urlPath ?? "lovelace"
+        let started = Date()
         do {
-            let c = try await store.dashboardConfig(dashboard.urlPath)
+            let raw = try await store.dashboardConfig(dashboard.urlPath)
+            let c = try DashboardStrategy.resolve(raw, store: store)
             config = c
             ctx.indexPopups(c)
             error = nil
+            let views = c["views"]?.array ?? []
+            let strategy = raw["strategy"]?["type"]?.string.map { ", strategy \($0)" } ?? ""
+            AppLog.dashboard.notice("""
+                \(path, privacy: .public): \(views.count) view(s)\(strategy, privacy: .public) in \(Int(Date().timeIntervalSince(started) * 1000)) ms
+                """)
+            reportUsage(c, strategy: raw["strategy"]?["type"]?.string)
+            if views.isEmpty {
+                AppLog.dashboard.error("\(path, privacy: .public): no views in the config")
+                error = String(localized: "This dashboard has no views.")
+            }
         } catch {
+            AppLog.dashboard.error("\(path, privacy: .public): load failed: \(error.localizedDescription, privacy: .public)")
+            var p = ["kind": Telemetry.kind(error)]
+            if let u = error as? DashboardStrategy.Unsupported { p["strategy"] = u.type }
+            Telemetry.signal("Dashboard.loadFailed", p)
             self.error = error.localizedDescription
         }
+    }
+
+    /// Once per dashboard and launch: its shape and native coverage; once per card type: the ones without a native view.
+    /// The dashboard's own path / title stays here – the id is a random per-dashboard key.
+    private func reportUsage(_ c: JSON, strategy: String?) {
+        let views = c["views"]?.array ?? []
+        let r = DashboardCompatibility.report(config: c)
+        let layouts = Set(views.map { $0["type"]?.string ?? "masonry" }).sorted().joined(separator: ",")
+        Telemetry.once("Dashboard.loaded", key: "dashboard.\(dashboard.id)",
+                       ["views": String(views.count), "layouts": layouts, "strategy": strategy ?? "none",
+                        "cards": Telemetry.bucket(r.total), "coverage": String(r.percent / 10 * 10)], value: Double(r.percent))
+        for (type, n) in r.unsupported {
+            Telemetry.once("Dashboard.unsupportedCard", key: "card.\(type)", ["type": type], value: Double(n))
+        }
+    }
+
+    /// The map card of a panel view (one card, shown full size), if that card is a map.
+    static func fullScreenMap(_ view: JSON) -> JSON? {
+        guard view["type"]?.string == "panel", let card = view["cards"]?[0], card["type"]?.string == "map" else { return nil }
+        return card
     }
 
     /// "/dashboard-path/view-path" → switch dashboard and/or view.
