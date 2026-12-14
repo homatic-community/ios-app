@@ -222,13 +222,15 @@ private final class MJPEGReader: NSObject, URLSessionDataDelegate, @unchecked Se
                 let queue = OperationQueue()
                 queue.maxConcurrentOperationCount = 1
                 let s = URLSession(configuration: config, delegate: self, delegateQueue: queue)
+                // Created before `finish()` can see the session: a task made on an invalidated session throws (crash in 0.1.1 (10)).
+                let task = s.dataTask(with: url)
                 let start = lock.withLock {
                     guard !finished else { return false }
                     done = c
                     session = s
                     return true
                 }
-                if start { s.dataTask(with: url).resume() } else { s.invalidateAndCancel(); c.resume() }
+                if start { task.resume() } else { s.invalidateAndCancel(); c.resume() }
             }
         } onCancel: {
             finish()
