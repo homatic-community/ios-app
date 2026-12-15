@@ -8,6 +8,9 @@ struct ProfileStory {
         case main, appearance, language, server, notifications, diagnostics, haSettings
         /// Kept in the Keychain from before a reinstall, iOS not asked yet: not "on".
         case notificationsWithoutPermission
+        case location, locationOn
+        /// Tracking on, but iOS only allows it while the app is open.
+        case locationWhenInUse
     }
 
     let screen: Screen
@@ -27,6 +30,13 @@ struct ProfileStory {
         Story(group: "Profil", title: "Értesítések – újratelepítés után", config: [:],
               variants: [Story.Variant(name: "alap", states: [:])],
               kind: .profile(ProfileStory(screen: .notificationsWithoutPermission, height: 400))),
+        Story(group: "Profil", title: "Helyzet – kikapcsolva", config: [:], variants: [Story.Variant(name: "alap", states: [:])],
+              kind: .profile(ProfileStory(screen: .location, height: 400))),
+        Story(group: "Profil", title: "Helyzet – bekapcsolva", config: [:], variants: [Story.Variant(name: "alap", states: [:])],
+              kind: .profile(ProfileStory(screen: .locationOn, height: 500))),
+        Story(group: "Profil", title: "Helyzet – csak használat közben", config: [:],
+              variants: [Story.Variant(name: "alap", states: [:])],
+              kind: .profile(ProfileStory(screen: .locationWhenInUse, height: 560))),
         Story(group: "Profil", title: "Diagnosztika", config: [:], variants: [Story.Variant(name: "alap", states: [:])],
               kind: .profile(ProfileStory(screen: .diagnostics))),
         Story(group: "Profil", title: "HA beállítások – betöltés", config: [:],
@@ -70,6 +80,8 @@ struct ProfileStory {
         ]
     }()
 
+    static let registration = PushRegistration(webhookID: "x", pushToken: nil, service: "mobile_app_istis_iphone_homatic")
+
     static let others = [
         DashboardInfo(urlPath: "energia", title: "Energia", icon: "mdi:lightning-bolt"),
         DashboardInfo(urlPath: "kert", title: "Kert", icon: "mdi:flower"),
@@ -92,6 +104,15 @@ struct ProfileStoryScreen: View {
             case .notifications: NotificationSettingsView()
             case .haSettings: HASettingsView(preview: true)
             case .diagnostics: DiagnosticsView(preset: ProfileStory.logLines, presetReports: ProfileStory.reports)
+            case .location:
+                LocationSettingsView(preset: .init(enabled: false, authorization: .notDetermined))
+            case .locationOn:
+                LocationSettingsView(preset: .init(enabled: true, authorization: .authorizedAlways,
+                                                   registration: ProfileStory.registration, zones: 4,
+                                                   lastReport: Date(timeIntervalSinceNow: -125)))
+            case .locationWhenInUse:
+                LocationSettingsView(preset: .init(enabled: true, authorization: .authorizedWhenInUse,
+                                                   registration: ProfileStory.registration, zones: 4))
             case .notificationsWithoutPermission:
                 NotificationSettingsView(preset: .init(
                     registration: PushRegistration(webhookID: "x", pushToken: "sandbox:00",

@@ -28,7 +28,7 @@ struct NotificationsSection: View {
     private var push: PushManager { .shared }
     private var registration: PushRegistration? { preset.map(\.registration) ?? push.registration }
     private var permission: UNAuthorizationStatus { preset?.permission ?? push.permission }
-    private var isOn: Bool { PushManager.isOn(registered: registration != nil, permission: permission) }
+    private var isOn: Bool { PushManager.isOn(registered: registration?.pushToken != nil, permission: permission) }
 
     var body: some View {
         Section {
@@ -41,7 +41,7 @@ struct NotificationsSection: View {
                 Button("Open iOS Settings") {
                     if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
                 }
-                if registration != nil { Button("Turn off", role: .destructive) { push.disable() } }
+                if registration?.pushToken != nil { Button("Turn off", role: .destructive) { push.disable() } }
             } else {
                 Button { Task { await push.enable(userName: await userName()) } } label: {
                     HStack {

@@ -2,11 +2,12 @@ import Foundation
 import Security
 
 /// The app's `mobile_app` registration in Home Assistant: the webhook it reports to (notification actions, push
-/// token changes) and the push token HA has. In the shared Keychain group – the webhook id fires events without
+/// token changes, location) and the push token HA has. In the shared Keychain group – the webhook id fires events without
 /// any other credential, so it gets the same protection as the HA token.
 struct PushRegistration: Codable, Equatable {
     var webhookID: String
-    var pushToken: String
+    /// nil: registered for location only, notifications off.
+    var pushToken: String?
     /// `notify.<service>` HA made from the device name.
     var service: String
 
@@ -28,6 +29,9 @@ struct PushRegistration: Codable, Equatable {
         let slug = folded.split(whereSeparator: { !($0.isASCII && ($0.isLetter || $0.isNumber)) }).joined(separator: "_")
         return "mobile_app_" + slug
     }
+
+    /// The `device_tracker` HA makes from the same device name (location).
+    var trackerEntity: String { "device_tracker." + service.dropFirst("mobile_app_".count) }
 
     static func load() -> PushRegistration? {
         var q = query

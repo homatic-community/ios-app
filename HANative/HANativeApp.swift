@@ -344,6 +344,13 @@ struct ProfileView: View {
                         Label("Notifications", systemImage: "bell")
                     }
                 }
+                NavigationLink { LocationSettingsView() } label: {
+                    LabeledContent {
+                        Text(LocationTracker.shared.isEnabled ? "On" : "Off")
+                    } label: {
+                        Label("Location", systemImage: "location")
+                    }
+                }
                 NavigationLink { AppearanceSettingsView() } label: {
                     LabeledContent {
                         Text((Appearance(rawValue: appearance) ?? .dark).title)

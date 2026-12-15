@@ -123,7 +123,7 @@ No external dependencies. iOS 18+, Xcode 27.
   - `Onboarding.started / step / skipped / signIn (method login|token|demo, result) / homeLoaded / wifi / compatibility / completed`
   - `App.home` (once per launch), `App.deepLink`, `Connection.connected / dropped / signedOutByServer`
   - `Dashboard.loaded` (once per dashboard), `Dashboard.unsupportedCard` (once per type), `Dashboard.loadFailed`
-  - `Feature.moreInfo / music / musicSearch / siriSettings / diagnostics`, `Action.failed`, `Push.enable / disable`
+  - `Feature.moreInfo / music / musicSearch / siriSettings / diagnostics`, `Action.failed`, `Push.enable / disable`, `Location.enable / disable`
   - `Settings.appearance / language / dashboardOrder / server / addCurrentWiFi / siriExposure / signOut / metricKit / telemetry`
   - `MetricKit.diagnostics / exits` (counts only)
 
@@ -211,6 +211,7 @@ Every card × state can be browsed without a server, with deterministic data, pl
   sizes each row links to its entity separately.
 - **Live Activity:** more-info → "Follow in a Live Activity". No push: it only updates while the app is running.
 - **Notifications:** Server settings → Notifications registers the phone in HA as a `mobile_app` device (`notify.mobile_app_homatic`). HA posts to the relay at `auth.homatic.app/push` (`auth-page/worker.js`), which forwards to APNs; the `HomaticNotifications` service extension adds camera / image attachments and buttons. Buttons fire `mobile_app_notification_action` like the Companion app.
+- **Location:** Profile → Location reports the phone's position to the same `mobile_app` registration (registered without a push token if notifications are off) via `update_location`, so HA keeps a `device_tracker.<device>` and works out zones itself – assign it to a person. `LocationTracker` watches up to 20 HA zones (`CLMonitor`, home first, then nearest) plus significant location changes; iOS wakes or relaunches the app for those with "Always" permission. No `location` background mode, no continuous GPS. Zone enter sends the fix if it agrees, else the zone centre (like the Companion app).
 - The entity is picked when editing the widget, from the same list you enabled for Siri (Profile → Siri, Widgets
   & Shortcuts; `SiriExposure`, App Group). If you turn it off later, the widget shows "Not turned on" and doesn't switch.
 - Shared code: `Shared/` (member of both targets). App Group `group.com.istvanmakary.homatic`: addresses (UserDefaults suite),

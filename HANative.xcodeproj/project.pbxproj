@@ -429,7 +429,8 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Homatic;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "To reach the Home Assistant server on the local network.";
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Only for the Wi-Fi name: this is how the app knows you are at home and can use the local address.";
+				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "If you turn on Location in Homatic: your location goes to your own Home Assistant, also in the background, so zones and people know when you arrive or leave.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "For the Wi-Fi name, so the app knows you are at home and can use the local address – and, if you turn it on, to send your location to Home Assistant.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -460,7 +461,8 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Homatic;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "To reach the Home Assistant server on the local network.";
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Only for the Wi-Fi name: this is how the app knows you are at home and can use the local address.";
+				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "If you turn on Location in Homatic: your location goes to your own Home Assistant, also in the background, so zones and people know when you arrive or leave.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "For the Wi-Fi name, so the app knows you are at home and can use the local address – and, if you turn it on, to send your location to Home Assistant.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";

@@ -45,6 +45,24 @@
         }
       }
     },
+    "NSLocationAlwaysAndWhenInUseUsageDescription" : {
+      "comment" : "Privacy - Location Always and When In Use Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "If you turn on Location in Homatic: your location goes to your own Home Assistant, also in the background, so zones and people know when you arrive or leave."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ha a Homaticban bekapcsolod a helyzetkövetést: a helyzeted a saját Home Assistantedhez kerül, a háttérben is, így a zónák és a személyek tudják, mikor érkezel vagy indulsz."
+          }
+        }
+      }
+    },
     "NSLocationWhenInUseUsageDescription" : {
       "comment" : "Privacy - Location When In Use Usage Description",
       "extractionState" : "extracted_with_value",
@@ -52,13 +70,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Only for the Wi-Fi name: this is how the app knows you are at home and can use the local address."
+            "value" : "For the Wi-Fi name, so the app knows you are at home and can use the local address – and, if you turn it on, to send your location to Home Assistant."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Csak a Wi-Fi nevéhez: így tudja az app, hogy otthon vagy, és mehet-e a helyi címre."
+            "value" : "A Wi-Fi nevéhez, hogy az app tudja, otthon vagy, és a helyi címet használhassa – és ha bekapcsolod, a helyzeted elküldéséhez a Home Assistantnek."
           }
         }
       }

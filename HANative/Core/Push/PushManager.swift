@@ -5,7 +5,8 @@ import os
 
 /// Push notifications: permission, the APNs token, and the app's `mobile_app` registration in Home Assistant
 /// (`notify.mobile_app_homatic`). HA posts to the relay (`PushRegistration.pushURL`), which forwards to APNs.
-/// Registering is the user's choice (Settings → Server) – it adds a device to Home Assistant.
+/// Registering is the user's choice (Profile → Notifications / Location) – it adds a device to Home Assistant. The
+/// same registration carries location (`LocationTracker`), so either one alone keeps it.
 @MainActor @Observable
 final class PushManager {
     static let shared = PushManager()
@@ -33,7 +34,7 @@ final class PushManager {
 
     /// Registered in HA *and* allowed by iOS. The registration lives in the Keychain, which survives deleting the
     /// app – after a reinstall it is there while iOS hasn't been asked yet, and nothing would be shown.
-    var isOn: Bool { Self.isOn(registered: registration != nil, permission: permission) }
+    var isOn: Bool { Self.isOn(registered: registration?.pushToken != nil, permission: permission) }
 
     nonisolated static func isOn(registered: Bool, permission: UNAuthorizationStatus) -> Bool {
         registered && [.authorized, .provisional, .ephemeral].contains(permission)
@@ -87,12 +88,40 @@ final class PushManager {
         }
     }
 
-    /// Forgets the registration here; the device stays in HA until it is deleted there.
+    /// Forgets the registration here; the device stays in HA until it is deleted there. While location tracking
+    /// uses it, only the push token goes (HA is told, so it stops sending).
     func disable() {
         Telemetry.signal("Push.disable")
+        UIApplication.shared.unregisterForRemoteNotifications()
+        guard LocationTracker.shared.isEnabled, var r = registration else { return forget() }
+        r.pushToken = nil
+        r.save()
+        registration = r
+        Task {
+            do { try await updateRegistration(r.webhookID, token: nil) } catch {
+                log.error("dropping the push token failed: \(error.localizedDescription, privacy: .public)")
+            }
+        }
+    }
+
+    /// The registration is gone (turned off, or deleted in HA): nothing reports to it any more.
+    func forget() {
         PushRegistration.clear()
         registration = nil
-        UIApplication.shared.unregisterForRemoteNotifications()
+    }
+
+    /// The registration location tracking reports to: the existing one, or a new one without a push token.
+    func ensureRegistration(userName: String) async throws -> PushRegistration {
+        if let registration { return registration }
+        let r = try await register(nil, name: PushRegistration.deviceName(user: userName, model: UIDevice.current.model))
+        r.save()
+        registration = r
+        return r
+    }
+
+    /// Location tracking turned off: the registration stays only if notifications still use it.
+    func locationStopped() {
+        if registration?.pushToken == nil { forget() }
     }
 
     func sendTest() async {
@@ -142,13 +171,13 @@ final class PushManager {
         // TestFlight: sandbox → prod). Right after launch HA may not be reachable yet, so a few retries here, and
         // `syncToken` tries again on every return to the foreground.
         let t = PushRegistration.token(token)
-        guard registration.map({ $0.pushToken != t }) == true, !updatingToken else { return }
+        guard let current = registration?.pushToken, current != t, !updatingToken else { return }
         updatingToken = true
         Task {
             defer { updatingToken = false }
             for delay in [0, 5, 15, 45] {
                 try? await Task.sleep(for: .seconds(delay))
-                guard var r = registration, r.pushToken != t else { return }
+                guard var r = registration, r.pushToken != nil, r.pushToken != t else { return }
                 do {
                     try await updateRegistration(r.webhookID, token: t)
                     r.pushToken = t
@@ -156,7 +185,7 @@ final class PushManager {
                     registration = r
                     return
                 } catch HAQuickClient.Failure.http(410, _) {
-                    disable() // deleted in HA
+                    registrationGone()
                     return
                 } catch {
                     log.error("push token update failed: \(error.localizedDescription, privacy: .public)")
@@ -172,7 +201,14 @@ final class PushManager {
 
     // MARK: - Home Assistant
 
-    private func register(_ token: String, name: String) async throws -> PushRegistration {
+    /// Deleted in HA (the webhook answers 410): notifications and location both stop.
+    func registrationGone() {
+        UIApplication.shared.unregisterForRemoteNotifications()
+        forget()
+        LocationTracker.shared.registrationGone()
+    }
+
+    private func register(_ token: String?, name: String) async throws -> PushRegistration {
         var body = deviceInfo(token)
         body["device_id"] = .string(UIDevice.current.identifierForVendor?.uuidString ?? UUID().uuidString)
         body["app_id"] = .string(Bundle.main.bundleIdentifier ?? "com.istvanmakary.homatic")
@@ -185,18 +221,19 @@ final class PushManager {
         return PushRegistration(webhookID: id, pushToken: token, service: PushRegistration.service(deviceName: name))
     }
 
-    private func updateRegistration(_ webhookID: String, token: String) async throws {
+    private func updateRegistration(_ webhookID: String, token: String?) async throws {
         try await HAQuickClient.post("api/webhook/\(webhookID)",
                                      .object(["type": .string("update_registration"), "data": .object(deviceInfo(token))]))
     }
 
-    private func deviceInfo(_ token: String) -> [String: JSON] {
+    /// No token: no `app_data`, so HA has nowhere to push.
+    private func deviceInfo(_ token: String?) -> [String: JSON] {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
         return ["app_version": .string(version),
                 "manufacturer": .string("Apple"),
                 "model": .string(UIDevice.current.model),
                 "os_version": .string(UIDevice.current.systemVersion),
-                "app_data": .object(["push_url": .string(PushRegistration.pushURL), "push_token": .string(token)])]
+                "app_data": .object(token.map { ["push_url": .string(PushRegistration.pushURL), "push_token": .string($0)] } ?? [:])]
     }
 
     /// A notification button: the same event the Companion app fires, so existing automations react to it.
@@ -217,6 +254,8 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
                      didFinishLaunchingWithOptions _: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         UNUserNotificationCenter.current().delegate = self
         Task { @MainActor in await PushManager.shared.syncToken() }
+        // A zone event or significant change may have relaunched the app in the background: hand it over at once.
+        MainActor.assumeIsolated { LocationTracker.shared.resume() }
         MetricReports.shared.apply()
         Telemetry.start()
         return true

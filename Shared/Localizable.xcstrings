@@ -6350,6 +6350,166 @@
           }
         }
       }
+    },
+    "Always" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mindig"
+          }
+        }
+      }
+    },
+    "Couldn't get the phone's location." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nem sikerült lekérni a telefon helyzetét."
+          }
+        }
+      }
+    },
+    "In Home Assistant, add the tracker to your person (Settings → People), so zone automations see you." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Home Assistantben add hozzá a követőt a személyedhez (Beállítások → Személyek), hogy a zóna-automatizmusok lássanak."
+          }
+        }
+      }
+    },
+    "Last sent" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utoljára elküldve"
+          }
+        }
+      }
+    },
+    "Location" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Helyzet"
+          }
+        }
+      }
+    },
+    "Location is turned off for Homatic in iOS Settings." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az iOS Beállításokban ki van kapcsolva a Homatic helyzethozzáférése."
+          }
+        }
+      }
+    },
+    "Not yet" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Még nem"
+          }
+        }
+      }
+    },
+    "Permission" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Engedély"
+          }
+        }
+      }
+    },
+    "Send location now" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Helyzet küldése most"
+          }
+        }
+      }
+    },
+    "Sends this phone's location to Home Assistant, also in the background, so zones and people know when you arrive or leave. Only on zone changes and bigger moves – no continuous GPS." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elküldi a telefon helyzetét a Home Assistantnek, a háttérben is, így a zónák és a személyek tudják, mikor érkezel vagy indulsz. Csak zónaváltáskor és nagyobb elmozduláskor – nincs folyamatos GPS."
+          }
+        }
+      }
+    },
+    "Set Location to “Always” in iOS Settings, otherwise arrivals and departures are only seen while the app is open." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Állítsd a Helyzetet „Mindig”-re az iOS Beállításokban, különben az érkezést és az indulást csak nyitott appnál látja."
+          }
+        }
+      }
+    },
+    "This phone was removed from Home Assistant. Turn location on again to add it back." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ezt a telefont törölték a Home Assistantből. Kapcsold be újra a helyzetkövetést, hogy visszakerüljön."
+          }
+        }
+      }
+    },
+    "Tracker" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Követő"
+          }
+        }
+      }
+    },
+    "Turn on location" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Helyzetkövetés bekapcsolása"
+          }
+        }
+      }
+    },
+    "While using the app" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az app használata közben"
+          }
+        }
+      }
+    },
+    "Zones watched" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Figyelt zónák"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
