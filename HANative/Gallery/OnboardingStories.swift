@@ -6,6 +6,8 @@ struct OnboardingStory {
     enum Screen {
         case welcome
         case server(OnboardingServerStep.Status?, error: String? = nil)
+        /// VPN on, with the given local address.
+        case serverVPN(local: String)
         case wifi(granted: Bool, current: String?, denied: Bool = false)
         case push(OnboardingPushStep.Permission)
         case music
@@ -24,6 +26,8 @@ struct OnboardingStory {
         story("Üdvözlés", .welcome),
         story("Szerver – üres", .server(nil)),
         story("Szerver – hibával", .server(nil, error: String(localized: "The local address doesn't answer as Home Assistant"))),
+        story("Szerver – VPN", .serverVPN(local: "http://192.168.1.10:8123")),
+        story("Szerver – VPN .local címmel", .serverVPN(local: "http://homeassistant.local:8123")),
         story("Szerver – betöltés", .server(.loading)),
         story("Szerver – kész", .server(.ready(entities: 412, dashboards: 6))),
         story("Wi-Fi – kérés előtt", .wifi(granted: false, current: nil)),
@@ -64,6 +68,8 @@ struct OnboardingStoryScreen: View {
             OnboardingWelcome(pages: 6, animates: false) {}
         case .server(let status, let error):
             OnboardingServerStep(nav: nav(.server), status: status, error: error) { _ in }
+        case .serverVPN(let local):
+            OnboardingServerStep(nav: nav(.server), status: nil, vpn: true, local: local) { _ in }
         case .wifi(let granted, let current, let denied):
             OnboardingWiFiStep(nav: nav(.wifi), saved: current.map { [$0] } ?? [], granted: granted, denied: denied,
                                current: current) { _ in }

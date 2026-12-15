@@ -5,7 +5,7 @@ import UserNotifications
 /// The Profile tab or one of its pages as a catalog case. Appearance / language read the app's own settings.
 struct ProfileStory {
     enum Screen {
-        case main, appearance, language, server, notifications, diagnostics, haSettings
+        case main, appearance, language, server, serverVPN, notifications, diagnostics, haSettings
         /// Kept in the Keychain from before a reinstall, iOS not asked yet: not "on".
         case notificationsWithoutPermission
         case location, locationOn
@@ -25,6 +25,8 @@ struct ProfileStory {
               kind: .profile(ProfileStory(screen: .language, height: 400))),
         Story(group: "Profil", title: "Szerver", config: [:], variants: [Story.Variant(name: "alap", states: [:])],
               kind: .profile(ProfileStory(screen: .server))),
+        Story(group: "Profil", title: "Szerver – VPN", config: [:], variants: [Story.Variant(name: "alap", states: [:])],
+              kind: .profile(ProfileStory(screen: .serverVPN))),
         Story(group: "Profil", title: "Értesítések", config: [:], variants: [Story.Variant(name: "alap", states: [:])],
               kind: .profile(ProfileStory(screen: .notifications, height: 400))),
         Story(group: "Profil", title: "Értesítések – újratelepítés után", config: [:],
@@ -101,6 +103,9 @@ struct ProfileStoryScreen: View {
             case .appearance: AppearanceSettingsView()
             case .language: LanguageSettingsView()
             case .server: ServerSettingsView()
+            case .serverVPN:
+                ServerSettingsView(preset: Credentials(localURL: URL(string: "http://192.168.1.10:8123"), viaVPN: true,
+                                                       auth: .longLived("mock")))
             case .notifications: NotificationSettingsView()
             case .haSettings: HASettingsView(preview: true)
             case .diagnostics: DiagnosticsView(preset: ProfileStory.logLines, presetReports: ProfileStory.reports)

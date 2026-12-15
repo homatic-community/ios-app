@@ -30,10 +30,11 @@ enum HARoute: Equatable {
     @MainActor static var currentSSID: (@MainActor () async -> String?)?
 
     /// Local on a home Wi-Fi (by name, if set and readable); without a readable name, local when it answers like an
-    /// HA server (checked without the token). Cellular, other Wi-Fi, or local failing → remote.
+    /// HA server (checked without the token). Cellular, other Wi-Fi, or local failing → remote. Over a VPN: always local.
     @MainActor
     static func pick(_ c: Credentials, path: NWPath?, localFailedAt: Date? = nil) async -> (URL, HARoute)? {
         guard let local = c.localURL else { return c.remoteURL.map { ($0, .remote) } }
+        if c.viaVPN { return (local, .local) }
         guard let remote = c.remoteURL else { return (local, .local) }
         if let p = path, p.status == .satisfied,
            !p.usesInterfaceType(.wifi), !p.usesInterfaceType(.wiredEthernet) { return (remote, .remote) }

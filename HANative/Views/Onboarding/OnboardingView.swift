@@ -25,9 +25,9 @@ enum Onboarding {
         defaults.set(signedIn, forKey: doneKey)
     }
 
-    /// Music only with Music Assistant (same condition as the Music tab).
-    static func steps(hasMusic: Bool) -> [OnboardingStep] {
-        [.server, .wifi, .push] + (hasMusic ? [.music] : []) + [.dashboards]
+    /// Music only with Music Assistant (same condition as the Music tab). No home Wi-Fi over a VPN (always local).
+    static func steps(hasMusic: Bool, viaVPN: Bool = false) -> [OnboardingStep] {
+        [.server] + (viaVPN ? [] : [.wifi]) + [.push] + (hasMusic ? [.music] : []) + [.dashboards]
     }
 
     /// `ssid` trimmed and appended unless empty or already listed.
@@ -59,7 +59,8 @@ struct OnboardingView: View {
 
     /// While the store loads, the music step stays in the list (it is where the user waits).
     private var steps: [OnboardingStep] {
-        Onboarding.steps(hasMusic: loaded ? store?.hasMusic == true : step == .music)
+        Onboarding.steps(hasMusic: loaded ? store?.hasMusic == true : step == .music,
+                         viaVPN: store?.credentials.viaVPN == true)
     }
 
     var body: some View {

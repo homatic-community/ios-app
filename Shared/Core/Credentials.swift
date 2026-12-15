@@ -5,10 +5,12 @@ import Security
 /// OAuth access tokens are kept in memory (`HAAuth`).
 /// `localURL`: on one of `homeSSIDs` when the Wi-Fi name is readable, otherwise when it answers like an HA server.
 /// `remoteURL` (Nabu Casa) must be https.
+/// `viaVPN`: the local address is reached over a VPN from anywhere – no remote address, no home Wi-Fi, always local.
 struct Credentials: Equatable {
     var localURL: URL?
     var remoteURL: URL?
     var homeSSIDs: [String] = []
+    var viaVPN = false
     var auth: Auth
 
     enum Auth: Codable, Equatable {
@@ -55,6 +57,7 @@ struct Credentials: Equatable {
     private static let localKey = "ha_local_url"
     private static let ssidKey = "ha_home_ssids"
     private static let remoteKey = "ha_remote_url"
+    private static let vpnKey = "ha_via_vpn"
     private static let keychainVersionKey = "keychain_v2"
 
     /// Shared with the widget extension (App Group).
@@ -75,6 +78,7 @@ struct Credentials: Equatable {
         var c = Credentials(localURL: d.string(forKey: localKey).flatMap(URL.init(string:)),
                             remoteURL: d.string(forKey: remoteKey).flatMap(URL.init(string:)),
                             homeSSIDs: d.stringArray(forKey: ssidKey) ?? [],
+                            viaVPN: d.bool(forKey: vpnKey),
                             auth: auth)
         // Single-URL setups from before local/remote: https → remote, anything else → local.
         if c.localURL == nil, c.remoteURL == nil, let u = d.string(forKey: legacyURLKey).flatMap(URL.init(string:)) {
@@ -90,12 +94,13 @@ struct Credentials: Equatable {
         d.set(localURL?.absoluteString, forKey: Self.localKey)
         d.set(remoteURL?.absoluteString, forKey: Self.remoteKey)
         d.set(homeSSIDs, forKey: Self.ssidKey)
+        d.set(viaVPN, forKey: Self.vpnKey)
         Self.keychainWrite(auth)
     }
 
     static func clear() {
         for d in [defaults, .standard] {
-            for k in [legacyURLKey, localKey, remoteKey, ssidKey] { d.removeObject(forKey: k) }
+            for k in [legacyURLKey, localKey, remoteKey, ssidKey, vpnKey] { d.removeObject(forKey: k) }
         }
         SecItemDelete(baseQuery as CFDictionary)
         SecItemDelete(legacyQuery as CFDictionary)

@@ -124,6 +124,16 @@
         }
       }
     },
+    "Always used, on any network." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mindig ezt használja, bármilyen hálózaton."
+          }
+        }
+      }
+    },
     "Anonymous usage statistics" : {
       "localizations" : {
         "hu" : {
@@ -200,6 +210,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kompatibilitás: %1$lld / %2$lld kártya (%3$lld%%)"
+          }
+        }
+      }
+    },
+    "Connect over VPN" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kapcsolódás VPN-en át"
           }
         }
       }
@@ -514,12 +534,42 @@
         }
       }
     },
+    "Over VPN the local address is required" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VPN-nel a helyi cím kötelező"
+          }
+        }
+      }
+    },
+    "Over VPN, .local names usually don't resolve – use the server's IP address (e.g. http://192.168.1.10:8123)." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VPN-en át a .local nevek általában nem működnek – add meg a szerver IP-címét (pl. http://192.168.1.10:8123)."
+          }
+        }
+      }
+    },
     "Since the app was last started. Tokens and full addresses are never logged." : {
       "localizations" : {
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Az app utolsó indítása óta. Tokent és teljes címet sosem naplóz."
+          }
+        }
+      }
+    },
+    "The local address is used everywhere, through your own VPN (WireGuard, Tailscale…). No remote address needed." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A helyi címet használja mindenhol, a saját VPN-eden át (WireGuard, Tailscale…). Távoli cím nem kell."
           }
         }
       }
@@ -540,6 +590,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ezt a dashboardot a(z) „%@” strategy generálja, amit az app még nem támogat."
+          }
+        }
+      }
+    },
+    "Through your VPN, on any network" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A VPN-eden át, bármilyen hálózaton"
           }
         }
       }
@@ -1050,6 +1110,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wi-Fi"
+          }
+        }
+      }
+    },
+    "WireGuard, Tailscale… – no remote address needed" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WireGuard, Tailscale… – távoli cím nem kell"
           }
         }
       }

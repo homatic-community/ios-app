@@ -34,6 +34,7 @@ import Testing
     @Test func stepsWithAndWithoutMusic() {
         #expect(Onboarding.steps(hasMusic: false) == [.server, .wifi, .push, .dashboards])
         #expect(Onboarding.steps(hasMusic: true) == [.server, .wifi, .push, .music, .dashboards])
+        #expect(Onboarding.steps(hasMusic: true, viaVPN: true) == [.server, .push, .music, .dashboards])
     }
 
     @Test func ssidsAreTrimmedAndNotDuplicated() {

@@ -1,7 +1,7 @@
 import AuthenticationServices
 import SwiftUI
 
-/// Local + remote address, then sign-in on HA's own page (OAuth, two-step code) – no password field in the app.
+/// Local + remote address (or the local one over a VPN), then sign-in on HA's own page (OAuth, two-step code) – no password field in the app.
 /// A long-lived token still works, folded away. Once signed in, a card shows the store loading.
 struct OnboardingServerStep: View {
     enum Status: Equatable {
@@ -17,6 +17,7 @@ struct OnboardingServerStep: View {
     @Environment(\.webAuthenticationSession) private var webAuth
     @State private var local = "http://homeassistant.local:8123"
     @State private var remote = ""
+    @State private var vpn = false
     @State private var token = ""
     @State private var showToken = false
     @State private var signingIn = false
@@ -24,11 +25,15 @@ struct OnboardingServerStep: View {
     @State private var demoSigningIn = false
     @State private var error: String?
 
-    init(nav: OnboardingNav, status: Status?, error: String? = nil, onSignedIn: @escaping (Credentials) -> Void) {
+    /// `vpn` / `local`: catalog presets.
+    init(nav: OnboardingNav, status: Status?, error: String? = nil, vpn: Bool = false, local: String? = nil,
+         onSignedIn: @escaping (Credentials) -> Void) {
         self.nav = nav
         self.status = status
         self.onSignedIn = onSignedIn
         _error = State(initialValue: error)
+        _vpn = State(initialValue: vpn)
+        if let local { _local = State(initialValue: local) }
     }
 
     var body: some View {
@@ -48,11 +53,30 @@ struct OnboardingServerStep: View {
 
     @ViewBuilder private var form: some View {
         VStack(spacing: 0) {
-            field("house", "Local address", "On your home network",
-                  URLField(placeholder: "http://homeassistant.local:8123", text: $local))
+            field("house", "Local address", vpn ? "Through your VPN, on any network" : "On your home network",
+                  URLField(placeholder: vpn ? "http://192.168.1.10:8123" : "http://homeassistant.local:8123", text: $local))
+            if vpn, let warning = ServerAddress.vpnWarning(local: local) {
+                Label(warning, systemImage: "exclamationmark.triangle.fill")
+                    .font(Typo.caption)
+                    .foregroundStyle(.orange)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, 8)
+            }
             Divider().padding(.vertical, 12)
-            field("globe", "Remote address (optional)", "Nabu Casa or your own domain, away from home",
-                  URLField(placeholder: "https://….ui.nabu.casa", text: $remote))
+            Toggle(isOn: $vpn.animation()) {
+                HStack(spacing: 12) {
+                    IconTile(symbol: "lock.shield", size: 36)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("Connect over VPN").font(Typo.cardTitle)
+                        Text("WireGuard, Tailscale… – no remote address needed").font(Typo.caption).foregroundStyle(.secondary)
+                    }
+                }
+            }
+            if !vpn {
+                Divider().padding(.vertical, 12)
+                field("globe", "Remote address (optional)", "Nabu Casa or your own domain, away from home",
+                      URLField(placeholder: "https://….ui.nabu.casa", text: $remote))
+            }
         }
         .onboardingCard()
         if let error {
@@ -152,9 +176,9 @@ struct OnboardingServerStep: View {
         error = nil
         signingIn = true; defer { signingIn = false }
         do {
-            let c = try ServerAddress.validate(local: local, remote: remote, auth: .longLived(""))
+            let c = try ServerAddress.validate(local: local, remote: remote, auth: .longLived(""), vpn: vpn)
             Telemetry.signal("Onboarding.signIn", ["method": "login", "result": "started", "local": String(c.localURL != nil),
-                                                   "remote": String(c.remoteURL != nil)])
+                                                   "remote": String(c.remoteURL != nil), "vpn": String(vpn)])
             if let signedIn = try await LoginFlow.run(c, webAuth: webAuth) {
                 Telemetry.signal("Onboarding.signIn", ["method": "login", "result": "ok"])
                 onSignedIn(signedIn)
@@ -178,6 +202,7 @@ struct OnboardingServerStep: View {
         error = nil
         demoSigningIn = true; defer { demoSigningIn = false }
         local = ""
+        vpn = false
         remote = DemoServer.url.absoluteString
         var c = Credentials(localURL: nil, remoteURL: DemoServer.url, auth: .longLived(""))
         Telemetry.signal("Onboarding.signIn", ["method": "demo", "result": "started"])
@@ -208,14 +233,14 @@ struct OnboardingServerStep: View {
         testing = true; defer { testing = false }
         let tok = token.trimmingCharacters(in: .whitespacesAndNewlines)
         let c: Credentials
-        do { c = try ServerAddress.validate(local: local, remote: remote, auth: .longLived(tok)) }
+        do { c = try ServerAddress.validate(local: local, remote: remote, auth: .longLived(tok), vpn: vpn) }
         catch {
             self.error = error.localizedDescription
             Telemetry.signal("Onboarding.signIn", ["method": "token", "result": "failed", "kind": "invalidAddress"])
             return
         }
         Telemetry.signal("Onboarding.signIn", ["method": "token", "result": "started", "local": String(c.localURL != nil),
-                                               "remote": String(c.remoteURL != nil)])
+                                               "remote": String(c.remoteURL != nil), "vpn": String(vpn)])
         do {
             try await Self.probe(c.remoteURL ?? c.localURL!, token: tok, timeout: c.remoteURL == nil ? 5 : 10)
         } catch {

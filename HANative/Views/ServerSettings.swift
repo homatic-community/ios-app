@@ -1,11 +1,14 @@
 import SwiftUI
 
-/// Local + remote (Nabu Casa) address and the home Wi-Fi networks the local address belongs to.
+/// Local + remote (Nabu Casa) address and the home Wi-Fi networks the local address belongs to – or, over a VPN, the local address only.
 struct ServerSettingsView: View {
     @Environment(HAStore.self) private var store
     @Environment(\.dismiss) private var dismiss
+    /// Catalog: shown instead of the store's credentials.
+    var preset: Credentials?
     @State private var local = ""
     @State private var remote = ""
+    @State private var vpn = false
     @State private var error: String?
     @State private var loaded = false
     @State private var ssids: [String] = []
@@ -20,28 +23,22 @@ struct ServerSettingsView: View {
                 }
             }
             Section {
-                URLField(placeholder: "http://homeassistant.local:8123", text: $local)
+                Toggle("Connect over VPN", isOn: $vpn)
+            } footer: {
+                Text("The local address is used everywhere, through your own VPN (WireGuard, Tailscale…). No remote address needed.")
+            }
+            Section {
+                URLField(placeholder: vpn ? "http://192.168.1.10:8123" : "http://homeassistant.local:8123", text: $local)
             } header: { Text("Local address") } footer: {
-                Text("Used on the home Wi-Fi. If no home Wi-Fi is set, it is tried first on any Wi-Fi, but the token is only sent here if the address answers as Home Assistant.")
-            }
-            Section {
-                URLField(placeholder: "https://….ui.nabu.casa", text: $remote)
-            } header: { Text("Remote address (Nabu Casa)") } footer: {
-                Text("Away from home, and when the local address doesn't respond.")
-            }
-            Section {
-                ForEach(ssids, id: \.self) { Label($0, systemImage: "wifi") }
-                    .onDelete { ssids.remove(atOffsets: $0) }
-                Button { Task { await addCurrent() } } label: {
-                    HStack {
-                        Label("Add current Wi-Fi", systemImage: "plus.circle")
-                        if addingSSID { Spacer(); ProgressView() }
-                    }
+                if vpn, let warning = ServerAddress.vpnWarning(local: local) {
+                    Label(warning, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                } else if vpn {
+                    Text("Always used, on any network.")
+                } else {
+                    Text("Used on the home Wi-Fi. If no home Wi-Fi is set, it is tried first on any Wi-Fi, but the token is only sent here if the address answers as Home Assistant.")
                 }
-                .disabled(addingSSID)
-            } header: { Text("Home Wi-Fi") } footer: {
-                Text("On other Wi-Fi networks and on cellular the remote address is used. iOS only reveals the Wi-Fi name with location access.")
             }
+            if !vpn { remoteAndWiFi }
             if let error { Section { Text(error).foregroundStyle(.red) } }
             if !store.connection.log.isEmpty {
                 Section("Connection log") {
@@ -67,10 +64,32 @@ struct ServerSettingsView: View {
         .onAppear {
             guard !loaded else { return }
             loaded = true
-            let c = store.credentials
+            let c = preset ?? store.credentials
             local = c.localURL?.absoluteString ?? ""
             remote = c.remoteURL?.absoluteString ?? ""
+            vpn = c.viaVPN
             ssids = c.homeSSIDs
+        }
+    }
+
+    @ViewBuilder private var remoteAndWiFi: some View {
+        Section {
+            URLField(placeholder: "https://….ui.nabu.casa", text: $remote)
+        } header: { Text("Remote address (Nabu Casa)") } footer: {
+            Text("Away from home, and when the local address doesn't respond.")
+        }
+        Section {
+            ForEach(ssids, id: \.self) { Label($0, systemImage: "wifi") }
+                .onDelete { ssids.remove(atOffsets: $0) }
+            Button { Task { await addCurrent() } } label: {
+                HStack {
+                    Label("Add current Wi-Fi", systemImage: "plus.circle")
+                    if addingSSID { Spacer(); ProgressView() }
+                }
+            }
+            .disabled(addingSSID)
+        } header: { Text("Home Wi-Fi") } footer: {
+            Text("On other Wi-Fi networks and on cellular the remote address is used. iOS only reveals the Wi-Fi name with location access.")
         }
     }
 
@@ -92,11 +111,11 @@ struct ServerSettingsView: View {
     private func save() {
         error = nil
         let c: Credentials
-        do { c = try ServerAddress.validate(local: local, remote: remote, auth: store.credentials.auth, ssids: ssids) }
+        do { c = try ServerAddress.validate(local: local, remote: remote, auth: store.credentials.auth, ssids: ssids, vpn: vpn) }
         catch { self.error = error.localizedDescription; return }
         if c != store.credentials {
             Telemetry.signal("Settings.server", ["local": String(c.localURL != nil), "remote": String(c.remoteURL != nil),
-                                                 "homeWiFi": Telemetry.bucket(c.homeSSIDs.count)])
+                                                 "homeWiFi": Telemetry.bucket(c.homeSSIDs.count), "vpn": String(c.viaVPN)])
             store.connection.update(c)
         }
         dismiss()
@@ -118,14 +137,27 @@ enum ServerAddress {
         var errorDescription: String? { message }
     }
 
-    static func validate(local: String, remote: String, auth: Credentials.Auth, ssids: [String] = []) throws -> Credentials {
+    /// Over a VPN only the local address counts (required); the remote address and home Wi-Fi are dropped.
+    static func validate(local: String, remote: String, auth: Credentials.Auth, ssids: [String] = [],
+                         vpn: Bool = false) throws -> Credentials {
         let l = local.trimmingCharacters(in: .whitespaces), r = remote.trimmingCharacters(in: .whitespaces)
         let lu = Credentials.normalize(l, defaultScheme: "http")
+        if vpn {
+            guard let lu else { throw Invalid(message: String(localized: "Over VPN the local address is required")) }
+            return Credentials(localURL: lu, viaVPN: true, auth: auth)
+        }
         let ru = Credentials.normalize(r, defaultScheme: "https")
         if !l.isEmpty, lu == nil { throw Invalid(message: String(localized: "Invalid local address")) }
         if !r.isEmpty, ru == nil { throw Invalid(message: String(localized: "Invalid remote address")) }
         if let ru, ru.scheme != "https" { throw Invalid(message: String(localized: "The remote address must use https")) }
         if lu == nil, ru == nil { throw Invalid(message: String(localized: "At least one address is required")) }
         return Credentials(localURL: lu, remoteURL: ru, homeSSIDs: ssids, auth: auth)
+    }
+
+    /// `.local` names are resolved by multicast DNS, which doesn't cross a VPN: the IP address is needed there.
+    static func vpnWarning(local: String) -> String? {
+        guard let host = Credentials.normalize(local, defaultScheme: "http")?.host()?.lowercased(),
+              host.hasSuffix(".local") else { return nil }
+        return String(localized: "Over VPN, .local names usually don't resolve – use the server's IP address (e.g. http://192.168.1.10:8123).")
     }
 }

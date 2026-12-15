@@ -56,6 +56,23 @@ import Testing
         #expect(throws: ServerAddress.Invalid.self) { try ServerAddress.validate(local: "", remote: "http://x.ui.nabu.casa", auth: auth) }
         #expect(throws: ServerAddress.Invalid.self) { try ServerAddress.validate(local: "ha.local", remote: "ftp://y", auth: auth) }
     }
+
+    @Test func vpnKeepsOnlyTheLocalAddress() throws {
+        let c = try ServerAddress.validate(local: "192.168.1.10:8123", remote: "x.ui.nabu.casa", auth: auth, ssids: ["Home"], vpn: true)
+        #expect(c.localURL?.absoluteString == "http://192.168.1.10:8123")
+        #expect(c.remoteURL == nil)
+        #expect(c.homeSSIDs.isEmpty)
+        #expect(c.viaVPN)
+        #expect(throws: ServerAddress.Invalid.self) { try ServerAddress.validate(local: "", remote: "x.ui.nabu.casa", auth: auth, vpn: true) }
+    }
+
+    @Test func vpnWarnsAboutDotLocal() {
+        #expect(ServerAddress.vpnWarning(local: "http://homeassistant.local:8123") != nil)
+        #expect(ServerAddress.vpnWarning(local: "HomeAssistant.LOCAL") != nil)
+        #expect(ServerAddress.vpnWarning(local: "http://192.168.1.10:8123") == nil)
+        #expect(ServerAddress.vpnWarning(local: "ha.example.com") == nil)
+        #expect(ServerAddress.vpnWarning(local: "") == nil)
+    }
 }
 
 /// Runs on the dedicated test simulator; puts back whatever was saved there.
@@ -68,6 +85,9 @@ import Testing
                             homeSSIDs: ["Otthon"], auth: .oauth(refresh: "refresh-token"))
         c.save()
         #expect(Credentials.load() == c)
+        let vpn = Credentials(localURL: URL(string: "http://10.0.0.2:8123"), viaVPN: true, auth: .oauth(refresh: "refresh-token"))
+        vpn.save()
+        #expect(Credentials.load() == vpn)
         Credentials.clear()
         #expect(Credentials.load() == nil)
     }
