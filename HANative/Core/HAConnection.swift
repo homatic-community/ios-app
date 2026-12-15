@@ -457,6 +457,15 @@ final class HAConnection {
         return URL(string: path, relativeTo: baseURL)?.absoluteURL
     }
 
+    /// Access token for the HA frontend in the settings web view (external auth): only the short-lived access token
+    /// for the current route, the refresh token never leaves the app. `force`: the page's token was rejected.
+    func frontendAccessToken(force: Bool) async throws -> (token: String, expiresIn: Int) {
+        guard let base = baseURL else { throw HAError.notConnected }
+        if force { auth.forgetAccessToken() }
+        let token = try await auth.accessToken(base: base)
+        return (token, Int(auth.validFor ?? 1800))
+    }
+
     /// Sends a command and returns its `result`. With `timeout`: gives up after that many seconds (`HAError.timeout`)
     /// and checks the socket – no answer means it is probably dead. While data is still arriving (a resync on a slow
     /// link, the answer queued behind it) it waits longer, up to 15 s.

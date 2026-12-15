@@ -332,6 +332,11 @@ struct ProfileView: View {
                         if let url = store.connection.baseURL { Text(url.host() ?? url.absoluteString) }
                     }
                 }
+                if store.isAdmin {
+                    NavigationLink { HASettingsView() } label: {
+                        Label("Home Assistant settings", systemImage: "gearshape.2")
+                    }
+                }
                 NavigationLink { NotificationSettingsView() } label: {
                     LabeledContent {
                         Text(PushManager.shared.isOn ? "On" : "Off")

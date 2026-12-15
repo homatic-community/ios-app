@@ -5,7 +5,7 @@ import UserNotifications
 /// The Profile tab or one of its pages as a catalog case. Appearance / language read the app's own settings.
 struct ProfileStory {
     enum Screen {
-        case main, appearance, language, server, notifications, diagnostics
+        case main, appearance, language, server, notifications, diagnostics, haSettings
         /// Kept in the Keychain from before a reinstall, iOS not asked yet: not "on".
         case notificationsWithoutPermission
     }
@@ -29,6 +29,9 @@ struct ProfileStory {
               kind: .profile(ProfileStory(screen: .notificationsWithoutPermission, height: 400))),
         Story(group: "Profil", title: "Diagnosztika", config: [:], variants: [Story.Variant(name: "alap", states: [:])],
               kind: .profile(ProfileStory(screen: .diagnostics))),
+        Story(group: "Profil", title: "HA beállítások – betöltés", config: [:],
+              variants: [Story.Variant(name: "alap", states: [:])],
+              kind: .profile(ProfileStory(screen: .haSettings, height: 400))),
         Story(group: "Betöltés", title: "Betöltés", config: [:], variants: [Story.Variant(name: "alap", states: [:])],
               kind: .loading(height: 500)),
         Story(group: "Kapcsolat", title: "Kapcsolódás", config: [:], variants: [Story.Variant(name: "alap", states: [:])],
@@ -87,6 +90,7 @@ struct ProfileStoryScreen: View {
             case .language: LanguageSettingsView()
             case .server: ServerSettingsView()
             case .notifications: NotificationSettingsView()
+            case .haSettings: HASettingsView(preview: true)
             case .diagnostics: DiagnosticsView(preset: ProfileStory.logLines, presetReports: ProfileStory.reports)
             case .notificationsWithoutPermission:
                 NotificationSettingsView(preset: .init(

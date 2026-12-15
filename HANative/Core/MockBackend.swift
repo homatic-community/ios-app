@@ -252,6 +252,7 @@ final class MockBackend {
         case "todo/item/list":
             return ["items": .array(todoList(msg["entity_id"]?.string ?? ""))]
         case "config/area_registry/list": return .array(areas)
+        case "auth/current_user": return ["id": "mock", "name": "Demo", "is_admin": true]
         case "config/device_registry/list": return []
         case "call_service":
             switch serviceBehavior {

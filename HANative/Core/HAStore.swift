@@ -95,6 +95,8 @@ final class HAStore {
     var musicFavouriteButton: [String: String] = [:]
     /// The native Music screen is offered: MA is loaded and has players.
     var hasMusic: Bool { musicEntryID != nil && !musicPlayers.isEmpty }
+    /// The signed-in HA user is an admin: the HA settings (web) are offered.
+    var isAdmin = false
     @ObservationIgnored private(set) var music: MusicModel!
     /// Live camera streams, shared by every view of the same camera.
     @ObservationIgnored private(set) var cameras: CameraStreams!
@@ -165,6 +167,7 @@ final class HAStore {
             let key = ev["data"]?["url_path"]?.string ?? "lovelace"
             self?.configVersions[key, default: 0] += 1
         }
+        await loadCurrentUser()
         await loadDisplayPrecision()
         await loadDashboards()
         epoch += 1
@@ -228,6 +231,11 @@ final class HAStore {
             added = true
         }
         if added { entityIDs = entities.values.filter(\.exists).map(\.id).sorted() }
+    }
+
+    private func loadCurrentUser() async {
+        guard let u = try? await connection.command(["type": "auth/current_user"]) else { return }
+        isAdmin = u["is_admin"]?.bool ?? false
     }
 
     private func loadDisplayPrecision() async {

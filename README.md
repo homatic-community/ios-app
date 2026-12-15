@@ -53,6 +53,11 @@ No external dependencies. iOS 18+, Xcode 27.
   + **Profile** (the other dashboards, connection, sign out). The last viewed dashboard opens.
   The order defaults to the HA sidebar's (frontend user data `sidebar`); it can be rearranged under **Profile → Dashboard order** –
   this is stored in the app only (UserDefaults `dashboard_order`), nothing changes in HA. New dashboards go to the end of the list.
+- **Profile → Home Assistant settings** (admins only, `auth/current_user`): HA's `/config` in a web view (`Views/HASettingsView.swift`),
+  signed in via the frontend's external auth (`?external_auth=1`): the page asks through the `getExternalAuth` message handler
+  and gets only the short-lived access token (main frame, server origin only); the refresh token stays in the app and logging
+  out on the page is refused. The external bus answers `config/get` with `hasSidebar: true` (no web sidebar / menu button,
+  this page load only). In-memory website data per app run; links to other sites open in Safari.
 - **Music** (if the Music Assistant integration is running and there are MA players): a native dashboard, in the MA panel's place
   in the order (`navigate` to the MA panel opens this too). `Core/MusicAssistant.swift`, `Core/MAClient.swift` + `Views/Music/`.
   - **MA API through HA ingress** (`MAClient`): `supervisor/ingress/info` → add-on ingress URL, `supervisor/ingress/session` → a fresh
