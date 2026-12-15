@@ -198,7 +198,7 @@ struct DashboardScreen: View {
                        ["views": String(views.count), "layouts": layouts, "strategy": strategy ?? "none",
                         "cards": Telemetry.bucket(r.total), "coverage": String(r.percent / 10 * 10)], value: Double(r.percent))
         for (type, n) in r.unsupported {
-            Telemetry.once("Dashboard.unsupportedCard", key: "card.\(type)", ["type": type], value: Double(n))
+            Telemetry.once("Dashboard.unsupportedCard", key: "card.\(type)", ["cardType": type], value: Double(n))
         }
     }
 
