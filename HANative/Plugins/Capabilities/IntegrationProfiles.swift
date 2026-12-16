@@ -82,9 +82,7 @@ enum IntegrationProfiles {
     /// Profiles this build offers. DEBUG-only ones never exist in a Release build.
     static var all: [String: IntegrationProfile] {
         var out: [String: IntegrationProfile] = [:]
-        #if DEBUG
         out[hello.name] = hello
-        #endif
         return out
     }
 
@@ -103,13 +101,13 @@ enum IntegrationProfiles {
 
     static let int: (JSON) -> JSON? = { j in j.double.map { .number($0.rounded()) } }
 
-    #if DEBUG
-    /// Mock-only test integration (`MockBackend`, demo server): same shape as scheduler – a custom WS command, an
-    /// event, and a REST POST whose body names entities.
+    /// Test integration of the hello-world plugin (`MockBackend`, demo server): same shape as scheduler – a custom WS
+    /// command, an event, and a REST POST whose body names entities. In Release builds too (SDK 0.1.1), so the sample
+    /// plugin works from the prod registry; on a real Home Assistant its calls simply fail.
     static let hello = IntegrationProfile(
         name: "homatic_hello",
         version: 1,
-        debugOnly: true,
+        debugOnly: false,
         consent: String(localized: "Read a greeting from the Homatic Hello test integration and send it waves for this card's entities."),
         ws: ["homatic_hello/greeting": .init(request: .object([:]), filter: { j, _ in
             pick(j, ["text": shortString(200), "count": int])
@@ -119,5 +117,4 @@ enum IntegrationProfiles {
                      body: .object(["entity_id": .entity], required: ["entity_id"]),
                      filter: { j, _ in pick(j, ["count": int]) })]
     )
-    #endif
 }

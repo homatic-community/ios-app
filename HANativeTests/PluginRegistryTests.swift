@@ -79,7 +79,7 @@ import Testing
         // the prod channel never accepts staging / test keys, even in a DEBUG build
         #expect(Set(TrustedKeys.keys(for: .prod).keys) == Set(TrustedKeys.prod.map(\.kid)))
         #expect(TrustedKeys.keys(for: .prod)["test-d42ad4fd441d"] == nil)
-        #expect(IntegrationProfiles.hello.debugOnly)
+        #expect(!IntegrationProfiles.hello.debugOnly && IntegrationProfiles.all["homatic_hello"] != nil)
     }
 }
 
