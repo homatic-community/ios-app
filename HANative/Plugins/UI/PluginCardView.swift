@@ -39,13 +39,17 @@ struct PluginCardView: View {
     }
 }
 
-/// Owns the root for the view's lifetime; unmounts when SwiftUI drops the view.
+/// Owns the root for the view's lifetime; unmounts when SwiftUI drops the view. Observable: the card re-renders
+/// when the root (or a start failure) arrives after `mount()`.
+@Observable
 @MainActor
 final class RootHandle {
-    var root: PluginRoot?
+    var root: PluginRoot? { didSet { owned = root } }
     var failure: String?
+    /// Untracked copy for `deinit` (which can't go through the observation registrar).
+    @ObservationIgnored private nonisolated(unsafe) var owned: PluginRoot?
     deinit {
-        let r = root
+        let r = owned
         DispatchQueue.main.async { MainActor.assumeIsolated { r?.unmount() } }
     }
 }
@@ -100,7 +104,12 @@ struct PluginPlaceholderCard: View {
                 Image(systemName: "puzzlepiece.extension").foregroundStyle(Theme.accent)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: entry.name).font(.subheadline.weight(.medium))
-                    Text("A community plugin can show this card").font(.caption).foregroundStyle(.secondary)
+                    if store.plugins.lastInstallError[entry.id] != nil {
+                        // Details (verification, download) are in the log; the user only needs to know it didn't happen.
+                        Text("Couldn't install this plugin. Try again later.").font(.caption).foregroundStyle(.red)
+                    } else {
+                        Text("A community plugin can show this card").font(.caption).foregroundStyle(.secondary)
+                    }
                 }
                 Spacer(minLength: 8)
                 if store.plugins.installing.contains(entry.id) {

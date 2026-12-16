@@ -165,7 +165,7 @@ struct StoryDetail: View {
         .storyHost(store: store, config: story.config)
         .navigationTitle(story.title)
         .navigationBarTitleDisplayMode(.inline)
-        .task { store.start() }
+        .task { store.start(); await story.prepare(store) }
         .onChange(of: variant) { _, name in
             if let v = story.variants.first(where: { $0.name == name }) { mock.replaceStates(v.states) }
         }
@@ -257,6 +257,13 @@ struct StoryCanvas: View {
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .environment(\.screenWidth, width)
                 .environment(\.colorScheme, scheme)
+        } else if case .plugin(let p) = story.kind, p.screen != .card {
+            PluginStoryScreen(story: p)
+                .frame(width: width, height: p.height)
+                .background(AppBackground())
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .environment(\.screenWidth, width)
+                .environment(\.colorScheme, scheme)
         } else if case .loading(let height) = story.kind {
             LoadingView(animates: false)
                 .frame(width: width, height: height)
@@ -271,7 +278,7 @@ struct StoryCanvas: View {
     private var canvas: some View {
         Group {
             switch story.kind {
-            case .card: SectionView(section: ["cards": [story.config]])
+            case .card, .plugin: SectionView(section: ["cards": [story.config]])
             case .view: ViewRenderer(view: story.config, width: width)
             case .music, .siri, .profile, .loading, .widget, .onboarding, .connection, .moreInfo, .strategy: EmptyView()
             }
@@ -370,6 +377,7 @@ struct StoryShotView: View {
             .task {
                 UIView.setAnimationsEnabled(false)
                 store.start()
+                await story.prepare(store)
                 try? await Task.sleep(nanoseconds: 1_500_000_000)
                 let page = Int(ProcessInfo.processInfo.environment["HA_STORY_PAGE"] ?? "") ?? 0
                 if page > 0 {

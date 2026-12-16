@@ -74,6 +74,16 @@
         }
       }
     },
+    "A community plugin can show this card" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Egy közösségi bővítmény meg tudja jeleníteni ezt a kártyát"
+          }
+        }
+      }
+    },
     "A native Home Assistant app." : {
       "localizations" : {
         "hu" : {
@@ -124,6 +134,16 @@
         }
       }
     },
+    "Always see %@" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mindig látja: %@"
+          }
+        }
+      }
+    },
     "Always used, on any network." : {
       "localizations" : {
         "hu" : {
@@ -150,6 +170,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Válaszolj az app megnyitása nélkül"
+          }
+        }
+      }
+    },
+    "Author" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szerző"
           }
         }
       }
@@ -190,6 +220,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kategória"
+          }
+        }
+      }
+    },
+    "Check for updates" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frissítések keresése"
           }
         }
       }
@@ -1514,12 +1554,42 @@
         }
       }
     },
+    "Community extensions" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Közösségi bővítmények"
+          }
+        }
+      }
+    },
+    "Community plugins are reviewed and signed by Homatic. They run in a sandbox and can only do what is listed above." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A közösségi bővítményeket a Homatic ellenőrzi és aláírja. Elszigetelten futnak, és csak a fent felsoroltakat tehetik."
+          }
+        }
+      }
+    },
     "Connect" : {
       "localizations" : {
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kapcsolódás"
+          }
+        }
+      }
+    },
+    "Connect to %@" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kapcsolódás ide: %@"
           }
         }
       }
@@ -1540,6 +1610,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kapcsolódás…"
+          }
+        }
+      }
+    },
+    "Control: %@" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vezérlés: %@"
           }
         }
       }
@@ -1580,6 +1660,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hűtés"
+          }
+        }
+      }
+    },
+    "Couldn't install this plugin. Try again later." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nem sikerült telepíteni a bővítményt. Próbáld újra később."
           }
         }
       }
@@ -1711,6 +1801,16 @@
         }
       }
     },
+    "Details and source" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Részletek és forráskód"
+          }
+        }
+      }
+    },
     "Detected" : {
       "localizations" : {
         "hu" : {
@@ -1767,6 +1867,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entitások"
+          }
+        }
+      }
+    },
+    "Entities follow each card's configuration: editing a card changes what that card can see." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az entitások a kártyák beállítását követik: ha szerkesztesz egy kártyát, azzal azt is módosítod, mit lát."
           }
         }
       }
@@ -1981,6 +2091,36 @@
         }
       }
     },
+    "Install" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Telepítés"
+          }
+        }
+      }
+    },
+    "Install plugin?" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Telepíted a bővítményt?"
+          }
+        }
+      }
+    },
+    "Integration: %@" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Integráció: %@"
+          }
+        }
+      }
+    },
     "Invalid local address" : {
       "localizations" : {
         "hu" : {
@@ -2007,6 +2147,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Érvénytelen távoli cím"
+          }
+        }
+      }
+    },
+    "It can" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amit tehet"
+          }
+        }
+      }
+    },
+    "Its cards go back to the placeholder and its saved data is deleted." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A kártyái helyére újra a helyőrző kerül, a mentett adatai törlődnek."
+          }
+        }
+      }
+    },
+    "Keep up to %lld KB of its own data on this phone" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legfeljebb %lld KB saját adatot tárolhat ezen a telefonon"
           }
         }
       }
@@ -2057,6 +2227,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Csak könyvtár"
+          }
+        }
+      }
+    },
+    "License" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Licenc"
           }
         }
       }
@@ -2321,6 +2501,16 @@
         }
       }
     },
+    "Needs a newer version of the app" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az app újabb verziója kell hozzá"
+          }
+        }
+      }
+    },
     "Net export to the grid" : {
       "localizations" : {
         "hu" : {
@@ -2337,6 +2527,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nettó vételezés a hálózatból"
+          }
+        }
+      }
+    },
+    "New" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Új"
+          }
+        }
+      }
+    },
+    "No community plugins installed. When a dashboard uses a card that a plugin can show, Homatic asks you first." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nincs telepített közösségi bővítmény. Ha egy dashboard olyan kártyát használ, amit egy bővítmény meg tud jeleníteni, a Homatic előbb megkérdez."
           }
         }
       }
@@ -2441,12 +2651,32 @@
         }
       }
     },
+    "Not available in this version of the app" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az app ezen verziójában nem érhető el"
+          }
+        }
+      }
+    },
     "Not connected" : {
       "localizations" : {
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nincs kapcsolat"
+          }
+        }
+      }
+    },
+    "Not now" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Most nem"
           }
         }
       }
@@ -2581,6 +2811,16 @@
         }
       }
     },
+    "Permissions" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Engedélyek"
+          }
+        }
+      }
+    },
     "Play" : {
       "localizations" : {
         "hu" : {
@@ -2647,6 +2887,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lejátszási listák"
+          }
+        }
+      }
+    },
+    "Plugins are off until the app restarts" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A bővítmények az app újraindításáig ki vannak kapcsolva"
           }
         }
       }
@@ -2741,6 +2991,16 @@
         }
       }
     },
+    "Read a greeting from the Homatic Hello test integration and send it waves for this card's entities." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Üdvözlést olvas a Homatic Hello teszt integrációból, és integetést küld neki a kártya entitásaihoz."
+          }
+        }
+      }
+    },
     "Recent playlists" : {
       "localizations" : {
         "hu" : {
@@ -2791,6 +3051,16 @@
         }
       }
     },
+    "Registry" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regiszter"
+          }
+        }
+      }
+    },
     "Remote" : {
       "localizations" : {
         "hu" : {
@@ -2821,6 +3091,56 @@
         }
       }
     },
+    "Remove" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eltávolítás"
+          }
+        }
+      }
+    },
+    "Remove %@?" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eltávolítod: %@?"
+          }
+        }
+      }
+    },
+    "Removed" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eltávolítva"
+          }
+        }
+      }
+    },
+    "Removed by Homatic: %@" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Homatic eltávolította: %@"
+          }
+        }
+      }
+    },
+    "Report a problem" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiba bejelentése"
+          }
+        }
+      }
+    },
     "Reset to HA order" : {
       "localizations" : {
         "hu" : {
@@ -2831,12 +3151,32 @@
         }
       }
     },
+    "Review update to %@" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ frissítés áttekintése"
+          }
+        }
+      }
+    },
     "Run" : {
       "localizations" : {
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Futtatás"
+          }
+        }
+      }
+    },
+    "Run the actions set in the card's “%@” option" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Futtathatja a kártya „%@” beállításában megadott műveleteket"
           }
         }
       }
@@ -2887,6 +3227,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Összes"
+          }
+        }
+      }
+    },
+    "See the entities named in the card" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Láthatja a kártyában megadott entitásokat"
           }
         }
       }
@@ -3027,6 +3377,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kezdet"
+          }
+        }
+      }
+    },
+    "This card couldn't be started." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ezt a kártyát nem sikerült elindítani."
+          }
+        }
+      }
+    },
+    "This card stopped responding and was turned off." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez a kártya nem válaszolt, ezért kikapcsoltuk."
+          }
+        }
+      }
+    },
+    "This update asks for more access. The current version keeps working until you decide." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez a frissítés több hozzáférést kér. Amíg nem döntesz, a jelenlegi verzió működik tovább."
           }
         }
       }
@@ -4601,6 +4981,16 @@
         }
       }
     },
+    "Version" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verzió"
+          }
+        }
+      }
+    },
     "View %lld" : {
       "localizations" : {
         "hu" : {
@@ -6074,6 +6464,16 @@
         }
       }
     },
+    "See sensitive entities" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Érzékeny entitásokat láthat"
+          }
+        }
+      }
+    },
     "States" : {
       "localizations" : {
         "hu" : {
@@ -6210,6 +6610,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Teszt értesítés"
+          }
+        }
+      }
+    },
+    "The plugin list is out of date. Installed plugins keep working; updates wait until it can be refreshed." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A bővítménylista elavult. A telepített bővítmények működnek, a frissítések megvárják, amíg a lista frissülhet."
+          }
+        }
+      }
+    },
+    "The plugin's files changed after install; it was turned off." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A bővítmény fájljai a telepítés után megváltoztak, ezért kikapcsoltuk."
+          }
+        }
+      }
+    },
+    "This card was reloaded." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez a kártya újratöltődött."
           }
         }
       }
@@ -6531,6 +6961,46 @@
         }
       }
     },
+    "Shows %lld card(s) on this dashboard" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld kártyát jelenít meg ezen a dashboardon"
+          }
+        }
+      }
+    },
+    "Skip" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kihagyás"
+          }
+        }
+      }
+    },
+    "Source" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forrás"
+          }
+        }
+      }
+    },
+    "The plugin list can't be reached. Installed plugins keep working." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A bővítménylista nem érhető el. A telepített bővítmények továbbra is működnek."
+          }
+        }
+      }
+    },
     "This phone was removed from Home Assistant. Turn location on again to add it back." : {
       "localizations" : {
         "hu" : {
@@ -6561,6 +7031,46 @@
         }
       }
     },
+    "Turned off in Settings" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kikapcsolva a Beállításokban"
+          }
+        }
+      }
+    },
+    "Update" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frissítés"
+          }
+        }
+      }
+    },
+    "Update %@ → %@ asks for more access" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A(z) %1$@ → %2$@ frissítés több hozzáférést kér"
+          }
+        }
+      }
+    },
+    "Update plugin?" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frissíted a bővítményt?"
+          }
+        }
+      }
+    },
     "While using the app" : {
       "localizations" : {
         "hu" : {
@@ -6577,6 +7087,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Figyelt zónák"
+          }
+        }
+      }
+    },
+    "by %@" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Készítő: %@"
           }
         }
       }

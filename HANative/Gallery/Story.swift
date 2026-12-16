@@ -32,6 +32,8 @@ struct Story: Identifiable {
         case moreInfo(height: CGFloat, landscape: Bool = false)
         /// A strategy dashboard (`config` is its `{"strategy": …}`), generated on the variant's states, `height` tall.
         case strategy(height: CGFloat)
+        /// Community plugins on an offline signed registry: `config` as a card, or the consent sheet / Settings page.
+        case plugin(PluginStory)
     }
 
     let group: String
@@ -70,6 +72,9 @@ struct Story: Identifiable {
         switch kind {
         case .card, .widget, .moreInfo, .strategy:
             m = MockBackend(states: v.states, registry: registry, templates: templates, areas: areas)
+        case .plugin(let p):
+            m = MockBackend(states: v.states, registry: registry, templates: templates, areas: areas)
+            m.pluginRegistry = MockBackend.pluginRegistry(p.registry)
         case .view(let fixture):
             m = (try? MockBackend.loadFixture(fixture)).map { MockBackend(fixture: $0) } ?? MockBackend()
         case .music:
@@ -110,6 +115,12 @@ func st(_ state: String, _ attrs: [String: JSON] = [:], ago: TimeInterval = 3600
 
 extension Story {
     /// Single-variant story.
+    /// Runs a plugin story's setup on its connected store (installs, registry swaps, consent requests).
+    @MainActor func prepare(_ store: HAStore) async {
+        guard case .plugin(let p) = kind, let mock = store.connection.mock else { return }
+        await p.prepare(mock, store)
+    }
+
     init(_ group: String, _ title: String, _ config: JSON, states: [String: JSON], widths: [CGFloat] = [390],
          templates: [String: JSON] = [:]) {
         self.init(group: group, title: title, config: config, variants: [Variant(name: "alap", states: states)],
@@ -122,5 +133,16 @@ extension Story {
         self.init(group: group, title: title, config: config, variants: variants.map { Variant(name: $0.0, states: $0.1) },
                   widths: widths, templates: templates)
     }
+}
+
+/// A community-plugin case: which signed fixture registry the mock serves, what to show, and the setup to run.
+struct PluginStory {
+    enum Screen { case card, consent, settings }
+    /// `fixtures/plugins/registry/<registry>` (the signed test vectors from homatic-plugins).
+    var registry = "v1"
+    var screen = Screen.card
+    var height: CGFloat = 700
+    /// Runs once the store is connected, before the screenshot.
+    var prepare: @MainActor (MockBackend, HAStore) async -> Void = { _, _ in }
 }
 #endif
