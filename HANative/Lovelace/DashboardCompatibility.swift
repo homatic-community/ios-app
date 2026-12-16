@@ -6,8 +6,14 @@ import Foundation
 enum DashboardCompatibility {
     struct Report: Equatable {
         var total = 0
-        /// Card type → how many of them have no native implementation.
+        /// Card type → how many of them have no native implementation (and no installed plugin).
         var unsupported: [String: Int] = [:]
+        /// Card types rendered by an installed community plugin, and how many.
+        var plugins: [String: Int] = [:]
+        /// Of `unsupported`: types a community plugin offers (install from the dashboard), and types the registry
+        /// knows but not for this app version.
+        var available: Set<String> = []
+        var incompatible: Set<String> = []
 
         var supported: Int { total - unsupported.values.reduce(0, +) }
         /// Rounded down, so a single missing card never shows as 100%.
@@ -28,29 +34,48 @@ enum DashboardCompatibility {
     private static let containers: Set<String> = ["vertical-stack", "horizontal-stack", "masonry", "grid", "conditional",
                                                   "custom:layout-card"]
 
-    static func report(config: JSON) -> Report {
+    /// Card status per type: native / installed plugin / available / incompatible / unsupported. Without
+    /// `plugins` every non-native type counts as unsupported.
+    static func report(config: JSON, plugins: ((String) -> PluginHost.CardStatus)? = nil) -> Report {
         var r = Report()
-        for view in config["views"]?.array ?? [] {
-            if let header = view["header"]?["card"] { add(header, to: &r) }
-            for c in view["cards"]?.array ?? [] { add(c, to: &r) }
-            for section in view["sections"]?.array ?? [] {
-                for c in section["cards"]?.array ?? [] { add(c, to: &r) }
+        forEachCard(config) { card in
+            let type = card["type"]?.string ?? ""
+            r.total += 1
+            if CardSupport.nativeTypes.contains(type) { return }
+            switch plugins?(type) {
+            case .installed: r.plugins[type, default: 0] += 1
+            case .available:
+                r.unsupported[type, default: 0] += 1
+                r.available.insert(type)
+            case .incompatible:
+                r.unsupported[type, default: 0] += 1
+                r.incompatible.insert(type)
+            default: r.unsupported[type, default: 0] += 1
             }
         }
         return r
     }
 
-    private static func add(_ card: JSON, to r: inout Report) {
-        let type = card["type"]?.string ?? ""
-        // Bubble pop-ups are sheets opened by `#hash` links, not cards on the page (as in `ViewRenderer`).
-        if type == "custom:bubble-card", card["card_type"]?.string == "pop-up" { return }
-        if containers.contains(type) {
-            for c in card["cards"]?.array ?? [] { add(c, to: &r) }
-            if let c = card["card"] { add(c, to: &r) }
-            return
+    /// Every leaf card of a dashboard (views, sections, view headers, inside containers), in order.
+    static func forEachCard(_ config: JSON, _ body: (JSON) -> Void) {
+        func add(_ card: JSON) {
+            let type = card["type"]?.string ?? ""
+            // Bubble pop-ups are sheets opened by `#hash` links, not cards on the page (as in `ViewRenderer`).
+            if type == "custom:bubble-card", card["card_type"]?.string == "pop-up" { return }
+            if containers.contains(type) {
+                for c in card["cards"]?.array ?? [] { add(c) }
+                if let c = card["card"] { add(c) }
+                return
+            }
+            body(card)
         }
-        r.total += 1
-        if !CardSupport.nativeTypes.contains(type) { r.unsupported[type, default: 0] += 1 }
+        for view in config["views"]?.array ?? [] {
+            if let header = view["header"]?["card"] { add(header) }
+            for c in view["cards"]?.array ?? [] { add(c) }
+            for section in view["sections"]?.array ?? [] {
+                for c in section["cards"]?.array ?? [] { add(c) }
+            }
+        }
     }
 
     /// Every Lovelace dashboard's report, keyed by `DashboardInfo.id`; configs load in parallel. Failed loads are left out.
@@ -59,7 +84,7 @@ enum DashboardCompatibility {
         await withTaskGroup(of: (String, Report?).self) { group in
             for d in store.dashboards where d.kind == .lovelace {
                 group.addTask { @MainActor in
-                    (d.id, (try? await store.dashboardConfig(d.urlPath)).map { report(config: $0) })
+                    (d.id, (try? await store.dashboardConfig(d.urlPath)).map { report(config: $0, plugins: store.plugins.status(forCardType:)) })
                 }
             }
             var out: [String: Report] = [:]

@@ -1,0 +1,482 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://homatic.app/schemas/primitives.v1.json",
+  "title": "Homatic primitives (protocol v1)",
+  "protocol": 1,
+  "colorTokens": [
+    "primary",
+    "secondary",
+    "accent",
+    "on",
+    "off",
+    "success",
+    "warning",
+    "error"
+  ],
+  "limits": {
+    "maxNodes": 500,
+    "maxOpsPerBatch": 2000,
+    "maxPropBytes": 2048,
+    "maxTextLength": 1000,
+    "maxDepth": 32,
+    "maxBatchBytes": 262144,
+    "maxTimers": 256,
+    "maxRequestsPerSecond": 10,
+    "maxSubscriptions": 8,
+    "maxRequestBytes": 16384,
+    "maxBundleBytes": 262144,
+    "maxPackageBytes": 1048576,
+    "watchdogMs": 250
+  },
+  "primitives": {
+    "VStack": {
+      "description": "Lays children out vertically.",
+      "x-status": "stable",
+      "x-since": "0.1",
+      "x-children": "nodes",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "spacing": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 64,
+          "description": "Gap between children, in points."
+        },
+        "align": {
+          "type": "string",
+          "enum": [
+            "leading",
+            "center",
+            "trailing"
+          ],
+          "description": "Horizontal alignment of children."
+        },
+        "padding": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 32,
+          "description": "Inner padding on all sides, in points."
+        },
+        "background": {
+          "type": "string",
+          "enum": [
+            "none",
+            "primary",
+            "secondary",
+            "accent",
+            "on",
+            "off",
+            "success",
+            "warning",
+            "error"
+          ],
+          "description": "Background fill (a theme colour token, drawn at low opacity)."
+        },
+        "cornerRadius": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 24,
+          "description": "Corner radius of the background, in points."
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Opacity of the whole element."
+        }
+      }
+    },
+    "HStack": {
+      "description": "Lays children out horizontally.",
+      "x-status": "stable",
+      "x-since": "0.1",
+      "x-children": "nodes",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "spacing": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 64,
+          "description": "Gap between children, in points."
+        },
+        "align": {
+          "type": "string",
+          "enum": [
+            "top",
+            "center",
+            "bottom"
+          ],
+          "description": "Vertical alignment of children."
+        },
+        "padding": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 32,
+          "description": "Inner padding on all sides, in points."
+        },
+        "background": {
+          "type": "string",
+          "enum": [
+            "none",
+            "primary",
+            "secondary",
+            "accent",
+            "on",
+            "off",
+            "success",
+            "warning",
+            "error"
+          ],
+          "description": "Background fill (a theme colour token, drawn at low opacity)."
+        },
+        "cornerRadius": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 24,
+          "description": "Corner radius of the background, in points."
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Opacity of the whole element."
+        }
+      }
+    },
+    "Text": {
+      "description": "Plain text. Children are strings; never rendered as markdown.",
+      "x-status": "stable",
+      "x-since": "0.1",
+      "x-children": "text",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "style": {
+          "type": "string",
+          "enum": [
+            "title",
+            "headline",
+            "body",
+            "subheadline",
+            "caption"
+          ],
+          "description": "Type style (Dynamic Type)."
+        },
+        "weight": {
+          "type": "string",
+          "enum": [
+            "regular",
+            "medium",
+            "semibold",
+            "bold"
+          ],
+          "description": "Font weight."
+        },
+        "color": {
+          "type": "string",
+          "enum": [
+            "primary",
+            "secondary",
+            "accent",
+            "on",
+            "off",
+            "success",
+            "warning",
+            "error"
+          ],
+          "description": "Text colour token."
+        },
+        "lineLimit": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 10,
+          "description": "Maximum number of lines."
+        },
+        "padding": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 32,
+          "description": "Inner padding on all sides, in points."
+        },
+        "background": {
+          "type": "string",
+          "enum": [
+            "none",
+            "primary",
+            "secondary",
+            "accent",
+            "on",
+            "off",
+            "success",
+            "warning",
+            "error"
+          ],
+          "description": "Background fill (a theme colour token, drawn at low opacity)."
+        },
+        "cornerRadius": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 24,
+          "description": "Corner radius of the background, in points."
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Opacity of the whole element."
+        }
+      }
+    },
+    "Icon": {
+      "description": "A Material Design Icon (`mdi:*`) drawn with the app's SF Symbol mapping.",
+      "x-status": "stable",
+      "x-since": "0.1",
+      "x-children": "none",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Icon name, e.g. `mdi:lightbulb`."
+        },
+        "size": {
+          "type": "number",
+          "minimum": 8,
+          "maximum": 64,
+          "description": "Point size."
+        },
+        "color": {
+          "type": "string",
+          "enum": [
+            "primary",
+            "secondary",
+            "accent",
+            "on",
+            "off",
+            "success",
+            "warning",
+            "error"
+          ],
+          "description": "Icon colour token."
+        },
+        "padding": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 32,
+          "description": "Inner padding on all sides, in points."
+        },
+        "background": {
+          "type": "string",
+          "enum": [
+            "none",
+            "primary",
+            "secondary",
+            "accent",
+            "on",
+            "off",
+            "success",
+            "warning",
+            "error"
+          ],
+          "description": "Background fill (a theme colour token, drawn at low opacity)."
+        },
+        "cornerRadius": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 24,
+          "description": "Corner radius of the background, in points."
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Opacity of the whole element."
+        }
+      }
+    },
+    "Button": {
+      "description": "A tappable button; its children are the label text.",
+      "x-status": "stable",
+      "x-since": "0.1",
+      "x-children": "text",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "onPress": {
+          "$ref": "#/$defs/callback",
+          "x-payload": "{}",
+          "description": "Called on tap."
+        },
+        "variant": {
+          "type": "string",
+          "enum": [
+            "plain",
+            "bordered",
+            "prominent"
+          ],
+          "description": "Button style."
+        },
+        "disabled": {
+          "type": "boolean",
+          "description": "Greys the button out and ignores taps."
+        },
+        "accessibilityLabel": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "VoiceOver label."
+        },
+        "padding": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 32,
+          "description": "Inner padding on all sides, in points."
+        },
+        "background": {
+          "type": "string",
+          "enum": [
+            "none",
+            "primary",
+            "secondary",
+            "accent",
+            "on",
+            "off",
+            "success",
+            "warning",
+            "error"
+          ],
+          "description": "Background fill (a theme colour token, drawn at low opacity)."
+        },
+        "cornerRadius": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 24,
+          "description": "Corner radius of the background, in points."
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Opacity of the whole element."
+        }
+      }
+    },
+    "Toggle": {
+      "description": "A switch. The host flips it immediately and calls `onChange`; pass the new `value` back.",
+      "x-status": "stable",
+      "x-since": "0.1",
+      "x-children": "none",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "type": "boolean",
+          "description": "Current value."
+        },
+        "onChange": {
+          "$ref": "#/$defs/callback",
+          "x-payload": "{ value: boolean }",
+          "description": "Called with the new value."
+        },
+        "disabled": {
+          "type": "boolean",
+          "description": "Greys the switch out."
+        },
+        "accessibilityLabel": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "VoiceOver label."
+        },
+        "padding": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 32,
+          "description": "Inner padding on all sides, in points."
+        },
+        "background": {
+          "type": "string",
+          "enum": [
+            "none",
+            "primary",
+            "secondary",
+            "accent",
+            "on",
+            "off",
+            "success",
+            "warning",
+            "error"
+          ],
+          "description": "Background fill (a theme colour token, drawn at low opacity)."
+        },
+        "cornerRadius": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 24,
+          "description": "Corner radius of the background, in points."
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Opacity of the whole element."
+        }
+      }
+    },
+    "Spacer": {
+      "description": "Flexible space inside a stack.",
+      "x-status": "stable",
+      "x-since": "0.1",
+      "x-children": "none",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "minLength": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200,
+          "description": "Minimum length, in points."
+        }
+      }
+    }
+  },
+  "planned": {
+    "ZStack": "Overlapping layout with absolute positioning.",
+    "Path": "Vector shapes from an SVG `d` subset (D-pads, gauges).",
+    "Slider": "Native-owned drag with throttled `onChange` and `onEnd`.",
+    "Image": "Host-loaded images from HA (size-capped).",
+    "Modal": "Full-screen host sheet (e.g. editors).",
+    "ScrollView": "Scrolling list content.",
+    "TextField": "Text input.",
+    "Picker": "Option menus."
+  },
+  "$defs": {
+    "callback": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "$cb"
+      ],
+      "properties": {
+        "$cb": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "text": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value"
+      ],
+      "properties": {
+        "value": {
+          "type": "string",
+          "maxLength": 1000
+        }
+      }
+    }
+  }
+}

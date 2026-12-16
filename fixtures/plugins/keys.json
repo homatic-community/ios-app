@@ -1,0 +1,11 @@
+{
+  "$comment": "TEST ONLY. This seed is public; only DEBUG app builds trust this kid.",
+  "channel": "test",
+  "kid": "test-d42ad4fd441d",
+  "seed": "tGaE9sChmbyVlzJPNVpWuF4Vs6UA4Jh43UAY1e2NW8M=",
+  "publicKey": "igex/I9PJXbJmbmqlSB5MTSLTe7k/QWIk8eabW/UQHg=",
+  "untrusted": {
+    "kid": "test-37bb0c2a1e85",
+    "publicKey": "o3btp3mR3Hc8ZS2OsSkpktuLlUScJb0uZ1+arDY0Lis="
+  }
+}

@@ -200,7 +200,11 @@ struct CardView: View {
         case "custom:layout-card":
             LayoutCard(config: config)
         default:
-            PlaceholderCard(type: type)
+            if case .installed(let plugin) = store.plugins.status(forCardType: type) {
+                PluginCardView(config: config, plugin: plugin)
+            } else {
+                PluginPlaceholderCard(type: type, config: config)
+            }
         }
     }
 
@@ -232,12 +236,13 @@ func entityList(_ j: JSON?) -> [(String, String?)] {
 
 struct PlaceholderCard: View {
     let type: String
+    var note: String? = nil
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: "puzzlepiece.extension").foregroundStyle(.secondary)
             VStack(alignment: .leading, spacing: 2) {
                 Text(type.replacingOccurrences(of: "custom:", with: "")).font(.subheadline.weight(.medium))
-                Text("This card isn't implemented natively yet").font(.caption).foregroundStyle(.secondary)
+                Text(note ?? String(localized: "This card isn't implemented natively yet")).font(.caption).foregroundStyle(.secondary)
             }
         }
         .card()

@@ -1,0 +1,106 @@
+{
+  "canonical": [
+    {
+      "value": {
+        "b": 1,
+        "a": [
+          true,
+          null,
+          "x"
+        ],
+        "c": {
+          "z": "",
+          "y": -3
+        }
+      },
+      "canonical": "{\"a\":[true,null,\"x\"],\"b\":1,\"c\":{\"y\":-3,\"z\":\"\"}}"
+    },
+    {
+      "value": {
+        "é": "ünïcödé ✓",
+        "\u0001": "tab\tnew\nline \"q\" back\\slash /"
+      },
+      "canonical": "{\"\\u0001\":\"tab\\tnew\\nline \\\"q\\\" back\\\\slash /\",\"é\":\"ünïcödé ✓\"}"
+    },
+    {
+      "value": {
+        "9": 5,
+        "10": 4,
+        "B": 1,
+        "a": 2,
+        "_": 3
+      },
+      "canonical": "{\"10\":4,\"9\":5,\"B\":1,\"_\":3,\"a\":2}"
+    },
+    {
+      "value": [],
+      "canonical": "[]"
+    },
+    {
+      "value": {},
+      "canonical": "{}"
+    },
+    {
+      "value": "  ",
+      "canonical": "\"  \""
+    }
+  ],
+  "signatures": [
+    {
+      "name": "artifact payload",
+      "payload": {
+        "id": "hello",
+        "version": "1.0.0",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "size": 2070,
+        "kid": "test-d42ad4fd441d"
+      },
+      "canonical": "{\"id\":\"hello\",\"kid\":\"test-d42ad4fd441d\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":2070,\"version\":\"1.0.0\"}",
+      "kid": "test-d42ad4fd441d",
+      "signature": "y4baeunJUg4aFFmo6n5NFyvVty6GOjBdJ/pSYMyzFLZ102psaRFYUV9GEArqzhL7W3Ssox3NC/NKO1MXqDdfAg==",
+      "valid": true
+    },
+    {
+      "name": "tampered payload (size+1)",
+      "payload": {
+        "id": "hello",
+        "version": "1.0.0",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "size": 2071,
+        "kid": "test-d42ad4fd441d"
+      },
+      "canonical": "{\"id\":\"hello\",\"kid\":\"test-d42ad4fd441d\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":2071,\"version\":\"1.0.0\"}",
+      "kid": "test-d42ad4fd441d",
+      "signature": "y4baeunJUg4aFFmo6n5NFyvVty6GOjBdJ/pSYMyzFLZ102psaRFYUV9GEArqzhL7W3Ssox3NC/NKO1MXqDdfAg==",
+      "valid": false
+    },
+    {
+      "name": "signed by an untrusted key",
+      "payload": {
+        "id": "hello",
+        "version": "1.0.0",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "size": 2070,
+        "kid": "test-37bb0c2a1e85"
+      },
+      "canonical": "{\"id\":\"hello\",\"kid\":\"test-37bb0c2a1e85\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":2070,\"version\":\"1.0.0\"}",
+      "kid": "test-37bb0c2a1e85",
+      "signature": "3z0meL+hCMcA682flHWireZ440TMSCOlh17W4Na8iShksw50oA3GPZKhJeKxXkqzH6EEMRtjXsiOqBWAaDgACw==",
+      "valid": false
+    },
+    {
+      "name": "flipped signature bit",
+      "payload": {
+        "id": "hello",
+        "version": "1.0.0",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "size": 2070,
+        "kid": "test-d42ad4fd441d"
+      },
+      "canonical": "{\"id\":\"hello\",\"kid\":\"test-d42ad4fd441d\",\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"size\":2070,\"version\":\"1.0.0\"}",
+      "kid": "test-d42ad4fd441d",
+      "signature": "y4baeunIUg4aFFmo6n5NFyvVty6GOjBdJ/pSYMyzFLZ102psaRFYUV9GEArqzhL7W3Ssox3NC/NKO1MXqDdfAg==",
+      "valid": false
+    }
+  ]
+}

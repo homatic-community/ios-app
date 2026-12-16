@@ -1,0 +1,122 @@
+import SwiftUI
+
+/// A card rendered by a community plugin: cached first paint at once, then the live tree; the error state when the
+/// plugin fails, hangs, is revoked or switched off. Output is clipped to the card – plugins can't draw outside it.
+struct PluginCardView: View {
+    let config: JSON
+    let plugin: InstalledPlugin
+    @Environment(HAStore.self) private var store
+    @Environment(\.colorScheme) private var scheme
+    @State private var handle = RootHandle()
+
+    var body: some View {
+        Group {
+            if let root = handle.root {
+                PluginRootView(root: root, name: plugin.name)
+            } else if let reason = handle.failure {
+                PluginErrorCard(name: plugin.name, message: reason)
+            } else {
+                Color.clear.frame(height: 72).card()
+            }
+        }
+        .task(id: config) { mount() }
+        .onAppear { handle.root?.setVisible(true) }
+        .onDisappear { handle.root?.setVisible(false) }
+        .onChange(of: scheme) { handle.root?.setTheme(scheme) }
+    }
+
+    private func mount() {
+        if let r = handle.root, r.error == nil {
+            r.update(config: config)
+            return
+        }
+        handle.root?.unmount()
+        let r = store.plugins.mount(config: config, plugin: plugin)
+        r?.setTheme(scheme)
+        r?.setVisible(true)
+        handle.root = r
+        handle.failure = r == nil ? (store.plugins.lastInstallError[plugin.id] ?? String(localized: "This card couldn't be started.")) : nil
+    }
+}
+
+/// Owns the root for the view's lifetime; unmounts when SwiftUI drops the view.
+@MainActor
+final class RootHandle {
+    var root: PluginRoot?
+    var failure: String?
+    deinit {
+        let r = root
+        DispatchQueue.main.async { MainActor.assumeIsolated { r?.unmount() } }
+    }
+}
+
+struct PluginRootView: View {
+    let root: PluginRoot
+    let name: String
+
+    var body: some View {
+        if let e = root.error {
+            PluginErrorCard(name: name, message: e)
+        } else {
+            PluginTreeView(tree: root.tree)
+                .environment(\.pluginDispatch, root.showingCache ? nil : PluginDispatch { cb, payload in root.dispatch(cb, payload) })
+                .frame(maxWidth: .infinity, minHeight: root.tree.isEmpty ? root.reservedHeight - 24 : nil, alignment: .topLeading)
+                .clipped()
+                .card()
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { h in
+                    if !root.tree.isEmpty { root.reservedHeight = h }
+                }
+                .transaction { $0.animation = nil } // cached → live without a visible change
+        }
+    }
+}
+
+struct PluginErrorCard: View {
+    let name: String
+    let message: String
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "exclamationmark.triangle").foregroundStyle(.orange)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: name).font(.subheadline.weight(.medium))
+                Text(verbatim: PluginText.sanitize(message, max: 300)).font(.caption).foregroundStyle(.secondary).lineLimit(3)
+            }
+        }
+        .card()
+    }
+}
+
+/// The placeholder for a card type without a native view: with an Install button when a community plugin offers it.
+struct PluginPlaceholderCard: View {
+    let type: String
+    let config: JSON
+    @Environment(HAStore.self) private var store
+
+    var body: some View {
+        switch store.plugins.status(forCardType: type) {
+        case .available(let entry):
+            HStack(spacing: 10) {
+                Image(systemName: "puzzlepiece.extension").foregroundStyle(Theme.accent)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: entry.name).font(.subheadline.weight(.medium))
+                    Text("A community plugin can show this card").font(.caption).foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 8)
+                if store.plugins.installing.contains(entry.id) {
+                    ProgressView()
+                } else {
+                    Button("Install") { store.plugins.requestConsent(for: entry, cards: [config]) }
+                        .buttonStyle(.bordered).controlSize(.small)
+                }
+            }
+            .card()
+        case .blocked(let p, let reason):
+            PluginErrorCard(name: p.name, message: reason)
+        case .incompatible:
+            PlaceholderCard(type: type, note: String(localized: "Needs a newer version of the app"))
+        default:
+            PlaceholderCard(type: type)
+        }
+    }
+}

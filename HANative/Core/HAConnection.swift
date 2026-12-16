@@ -89,7 +89,7 @@ final class HAConnection {
     /// Drops the socket and connects again (pull-to-refresh).
     func restart() {
         #if DEBUG
-        if mock != nil { startMock(); return }
+        if let mock { mock.dropSubscriptions(); startMock(); return } // a new socket has no subscriptions, like real HA
         #endif
         guard !needsLogin else { return }
         stopped = false

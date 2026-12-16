@@ -36,7 +36,13 @@ final class MockBackend {
     /// Cameras whose live stream "plays" (one fixed frame); others show only their still.
     @ObservationIgnored var liveCameras: Set<String> = []
 
+    /// A signed plugin registry directory (`fixtures/plugins/registry/<scenario>`) served instead of the network.
+    @ObservationIgnored var pluginRegistry: URL?
+    /// The fake `homatic_hello` integration: waves so far.
+    private(set) var helloCount = 0
+
     @ObservationIgnored private var entityHandlers: [Int: (JSON) -> Void] = [:]
+    @ObservationIgnored private var eventHandlers: [Int: (type: String, handler: (JSON) -> Void)] = [:]
     @ObservationIgnored private var templateSubs: [Int: (template: String, entity: String?, handler: (JSON) -> Void)] = [:]
     @ObservationIgnored private var nextID = 1
     @ObservationIgnored private var lastBrightness: [String: JSON] = [:]
@@ -254,6 +260,9 @@ final class MockBackend {
         case "config/area_registry/list": return .array(areas)
         case "auth/current_user": return ["id": "mock", "name": "Demo", "is_admin": true]
         case "config/device_registry/list": return []
+        case "homatic_hello/greeting":
+            calls.append("homatic_hello/greeting")
+            return ["text": "Hello from Homatic", "count": .number(Double(helloCount))]
         case "call_service":
             switch serviceBehavior {
             case .instant: return callService(msg)
@@ -287,6 +296,8 @@ final class MockBackend {
             let entity = msg["variables"]?["entity"]?.string
             templateSubs[id] = (t, entity, handler)
             handler(["result": render(t, entity: entity)])
+        case "subscribe_events":
+            eventHandlers[id] = (msg["event_type"]?.string ?? "*", handler)
         default: break
         }
         return id
@@ -295,6 +306,42 @@ final class MockBackend {
     func unsubscribe(_ id: Int) {
         entityHandlers[id] = nil
         templateSubs[id] = nil
+        eventHandlers[id] = nil
+    }
+
+    /// A reconnect: the server forgets every subscription of the old socket.
+    func dropSubscriptions() {
+        entityHandlers = [:]
+        eventHandlers = [:]
+        templateSubs = [:]
+    }
+
+    /// Live `subscribe_events` subscriptions for `type` (tests: released on unmount, re-made after a reconnect).
+    func eventSubscriptionCount(_ type: String) -> Int { eventHandlers.values.filter { $0.type == type }.count }
+
+    /// Sends an HA event to its subscribers, shaped like the real one.
+    func fire(event type: String, data: JSON) {
+        let ev: JSON = ["event_type": .string(type), "data": data, "origin": "LOCAL",
+                        "time_fired": .string(ISO8601DateFormatter().string(from: Date.current))]
+        for (_, h) in eventHandlers where h.type == type || h.type == "*" { h.handler(ev) }
+    }
+
+    /// `HARest` in mock mode: `POST /api/<path>`.
+    func rest(method: String, path: String, body: JSON) throws -> JSON {
+        calls.append("\(method) \(path) \(body["entity_id"]?.string ?? "")")
+        switch (method, path) {
+        case ("POST", "homatic_hello/wave"):
+            helloCount += 1
+            fire(event: "homatic_hello_updated", data: ["count": .number(Double(helloCount))])
+            return ["count": .number(Double(helloCount))]
+        default:
+            throw HAError.server("404: Not Found")
+        }
+    }
+
+    /// `fixtures/plugins/registry/<scenario>` (the signed test vectors from homatic-plugins).
+    nonisolated static func pluginRegistry(_ scenario: String) -> URL {
+        fixturesDirectory.appendingPathComponent("plugins/registry").appendingPathComponent(scenario)
     }
 
     /// Swaps the whole state set (catalog variant picker): full adds for the new ones, removals for the rest.

@@ -100,6 +100,14 @@ final class HAStore {
     @ObservationIgnored private(set) var music: MusicModel!
     /// Live camera streams, shared by every view of the same camera.
     @ObservationIgnored private(set) var cameras: CameraStreams!
+    /// Community plugins on this server (created on first use, so a mock store gets its offline registry).
+    @ObservationIgnored private var pluginHost: PluginHost?
+    var plugins: PluginHost {
+        if let p = pluginHost { return p }
+        let p = PluginHost.make(store: self)
+        pluginHost = p
+        return p
+    }
     /// Action sources (see `Actions.sourceKey`) whose call has been running for over 300 ms: their card shows a spinner.
     var slow: Set<String> = []
     /// The last failed action (one snackbar at a time).

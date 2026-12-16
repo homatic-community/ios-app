@@ -1,0 +1,54 @@
+{
+  "$comment": "now = 2026-12-01T09:00:00Z, channel test, trusted = ../trusted.json",
+  "now": "2026-12-01T09:00:00Z",
+  "cases": [
+    {
+      "dir": "v1",
+      "index": "ok",
+      "sequence": 2
+    },
+    {
+      "dir": "update",
+      "index": "ok",
+      "sequence": 3
+    },
+    {
+      "dir": "revoked",
+      "index": "ok",
+      "sequence": 4,
+      "revoked": [
+        "hello@1.0.0",
+        "hello@1.1.0"
+      ]
+    },
+    {
+      "dir": "rollback",
+      "index": "ok",
+      "sequence": 1,
+      "rejectAfter": {
+        "sequence": 2,
+        "reason": "rollback"
+      }
+    },
+    {
+      "dir": "expired",
+      "index": "expired"
+    },
+    {
+      "dir": "unknown-kid",
+      "index": "unknownKid"
+    },
+    {
+      "dir": "bad-signature",
+      "index": "badSignature"
+    },
+    {
+      "dir": "tampered-artifact",
+      "index": "ok",
+      "sequence": 2,
+      "artifact": {
+        "hello@1.0.0": "shaMismatch"
+      }
+    }
+  ]
+}

@@ -118,6 +118,7 @@ struct DashboardScreen: View {
             }
         }
         .environment(ctx)
+        .modifier(PluginConsentPresenter())
         .navigationTitle(hidesBar ? "" : currentTitle)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(hidesBar ? .hidden : .automatic, for: .navigationBar)
@@ -175,6 +176,10 @@ struct DashboardScreen: View {
                 \(path, privacy: .public): \(views.count) view(s)\(strategy, privacy: .public) in \(Int(Date().timeIntervalSince(started) * 1000)) ms
                 """)
             reportUsage(c, strategy: raw["strategy"]?["type"]?.string)
+            // Community plugins: refresh the signed index (at most every 6 h), then offer plugins for this
+            // dashboard's unknown card types – matched on the device, never sent anywhere. Off the load path.
+            let plugins = store.plugins
+            Task { await plugins.refresh(); plugins.detect(config: c) }
             if views.isEmpty {
                 AppLog.dashboard.error("\(path, privacy: .public): no views in the config")
                 error = String(localized: "This dashboard has no views.")

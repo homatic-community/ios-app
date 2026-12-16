@@ -81,6 +81,7 @@ enum Icons {
     }
 
     private static let map: [String: String] = [
+        "hand-wave": "hand.wave", "message-text": "text.bubble", "puzzle": "puzzlepiece.extension",
         "lightbulb": "lightbulb", "lightbulb-on": "lightbulb.fill", "lightbulb-group": "lightbulb.2", "ceiling-light": "light.recessed",
         "floor-lamp": "lamp.floor", "lamp": "lamp.table", "led-strip-variant": "light.strip.2", "string-lights": "light.strip.2",
         "outdoor-lamp": "light.cylindrical.ceiling", "wall-sconce": "light.panel",

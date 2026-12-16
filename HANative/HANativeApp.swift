@@ -294,6 +294,7 @@ struct RootView: View {
         Credentials.clear()
         EntityCatalog.clear()
         WidgetSync.clear()
+        PluginHost.wipeCaches(for: store.credentials)
         onSignOut()
     }
 
@@ -370,6 +371,14 @@ struct ProfileView: View {
                 }
                 NavigationLink { SiriSettingsScreen() } label: {
                     Label("Siri, Widgets & Shortcuts", systemImage: "waveform")
+                }
+                NavigationLink { CommunityExtensionsView() } label: {
+                    LabeledContent {
+                        let n = store.plugins.installed.count
+                        if n > 0 { Text("\(n)") }
+                    } label: {
+                        Label("Community extensions", systemImage: "puzzlepiece.extension")
+                    }
                 }
                 NavigationLink { DiagnosticsView() } label: {
                     Label("Diagnostics", systemImage: "stethoscope")

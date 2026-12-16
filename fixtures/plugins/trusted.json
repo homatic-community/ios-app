@@ -1,0 +1,10 @@
+{
+  "keys": [
+    {
+      "channel": "test",
+      "kid": "test-d42ad4fd441d",
+      "publicKey": "igex/I9PJXbJmbmqlSB5MTSLTe7k/QWIk8eabW/UQHg=",
+      "status": "active"
+    }
+  ]
+}

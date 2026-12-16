@@ -1,0 +1,85 @@
+{
+  "$comment": "Limits: 1 MiB download, 4 MiB unpacked, 32 files, 512 KiB per file. expect: ok or the rejection reason.",
+  "cases": [
+    {
+      "file": "ok.tgz",
+      "expect": "ok"
+    },
+    {
+      "file": "ok-with-asset.tgz",
+      "expect": "ok"
+    },
+    {
+      "file": "traversal.tgz",
+      "expect": "badPath"
+    },
+    {
+      "file": "traversal-nested.tgz",
+      "expect": "badPath"
+    },
+    {
+      "file": "absolute.tgz",
+      "expect": "badPath"
+    },
+    {
+      "file": "symlink.tgz",
+      "expect": "badEntryType"
+    },
+    {
+      "file": "hardlink.tgz",
+      "expect": "badEntryType"
+    },
+    {
+      "file": "device.tgz",
+      "expect": "badEntryType"
+    },
+    {
+      "file": "pax-header.tgz",
+      "expect": "badEntryType"
+    },
+    {
+      "file": "gnu-longname.tgz",
+      "expect": "badEntryType"
+    },
+    {
+      "file": "duplicate.tgz",
+      "expect": "duplicate"
+    },
+    {
+      "file": "not-allowed-file.tgz",
+      "expect": "badPath"
+    },
+    {
+      "file": "bidi-name.tgz",
+      "expect": "badPath"
+    },
+    {
+      "file": "control-name.tgz",
+      "expect": "badPath"
+    },
+    {
+      "file": "non-nfc-name.tgz",
+      "expect": "badPath"
+    },
+    {
+      "file": "zip-bomb.tgz",
+      "expect": "tooLarge"
+    },
+    {
+      "file": "oversize-header.tgz",
+      "expect": "tooLarge"
+    },
+    {
+      "file": "too-many-files.tgz",
+      "expect": "tooManyFiles"
+    },
+    {
+      "file": "missing-bundle.tgz",
+      "expect": "missingFile"
+    },
+    {
+      "file": "truncated.tgz",
+      "expect": "corrupt"
+    }
+  ]
+}
