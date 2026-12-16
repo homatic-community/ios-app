@@ -253,7 +253,7 @@ import Testing
         let hung = try #require(mount(s, ["type": "custom:hang-card"]))
         let fine = try #require(mount(s, ["type": "custom:fine-card"]))
         #expect(await waitUntil(timeout: 5) { hung.error != nil }, "no watchdog")
-        #expect(hung.error?.contains("stopped responding") == true)
+        #expect(hung.error == String(localized: "This card stopped responding and was turned off."))
         // the other plugin moved to a fresh thread and still works
         #expect(await waitUntil(timeout: 5) { self.text(fine.tree) == "fine" }, "\(fine.error ?? "")")
         #expect(PluginRuntime.shared.abandonedThreads == 1)
@@ -268,7 +268,7 @@ import Testing
         s.plugins.endSession(id: "hello")
         let r = try #require(mount(s))
         #expect(await waitUntil { r.error != nil })
-        #expect(r.error?.contains("changed after install") == true)
+        #expect(r.error == String(localized: "The plugin's files changed after install; it was turned off."))
         #expect(s.plugins.installed["hello"]?.enabled == false)
     }
 
