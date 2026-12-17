@@ -2991,6 +2991,16 @@
         }
       }
     },
+    "Read and edit schedules whose actions only target this card's entities, and turn them on or off. Schedules then run these actions later on their own." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Olvassa és szerkeszti azokat az ütemezéseket, amelyek csak a kártya entitásait vezérlik, és ki-be kapcsolja őket. Az ütemezések ezután maguktól futtatják ezeket a műveleteket."
+          }
+        }
+      }
+    },
     "Read a greeting from the Homatic Hello test integration and send it waves for this card's entities." : {
       "localizations" : {
         "hu" : {

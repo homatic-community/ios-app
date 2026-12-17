@@ -163,3 +163,102 @@ final class RedirectingProtocol: URLProtocol, @unchecked Sendable {
     }
     override func stopLoading() {}
 }
+
+@MainActor
+@Suite struct SchedulerProfileTests {
+    let profile = IntegrationProfiles.scheduler
+    let allowed: Set<String> = ["number.halo", "input_select.mode"]
+
+    static func slot(_ start: String, _ stop: String, _ entity: String = "number.halo", service: String = "number.set_value",
+                     data: JSON = ["value": 21.5], conditions: [JSON] = []) -> JSON {
+        ["start": .string(start), "stop": .string(stop), "conditions": .array(conditions), "condition_type": conditions.isEmpty ? .null : "and",
+         "track_conditions": false, "actions": [["service": .string(service), "entity_id": .string(entity), "service_data": data]]]
+    }
+
+    static func schedule(_ id: String, _ slots: [JSON], switchID: String? = nil) -> JSON {
+        ["schedule_id": .string(id), "entity_id": .string(switchID ?? "switch.schedule_\(id)"), "name": .string("S \(id)"), "enabled": true,
+         "weekdays": ["daily"], "timeslots": .array(slots), "repeat_type": "repeat", "start_date": .null, "end_date": .null, "tags": [],
+         "next_entries": [1, 0], "timestamps": ["2026-12-04T00:00:00+01:00", "2026-12-04T06:00:00+01:00"], "secret": "x"]
+    }
+
+    var list: JSON {
+        [Self.schedule("aa", [Self.slot("00:00:00", "06:00:00"), Self.slot("06:00:00", "00:00:00")]),
+         // a foreign action entity hides the whole schedule
+         Self.schedule("bb", [Self.slot("00:00:00", "06:00:00"), Self.slot("06:00:00", "00:00:00", "lock.front", service: "lock.unlock", data: [:])]),
+         // so does a foreign condition entity
+         Self.schedule("cc", [Self.slot("00:00:00", "00:00:00", conditions: [["entity_id": "person.x", "value": "home", "match_type": "is"]])]),
+         // conditions on allowed entities are fine
+         Self.schedule("dd", [Self.slot("00:00:00", "00:00:00", conditions: [["entity_id": "input_select.mode", "attribute": "state", "value": "Auto", "match_type": "is"]])]),
+         // nested service data can't be edited back: hidden
+         Self.schedule("ee", [Self.slot("00:00:00", "00:00:00", data: ["value": ["x": 1]])]),
+         // a service of another domain on an allowed entity: hidden
+         Self.schedule("ff", [Self.slot("00:00:00", "00:00:00", service: "homeassistant.turn_off", data: [:])])]
+    }
+
+    @Test func listShowsOnlySchedulesWithinTheCardsEntities() throws {
+        let out = profile.ws["scheduler"]!.filter(list, allowed)
+        let ids = (out.array ?? []).compactMap { $0["schedule_id"]?.string }
+        #expect(ids == ["aa", "dd"])
+        let aa = try #require(out.array?.first)
+        #expect(aa["secret"] == nil)
+        #expect(aa["entity_id"] == "switch.schedule_aa")
+        #expect(aa["timeslots"]?[0]?["actions"]?[0]?["service_data"] == ["value": 21.5])
+        #expect(aa["next_entries"] == [1, 0])
+        #expect(profile.ws["scheduler/item"]!.filter(list[1]!, allowed) == .null)
+        #expect(profile.events["scheduler_updated"]!(["schedule_id": "bb"], allowed) == [:])
+    }
+
+    @Test func grantsAreTheVisibleSchedulesSwitchesAndIDs() {
+        let out = profile.ws["scheduler"]!.filter(list, allowed)
+        let g = profile.ws["scheduler"]!.grants!(out)
+        #expect(g.entities == ["switch.schedule_aa", "switch.schedule_dd"])
+        #expect(g.ids == ["aa", "dd"])
+    }
+
+    @Test func editValidation() {
+        let edit = profile.restRule(method: "POST", path: "scheduler/edit")!.body
+        let ids: Set<String> = ["aa"]
+        let ok: JSON = ["schedule_id": "aa", "name": "Háló", "weekdays": ["mon", "tue"], "repeat_type": "repeat", "tags": [],
+                        "start_date": "2026-12-01",
+                        "timeslots": [["start": "00:00:00", "stop": "06:15:00", "actions": [["service": "number.set_value", "entity_id": "number.halo", "service_data": ["value": 22]]]],
+                                      ["start": "sunrise+00:30", "actions": [["service": "number.set_value", "entity_id": "number.halo", "service_data": ["value": 21]]],
+                                       "conditions": [["entity_id": "input_select.mode", "attribute": "state", "value": "Auto", "match_type": "is"]], "condition_type": "and", "track_conditions": false]]]
+        #expect(edit.validate(ok, allowed: allowed, ids: ids) == nil)
+
+        func with(_ change: (inout [String: JSON]) -> Void) -> JSON { var o = ok.object!; change(&o); return .object(o) }
+        func action(_ a: JSON) -> JSON { with { $0["timeslots"] = [["start": "00:00", "actions": [a]]] } }
+        #expect(edit.validate(ok, allowed: allowed, ids: [])?.code == "EDENIED") // schedule the card never saw
+        #expect(edit.validate(with { $0["enabled"] = true }, allowed: allowed, ids: ids)?.code == "EDENIED")
+        #expect(edit.validate(with { $0["weekdays"] = ["someday"] }, allowed: allowed, ids: ids)?.code == "EINVALID")
+        #expect(edit.validate(action(["service": "lock.unlock", "entity_id": "lock.front"]), allowed: allowed, ids: ids)?.code == "EDENIED")
+        #expect(edit.validate(action(["service": "lock.unlock", "entity_id": "number.halo"]), allowed: allowed, ids: ids)?.code == "EDENIED")
+        #expect(edit.validate(action(["service": "homeassistant.turn_off", "entity_id": "number.halo"]), allowed: allowed, ids: ids)?.code == "EDENIED")
+        #expect(edit.validate(action(["service": "number.set_value", "entity_id": "number.halo", "service_data": ["value": "{{ states('lock.front') }}"]]), allowed: allowed, ids: ids)?.code == "EDENIED")
+        #expect(edit.validate(action(["service": "number.set_value", "entity_id": "number.halo", "service_data": ["value": ["nested": 1]]]), allowed: allowed, ids: ids)?.code == "EINVALID")
+        #expect(edit.validate(action(["service": "number.set_value", "entity_id": "number.halo", "service_data": ["area_id": "x"]]), allowed: allowed, ids: ids) == nil) // scalar data of the entity's own service
+        #expect(edit.validate(with { $0["timeslots"] = [["start": "25:00", "actions": []]] }, allowed: allowed, ids: ids)?.code == "EINVALID")
+        #expect(edit.validate(with { $0["timeslots"] = .array(Array(repeating: ["start": "00:00", "actions": []], count: 25)) }, allowed: allowed, ids: ids)?.code == "ELIMIT")
+        #expect(profile.restRule(method: "POST", path: "scheduler/add") == nil)
+        #expect(profile.restRule(method: "POST", path: "scheduler/remove") == nil)
+        #expect(profile.ws["scheduler/item"]!.request.validate(["schedule_id": "zz"], allowed: allowed, ids: ids)?.code == "EDENIED")
+    }
+
+    @Test func grantedSwitchesCanBeToggledOthersCant() {
+        let m = try! PluginManifest(["id": "scheduler", "name": "S", "version": "0.1.0", "description": "d", "author": ["name": "a"], "license": "MIT",
+                                     "source": "https://x.y", "cardTypes": ["custom:scheduler-card"], "sdk": "^0.1.2",
+                                     "permissions": ["entities": ["fromConfig": true, "configKeys": ["include[]"]],
+                                                     "services": ["switch.turn_on", "switch.turn_off"], "integrations": ["scheduler"]]])
+        var c = PluginCapabilities(manifest: m, config: ["type": "custom:scheduler-card", "include": ["number.halo", "light"]])
+        #expect(c.entities == ["number.halo"]) // "light" (a domain) grants nothing
+        let off: JSON = ["domain": "switch", "service": "turn_off", "data": ["entity_id": "switch.schedule_aa"]]
+        if case .success = c.checkService(off) { Issue.record("switch allowed before any grant") }
+        let added = c.add(.init(entities: ["switch.schedule_aa", "lock.front"], ids: ["aa"]), profile: "scheduler")
+        #expect(added)
+        if case .failure(let e) = c.checkService(off) { Issue.record("granted switch denied: \(e)") }
+        if case .success = c.checkService(["domain": "switch", "service": "turn_off", "data": ["entity_id": "switch.schedule_bb"]]) { Issue.record("other switch allowed") }
+        #expect(!c.canRead("lock.front")) // sensitive domains are never derived
+        #expect(c.grantedIDs["scheduler"] == ["aa"])
+        let again = c.add(.init(entities: ["switch.schedule_aa"]), profile: "scheduler")
+        #expect(!again)
+    }
+}

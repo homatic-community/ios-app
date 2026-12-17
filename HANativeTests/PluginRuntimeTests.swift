@@ -90,6 +90,86 @@ import Testing
         #expect(r.subscriptionCountForTests == 0)
     }
 
+    // MARK: - Scheduler
+
+    static let schedulerConfig: JSON = ["type": "custom:scheduler-card", "title": "",
+                                        "include": ["number.halo_preset_comfort_temp", "climate.hmv"],
+                                        "display_options": ["secondary_info": ["days"]]]
+
+    func node(_ t: PluginTree, _ type: String, label: String) -> PluginNode? {
+        t.nodes.values.first { $0.type == type && $0.props["accessibilityLabel"]?.string == label }
+    }
+
+    func press(_ r: PluginRoot, _ n: PluginNode?) throws {
+        let n = try #require(n)
+        r.dispatch(n.props["onPress"]!["$cb"]!.int!, [:])
+    }
+
+    @Test func schedulerListsTogglesAndEdits() async throws {
+        PluginRuntime.shared.resetForTests()
+        let mock = MockBackend(states: [
+            "number.halo_preset_comfort_temp": state("22.0", ["friendly_name": "Háló Comfort", "min": 7, "max": 26, "step": 0.5, "unit_of_measurement": "°C"]),
+            "climate.hmv": state("heat", ["friendly_name": "HMV", "min_temp": 40, "max_temp": 60, "target_temp_step": 1, "temperature_unit": "°C"]),
+        ])
+        mock.loadSchedules()
+        mock.pluginRegistry = MockBackend.pluginRegistry("v1")
+        let s = await connectedStore(mock)
+        s.plugins.registry.now = { ISO8601DateFormatter().date(from: "2026-12-01T09:00:00Z")! }
+        await s.plugins.preinstall(["scheduler"])
+        let r = try #require(mount(s, Self.schedulerConfig))
+        #expect(await waitUntil { self.text(r.tree).contains("Háló schedule") }, "\(text(r.tree)) \(r.error ?? "")")
+        #expect(text(r.tree).contains("DHW schedule"))
+        #expect(!text(r.tree).contains("Konyha")) // its entity isn't in `include`
+        // the visible schedules' switches became readable, the others didn't
+        #expect(r.caps.canRead("switch.schedule_9bd0da"))
+        #expect(!r.caps.canRead("switch.schedule_7e5101"))
+
+        // toggle → switch.turn_off on the schedule's own switch → enabled false → list refetched
+        let toggle = try #require(node(r.tree, "Toggle", label: "Háló schedule"))
+        #expect(toggle.props["value"] == true)
+        r.dispatch(toggle.props["onChange"]!["$cb"]!.int!, ["value": false])
+        #expect(await waitUntil { mock.calls.contains { $0.hasPrefix("switch.turn_off") && $0.contains("switch.schedule_9bd0da") } }, "\(mock.calls)")
+        #expect(await waitUntil { toggle.props["value"] == false })
+        #expect(mock.schedules.first { $0["schedule_id"] == "9bd0da" }?["enabled"] == false)
+
+        // edit: +0.5 on the first slot, move 06:00 by +15 min, save → REST through the profile
+        let fetches = mock.calls.filter { $0 == "scheduler" }.count
+        try press(r, r.tree.nodes.values.first { $0.type == "Button" && $0.props["accessibilityLabel"]?.string?.hasSuffix(": Háló schedule") == true })
+        #expect(await waitUntil { self.node(r.tree, "Button", label: "Háló Comfort +") != nil }, "\(text(r.tree))")
+        try press(r, r.tree.nodes.values.filter { $0.type == "Button" && $0.props["accessibilityLabel"]?.string == "Háló Comfort +" }
+            .min { ($0.id) < ($1.id) })
+        try press(r, node(r.tree, "Button", label: "06:00 +15"))
+        #expect(await waitUntil { self.text(r.tree).contains("06:15") })
+        let save = try #require(r.tree.nodes.values.first { $0.type == "Button" && ["Save", "Mentés"].contains(r.tree.node($0.children.first ?? -1)?.text ?? "") })
+        r.dispatch(save.props["onPress"]!["$cb"]!.int!, [:])
+        #expect(await waitUntil { mock.calls.contains { $0.hasPrefix("scheduler/edit 9bd0da") } }, "\(mock.calls)")
+        #expect(mock.calls.contains("scheduler/edit 9bd0da 00:00-06:15 22, 06:15-19:00 22, 19:00-00:00 21.5"), "\(mock.calls)")
+        #expect(await waitUntil { mock.calls.filter { $0 == "scheduler" }.count > fetches })
+        #expect(r.error == nil)
+    }
+
+    @Test func schedulerEditOfAnUnseenScheduleIsDenied() async throws {
+        PluginRuntime.shared.resetForTests()
+        let mock = MockBackend()
+        mock.loadSchedules()
+        let s = await connectedStore(mock)
+        let perms: JSON = ["entities": ["fromConfig": true, "configKeys": ["include[]"]], "services": ["switch.turn_off"], "integrations": ["scheduler"]]
+        let session = try #require(run(s, "sneaky", """
+            var api = sdk.useApi('scheduler'); var call = sdk.useService(); var st = R.useState('…'); var set = st[1];
+            R.useEffect(function () {
+              api.post('scheduler/edit', { schedule_id: '7e5101', timeslots: [{ start: '00:00', actions: [{ service: 'number.set_value', entity_id: 'number.halo_preset_comfort_temp', service_data: { value: 30 } }] }] })
+                .then(function () { set('edited'); }, function (e) {
+                  call('switch', 'turn_off', { entity_id: 'switch.schedule_7e5101' }).then(function () { set(e.code + ' toggled'); }, function (e2) { set(e.code + ' ' + e2.code); });
+                });
+            }, []);
+            return h(sdk.Text, null, st[0]);
+            """, perms: perms))
+        #expect(await waitUntil { session.isLoaded })
+        let r = try #require(mount(s, ["type": "custom:sneaky-card", "include": ["number.halo_preset_comfort_temp"]]))
+        #expect(await waitUntil { self.text(r.tree).contains("EDENIED EDENIED") }, "\(text(r.tree))")
+        #expect(!mock.calls.contains { $0.contains("scheduler/edit") || $0.contains("switch.turn_off") })
+    }
+
     // MARK: - Unsigned test plugins
 
     static func manifest(_ id: String, perms: JSON = ["entities": ["fromConfig": true], "services": ["light.toggle"]]) -> JSON {

@@ -1,0 +1,686 @@
+[
+ {
+  "schedule_id": "9bd0da",
+  "weekdays": [
+   "daily"
+  ],
+  "start_date": null,
+  "end_date": null,
+  "timeslots": [
+   {
+    "start": "00:00:00",
+    "stop": "06:00:00",
+    "conditions": [],
+    "condition_type": null,
+    "track_conditions": false,
+    "actions": [
+     {
+      "service": "number.set_value",
+      "entity_id": "number.halo_preset_comfort_temp",
+      "service_data": {
+       "value": 21.5
+      }
+     }
+    ]
+   },
+   {
+    "start": "06:00:00",
+    "stop": "19:00:00",
+    "conditions": [],
+    "condition_type": null,
+    "track_conditions": false,
+    "actions": [
+     {
+      "service": "number.set_value",
+      "entity_id": "number.halo_preset_comfort_temp",
+      "service_data": {
+       "value": 22
+      }
+     }
+    ]
+   },
+   {
+    "start": "19:00:00",
+    "stop": "00:00:00",
+    "conditions": [],
+    "condition_type": null,
+    "track_conditions": false,
+    "actions": [
+     {
+      "service": "number.set_value",
+      "entity_id": "number.halo_preset_comfort_temp",
+      "service_data": {
+       "value": 21.5
+      }
+     }
+    ]
+   }
+  ],
+  "repeat_type": "repeat",
+  "name": "Háló schedule",
+  "enabled": true,
+  "next_entries": [
+   0,
+   1,
+   2
+  ],
+  "timestamps": [
+   "2026-12-04T00:00:00+01:00",
+   "2026-12-04T06:00:00+01:00",
+   "2026-12-04T19:00:00+01:00"
+  ],
+  "entity_id": "switch.schedule_9bd0da",
+  "tags": []
+ },
+ {
+  "schedule_id": "7e5101",
+  "weekdays": [
+   "daily"
+  ],
+  "start_date": null,
+  "end_date": null,
+  "timeslots": [
+   {
+    "start": "00:00:00",
+    "stop": "08:00:00",
+    "conditions": [],
+    "condition_type": null,
+    "track_conditions": false,
+    "actions": [
+     {
+      "service": "number.set_value",
+      "entity_id": "number.konyha_preset_comfort_temp",
+      "service_data": {
+       "value": 20
+      }
+     }
+    ]
+   },
+   {
+    "start": "08:00:00",
+    "stop": "22:00:00",
+    "conditions": [],
+    "condition_type": null,
+    "track_conditions": false,
+    "actions": [
+     {
+      "service": "number.set_value",
+      "entity_id": "number.konyha_preset_comfort_temp",
+      "service_data": {
+       "value": 21.5
+      }
+     }
+    ]
+   },
+   {
+    "start": "22:00:00",
+    "stop": "00:00:00",
+    "conditions": [],
+    "condition_type": null,
+    "track_conditions": false,
+    "actions": [
+     {
+      "service": "number.set_value",
+      "entity_id": "number.konyha_preset_comfort_temp",
+      "service_data": {
+       "value": 20
+      }
+     }
+    ]
+   }
+  ],
+  "repeat_type": "repeat",
+  "name": "Konyha schedule",
+  "enabled": true,
+  "next_entries": [
+   2,
+   0,
+   1
+  ],
+  "timestamps": [
+   "2026-12-04T00:00:00+01:00",
+   "2026-12-04T08:00:00+01:00",
+   "2026-12-03T22:00:00+01:00"
+  ],
+  "entity_id": "switch.schedule_7e5101",
+  "tags": []
+ },
+ {
+  "schedule_id": "26c829",
+  "weekdays": [
+   "daily"
+  ],
+  "start_date": null,
+  "end_date": null,
+  "timeslots": [
+   {
+    "start": "00:00:00",
+    "stop": "08:00:00",
+    "conditions": [],
+    "condition_type": null,
+    "track_conditions": false,
+    "actions": [
+     {
+      "service": "number.set_value",
+      "entity_id": "number.nappali_preset_comfort_temp",
+      "service_data": {
+       "value": 20
+      }
+     }
+    ]
+   },
+   {
+    "start": "08:00:00",
+    "stop": "22:00:00",
+    "conditions": [],
+    "condition_type": null,
+    "track_conditions": false,
+    "actions": [
+     {
+      "service": "number.set_value",
+      "entity_id": "number.nappali_preset_comfort_temp",
+      "service_data": {
+       "value": 22
+      }
+     }
+    ]
+   },
+   {
+    "start": "22:00:00",
+    "stop": "00:00:00",
+    "conditions": [],
+    "condition_type": null,
+    "track_conditions": false,
+    "actions": [
+     {
+      "service": "number.set_value",
+      "entity_id": "number.nappali_preset_comfort_temp",
+      "service_data": {
+       "value": 20
+      }
+     }
+    ]
+   }
+  ],
+  "repeat_type": "repeat",
+  "name": "Nappali schedule",
+  "enabled": true,
+  "next_entries": [
+   2,
+   0,
+   1
+  ],
+  "timestamps": [
+   "2026-12-04T00:00:00+01:00",
+   "2026-12-04T08:00:00+01:00",
+   "2026-12-03T22:00:00+01:00"
+  ],
+  "entity_id": "switch.schedule_26c829",
+  "tags": []
+ },
+ {
+  "schedule_id": "dd8629",
+  "weekdays": [
+   "daily"
+  ],
+  "start_date": null,
+  "end_date": null,
+  "timeslots": [
+   {
+    "start": "00:00:00",
+    "stop": "08:00:00",
+    "conditions": [],
+    "condition_type": null,
+    "track_conditions": false,
+    "actions": [
+     {
+      "service": "number.set_value",
+      "entity_id": "number.central_configuration_preset_comfort_temp",
+      "service_data": {
+       "value": 20
+      }
+     }
+    ]
+   },
+   {
+    "start": "08:00:00",
+    "stop": "19:00:00",
+    "conditions": [],
+    "condition_type": null,
+    "track_conditions": false,
+    "actions": [
+     {
+      "service": "number.set_value",
+      "entity_id": "number.central_configuration_preset_comfort_temp",
+      "service_data": {
+       "value": 21
+      }
+     }
+    ]
+   },
+   {
+    "start": "19:00:00",
+    "stop": "00:00:00",
+    "conditions": [],
+    "condition_type": null,
+    "track_conditions": false,
+    "actions": [
+     {
+      "service": "number.set_value",
+      "entity_id": "number.central_configuration_preset_comfort_temp",
+      "service_data": {
+       "value": 20
+      }
+     }
+    ]
+   }
+  ],
+  "repeat_type": "repeat",
+  "name": "Main schedule",
+  "enabled": true,
+  "next_entries": [
+   0,
+   1,
+   2
+  ],
+  "timestamps": [
+   "2026-12-04T00:00:00+01:00",
+   "2026-12-04T08:00:00+01:00",
+   "2026-12-04T19:00:00+01:00"
+  ],
+  "entity_id": "switch.schedule_dd8629",
+  "tags": []
+ },
+ {
+  "schedule_id": "770974",
+  "weekdays": [
+   "daily"
+  ],
+  "start_date": null,
+  "end_date": null,
+  "timeslots": [
+   {
+    "start": "00:00:00",
+    "stop": "05:00:00",
+    "conditions": [],
+    "condition_type": null,
+    "track_conditions": false,
+    "actions": [
+     {
+      "service": "number.set_value",
+      "entity_id": "number.furdo_preset_comfort_temp",
+      "service_data": {
+       "value": 20
+      }
+     }
+    ]
+   },
+   {
+    "start": "05:00:00",
+    "stop": "11:00:00",
+    "conditions": [],
+    "condition_type": null,
+    "track_conditions": false,
+    "actions": [
+     {
+      "service": "number.set_value",
+      "entity_id": "number.furdo_preset_comfort_temp",
+      "service_data": {
+       "value": 22
+      }
+     }
+    ]
+   },
+   {
+    "start": "11:00:00",
+    "stop": "17:00:00",
+    "conditions": [],
+    "condition_type": null,
+    "track_conditions": false,
+    "actions": [
+     {
+      "service": "number.set_value",
+      "entity_id": "number.furdo_preset_comfort_temp",
+      "service_data": {
+       "value": 20
+      }
+     }
+    ]
+   },
+   {
+    "start": "17:00:00",
+    "stop": "21:00:00",
+    "conditions": [],
+    "condition_type": null,
+    "track_conditions": false,
+    "actions": [
+     {
+      "service": "number.set_value",
+      "entity_id": "number.furdo_preset_comfort_temp",
+      "service_data": {
+       "value": 22
+      }
+     }
+    ]
+   },
+   {
+    "start": "21:00:00",
+    "stop": "00:00:00",
+    "conditions": [],
+    "condition_type": null,
+    "track_conditions": false,
+    "actions": [
+     {
+      "service": "number.set_value",
+      "entity_id": "number.furdo_preset_comfort_temp",
+      "service_data": {
+       "value": 20
+      }
+     }
+    ]
+   }
+  ],
+  "repeat_type": "repeat",
+  "name": "Fürdő schedule",
+  "enabled": true,
+  "next_entries": [
+   4,
+   0,
+   1,
+   2,
+   3
+  ],
+  "timestamps": [
+   "2026-12-04T00:00:00+01:00",
+   "2026-12-04T05:00:00+01:00",
+   "2026-12-04T11:00:00+01:00",
+   "2026-12-04T17:00:00+01:00",
+   "2026-12-03T21:00:00+01:00"
+  ],
+  "entity_id": "switch.schedule_770974",
+  "tags": []
+ },
+ {
+  "schedule_id": "f9dc3e",
+  "weekdays": [
+   "daily"
+  ],
+  "start_date": null,
+  "end_date": null,
+  "timeslots": [
+   {
+    "start": "00:00:00",
+    "stop": "07:00:00",
+    "conditions": [
+     {
+      "entity_id": "input_select.house_operation_mode",
+      "attribute": "state",
+      "value": "Auto",
+      "match_type": "is"
+     },
+     {
+      "entity_id": "input_select.dhw_circulation",
+      "attribute": "state",
+      "value": "Auto",
+      "match_type": "is"
+     }
+    ],
+    "condition_type": "and",
+    "track_conditions": true,
+    "actions": [
+     {
+      "service": "climate.set_preset_mode",
+      "entity_id": "climate.dhw_circulation",
+      "service_data": {
+       "preset_mode": "away"
+      }
+     }
+    ]
+   },
+   {
+    "start": "07:00:00",
+    "stop": "09:00:00",
+    "conditions": [
+     {
+      "entity_id": "input_select.house_operation_mode",
+      "attribute": "state",
+      "value": "Auto",
+      "match_type": "is"
+     },
+     {
+      "entity_id": "input_select.dhw_circulation",
+      "attribute": "state",
+      "value": "Auto",
+      "match_type": "is"
+     }
+    ],
+    "condition_type": "and",
+    "track_conditions": true,
+    "actions": [
+     {
+      "service": "climate.set_preset_mode",
+      "entity_id": "climate.dhw_circulation",
+      "service_data": {
+       "preset_mode": "home"
+      }
+     }
+    ]
+   },
+   {
+    "start": "09:00:00",
+    "stop": "18:30:00",
+    "conditions": [
+     {
+      "entity_id": "input_select.house_operation_mode",
+      "attribute": "state",
+      "value": "Auto",
+      "match_type": "is"
+     },
+     {
+      "entity_id": "input_select.dhw_circulation",
+      "attribute": "state",
+      "value": "Auto",
+      "match_type": "is"
+     }
+    ],
+    "condition_type": "and",
+    "track_conditions": true,
+    "actions": [
+     {
+      "service": "climate.set_preset_mode",
+      "entity_id": "climate.dhw_circulation",
+      "service_data": {
+       "preset_mode": "away"
+      }
+     }
+    ]
+   },
+   {
+    "start": "18:30:00",
+    "stop": "19:30:00",
+    "conditions": [
+     {
+      "entity_id": "input_select.house_operation_mode",
+      "attribute": "state",
+      "value": "Auto",
+      "match_type": "is"
+     },
+     {
+      "entity_id": "input_select.dhw_circulation",
+      "attribute": "state",
+      "value": "Auto",
+      "match_type": "is"
+     }
+    ],
+    "condition_type": "and",
+    "track_conditions": true,
+    "actions": [
+     {
+      "service": "climate.set_preset_mode",
+      "entity_id": "climate.dhw_circulation",
+      "service_data": {
+       "preset_mode": "home"
+      }
+     }
+    ]
+   },
+   {
+    "start": "19:30:00",
+    "stop": "00:00:00",
+    "conditions": [
+     {
+      "entity_id": "input_select.house_operation_mode",
+      "attribute": "state",
+      "value": "Auto",
+      "match_type": "is"
+     },
+     {
+      "entity_id": "input_select.dhw_circulation",
+      "attribute": "state",
+      "value": "Auto",
+      "match_type": "is"
+     }
+    ],
+    "condition_type": "and",
+    "track_conditions": true,
+    "actions": [
+     {
+      "service": "climate.set_preset_mode",
+      "entity_id": "climate.dhw_circulation",
+      "service_data": {
+       "preset_mode": "away"
+      }
+     }
+    ]
+   }
+  ],
+  "repeat_type": "repeat",
+  "name": "DHW Circulation schedule",
+  "enabled": true,
+  "next_entries": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "timestamps": [
+   "2026-12-04T00:00:00+01:00",
+   "2026-12-04T07:00:00+01:00",
+   "2026-12-04T09:00:00+01:00",
+   "2026-12-04T18:30:00+01:00",
+   "2026-12-04T19:30:00+01:00"
+  ],
+  "entity_id": "switch.schedule_dhwcirculation_morning_evening",
+  "tags": []
+ },
+ {
+  "schedule_id": "0e7f12",
+  "weekdays": [
+   "daily"
+  ],
+  "start_date": null,
+  "end_date": null,
+  "timeslots": [
+   {
+    "start": "00:00:00",
+    "stop": "07:00:00",
+    "conditions": [],
+    "condition_type": null,
+    "track_conditions": false,
+    "actions": [
+     {
+      "service": "climate.set_temperature",
+      "entity_id": "climate.hmv",
+      "service_data": {
+       "temperature": 42
+      }
+     }
+    ]
+   },
+   {
+    "start": "07:00:00",
+    "stop": "10:00:00",
+    "conditions": [],
+    "condition_type": null,
+    "track_conditions": false,
+    "actions": [
+     {
+      "service": "climate.set_temperature",
+      "entity_id": "climate.hmv",
+      "service_data": {
+       "temperature": 47
+      }
+     }
+    ]
+   },
+   {
+    "start": "10:00:00",
+    "stop": "17:45:00",
+    "conditions": [],
+    "condition_type": null,
+    "track_conditions": false,
+    "actions": [
+     {
+      "service": "climate.set_temperature",
+      "entity_id": "climate.hmv",
+      "service_data": {
+       "temperature": 44
+      }
+     }
+    ]
+   },
+   {
+    "start": "17:45:00",
+    "stop": "21:30:00",
+    "conditions": [],
+    "condition_type": null,
+    "track_conditions": false,
+    "actions": [
+     {
+      "service": "climate.set_temperature",
+      "entity_id": "climate.hmv",
+      "service_data": {
+       "temperature": 47
+      }
+     }
+    ]
+   },
+   {
+    "start": "21:30:00",
+    "stop": "00:00:00",
+    "conditions": [],
+    "condition_type": null,
+    "track_conditions": false,
+    "actions": [
+     {
+      "service": "climate.set_temperature",
+      "entity_id": "climate.hmv",
+      "service_data": {
+       "temperature": 42
+      }
+     }
+    ]
+   }
+  ],
+  "repeat_type": "repeat",
+  "name": "DHW schedule",
+  "enabled": true,
+  "next_entries": [
+   4,
+   0,
+   1,
+   2,
+   3
+  ],
+  "timestamps": [
+   "2026-12-04T00:00:00+01:00",
+   "2026-12-04T07:00:00+01:00",
+   "2026-12-04T10:00:00+01:00",
+   "2026-12-04T17:45:00+01:00",
+   "2026-12-03T21:30:00+01:00"
+  ],
+  "entity_id": "switch.schedule_0e7f12",
+  "tags": []
+ }
+]

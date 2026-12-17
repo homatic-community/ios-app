@@ -223,5 +223,5 @@ Every card × state can be browsed without a server, with deterministic data, pl
 - Version: `CURRENT_PROJECT_VERSION` / `MARKETING_VERSION` are set in the extension target too, the two must match.
 
 ## Missing / ideas
-card_mod CSS (intentionally not supported), scheduler-card editor, tile `features`, live camera view (currently a still every 10 s),
+card_mod CSS (intentionally not supported), scheduler-card: creating and deleting schedules (the community plugin `scheduler` lists, toggles and edits existing ones through the `scheduler` integration profile), tile `features`, live camera view (currently a still every 10 s),
 offline cache of the last state (in the app; the widgets already have one), Live Activity push updates (APNs), clearing notifications from HA (`clear_notification`).

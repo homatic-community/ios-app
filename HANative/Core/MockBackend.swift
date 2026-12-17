@@ -40,6 +40,9 @@ final class MockBackend {
     @ObservationIgnored var pluginRegistry: URL?
     /// The fake `homatic_hello` integration: waves so far.
     private(set) var helloCount = 0
+    /// The fake Scheduler integration (scheduler-component v3), as its `scheduler` command returns it. Set it with
+    /// `loadSchedules`, which also adds the schedules' switches.
+    private(set) var schedules: [JSON] = []
 
     @ObservationIgnored private var entityHandlers: [Int: (JSON) -> Void] = [:]
     @ObservationIgnored private var eventHandlers: [Int: (type: String, handler: (JSON) -> Void)] = [:]
@@ -263,6 +266,11 @@ final class MockBackend {
         case "homatic_hello/greeting":
             calls.append("homatic_hello/greeting")
             return ["text": "Hello from Homatic", "count": .number(Double(helloCount))]
+        case "scheduler":
+            calls.append("scheduler")
+            return .array(schedules)
+        case "scheduler/item":
+            return schedules.first { $0["schedule_id"] == msg["schedule_id"] } ?? .null
         case "call_service":
             switch serviceBehavior {
             case .instant: return callService(msg)
@@ -334,9 +342,57 @@ final class MockBackend {
             helloCount += 1
             fire(event: "homatic_hello_updated", data: ["count": .number(Double(helloCount))])
             return ["count": .number(Double(helloCount))]
+        case ("POST", "scheduler/edit"):
+            guard let i = schedules.firstIndex(where: { $0["schedule_id"] == body["schedule_id"] }) else { throw HAError.server("400: Bad Request") }
+            var o = schedules[i].object ?? [:]
+            for (k, v) in body.object ?? [:] where k != "schedule_id" { o[k] = v }
+            // like the real schema: dates left out are cleared
+            for k in ["start_date", "end_date"] where body[k] == nil { o[k] = .null }
+            schedules[i] = .object(o)
+            calls.append("scheduler/edit \(body["schedule_id"]?.string ?? "") \(Self.slotSummary(o["timeslots"]))")
+            fire(event: "scheduler_updated", data: [:])
+            return ["success": true]
         default:
             throw HAError.server("404: Not Found")
         }
+    }
+
+    /// Replaces the fake schedules (`fixtures/scheduler/schedules.json` by default) and adds or updates their switches.
+    func loadSchedules(_ list: [JSON]? = nil) {
+        schedules = list ?? ((try? Self.loadFixture("scheduler/schedules"))?.array ?? [])
+        var add: [String: JSON] = [:]
+        for sch in schedules {
+            guard let id = sch["entity_id"]?.string else { continue }
+            var cur = states[id]?.object ?? ["a": ["icon": "mdi:calendar-clock",
+                                                    "friendly_name": .string("Scheduler \(sch["name"]?.string ?? id)")]]
+            cur["s"] = .string(sch["enabled"]?.bool == false ? "off" : "on")
+            add[id] = .object(cur)
+        }
+        var all = states
+        for (k, v) in add { all[k] = v }
+        replaceStates(all)
+    }
+
+    /// "00:00-06:00 21.5, …" (test log of an edit).
+    private static func slotSummary(_ slots: JSON?) -> String {
+        (slots?.array ?? []).map { t in
+            let v = t["actions"]?[0]?["service_data"]?.object?.values.first?.string ?? "-"
+            return "\(t["start"]?.string?.prefix(5) ?? "")-\(t["stop"]?.string?.prefix(5) ?? "") \(v)"
+        }.joined(separator: ", ")
+    }
+
+    /// The scheduler's switches: turning one on/off flips its schedule's `enabled`, like the integration does.
+    private func syncSchedules(domain: String, service: String, ids: [String]) {
+        guard domain == "switch" || domain == "homeassistant", ["turn_on", "turn_off", "toggle"].contains(service) else { return }
+        var changed = false
+        for (i, sch) in schedules.enumerated() {
+            guard let e = sch["entity_id"]?.string, ids.contains(e), var o = sch.object else { continue }
+            let on = service == "toggle" ? !(o["enabled"]?.bool ?? true) : service == "turn_on"
+            o["enabled"] = .bool(on)
+            schedules[i] = .object(o)
+            changed = true
+        }
+        if changed { fire(event: "scheduler_updated", data: [:]) }
     }
 
     /// `fixtures/plugins/registry/<scenario>` (the signed test vectors from homatic-plugins).
@@ -360,6 +416,7 @@ final class MockBackend {
     private func callService(_ msg: JSON) -> JSON {
         var (domain, service, ids, data) = Self.parseCall(msg)
         calls.append(Self.callLine(msg))
+        defer { syncSchedules(domain: domain, service: service, ids: ids) }
         if domain == "calendar", service == "get_events" {
             return ["context": ["id": "mock"], "response": .object(Dictionary(uniqueKeysWithValues: ids.map { ($0, ["events": .array(Self.events($0))]) }))]
         }

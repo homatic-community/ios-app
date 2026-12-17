@@ -63,7 +63,8 @@ final class PluginRoot: Identifiable {
         mountSignpost = OSSignpostIntervalStateBox(PluginRuntime.signposter.beginInterval("mount → first commit", id: PluginRuntime.signposter.makeSignpostID()))
         lastPushed = [:]
         var init_: [String: JSON] = ["config": config, "entities": .object(entitySnapshot(all: true)),
-                                     "theme": ["colorScheme": .string(theme == .dark ? "dark" : "light")]]
+                                     "theme": ["colorScheme": .string(theme == .dark ? "dark" : "light")],
+                                     "locale": Self.locale]
         if let store { init_["epoch"] = .number(Double(store.epoch)); lastEpoch = store.epoch }
         init_["storage"] = .object(session.storage.data)
         session.call("mount", [id, Self.string(.object(init_))], root: id)
@@ -144,7 +145,7 @@ final class PluginRoot: Identifiable {
     /// while the card is visible (it catches up when it reappears).
     private func observe() {
         guard let store, mounted else { return }
-        let ids = caps.entities
+        let ids = caps.readable
         withObservationTracking {
             for id in ids {
                 let e = store.entity(id)
@@ -191,12 +192,12 @@ final class PluginRoot: Identifiable {
     private func entitySnapshot(all: Bool) -> [String: JSON] {
         guard let store else { return [:] }
         var out: [String: JSON] = [:]
-        for id in caps.entities.sorted() {
+        for id in caps.readable.sorted() {
             let v = store.existingEntity(id).map(Self.entityJSON) ?? .null
             if all || lastPushed[id] != v { out[id] = v; lastPushed[id] = v }
         }
         // entities no longer allowed (config edited) disappear from JS
-        for id in lastPushed.keys where !caps.entities.contains(id) { out[id] = .null; lastPushed[id] = nil }
+        for id in lastPushed.keys where !caps.canRead(id) { out[id] = .null; lastPushed[id] = nil }
         return out
     }
 
@@ -204,6 +205,13 @@ final class PluginRoot: Identifiable {
         let f = ISO8601DateFormatter()
         return ["entity_id": .string(e.id), "state": .string(e.state), "attributes": .object(e.attributes),
                 "last_changed": .string(f.string(from: e.lastChanged)), "last_updated": .string(f.string(from: e.lastUpdated))]
+    }
+
+    /// `useLocale()`: the app's UI language and the user's clock format.
+    static var locale: JSON {
+        let language = Bundle.main.preferredLocalizations.first.map { String($0.prefix { $0 != "-" && $0 != "_" }) } ?? "en"
+        let hourFormat = DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: .current) ?? "HH"
+        return ["language": .string(language), "uses24h": .bool(!hourFormat.contains("a"))]
     }
 
     static func string(_ j: JSON) -> String { (try? String(data: j.data(), encoding: .utf8)) ?? "null" }
@@ -234,15 +242,21 @@ final class PluginRoot: Identifiable {
             guard let key = p["key"]?.string, let value = p["value"] else { return .failure(.invalid("storage")) }
             do { try session.storage.set(key, value); return .success(.null) } catch let e as PluginError { return .failure(e) } catch { return .failure(.failed("io")) }
         case "ws":
-            guard let (profile, _) = grantedProfile(p["profile"]?.string) else { return .failure(.denied("profile")) }
+            guard let (profile, name) = grantedProfile(p["profile"]?.string) else { return .failure(.denied("profile")) }
             guard let msg = p["message"]?.object, let type = msg["type"]?.string, let rule = profile.ws[type] else { return .failure(.denied("ws type")) }
             var body = msg
             body["type"] = nil
-            if let e = rule.request.validate(.object(body), allowed: caps.entities) { return .failure(e) }
-            do {
-                let r = try await store.connection.command(.object(msg), timeout: 10)
-                return .success(rule.filter(r, caps.entities))
-            } catch { return .failure(.failed("ws")) }
+            if let e = rule.request.validate(.object(body), allowed: caps.entities, ids: caps.grantedIDs[name] ?? []) { return .failure(e) }
+            let r: JSON
+            do { r = try await store.connection.command(.object(msg), timeout: 10) } catch { return .failure(.failed("ws")) }
+            let out = rule.filter(r, caps.entities)
+            if let grants = rule.grants, caps.add(grants(out), profile: name) {
+                // newly readable entities reach JS before the response that names them
+                let ents = entitySnapshot(all: false)
+                if !ents.isEmpty { push(["entities": .object(ents)]) }
+                observe()
+            }
+            return .success(out)
         case "subscribe":
             guard let (profile, name) = grantedProfile(p["profile"]?.string) else { return .failure(.denied("profile")) }
             guard let et = p["eventType"]?.string, profile.events[et] != nil else { return .failure(.denied("event type")) }
@@ -257,11 +271,11 @@ final class PluginRoot: Identifiable {
             if let c = s.connectionID { store.connection.unsubscribe(c) }
             return .success(.null)
         case "rest":
-            guard let (profile, _) = grantedProfile(p["profile"]?.string) else { return .failure(.denied("profile")) }
+            guard let (profile, name) = grantedProfile(p["profile"]?.string) else { return .failure(.denied("profile")) }
             guard let method = p["method"]?.string, let path = p["path"]?.string, HARest.isValidPath(path),
                   let rule = profile.restRule(method: method, path: path) else { return .failure(.denied("rest path")) }
             let body = p["body"] ?? [:]
-            if let e = rule.body.validate(body, allowed: caps.entities) { return .failure(e) }
+            if let e = rule.body.validate(body, allowed: caps.entities, ids: caps.grantedIDs[name] ?? []) { return .failure(e) }
             do {
                 let r = try await HARest.post(store.connection, path: path, body: body)
                 return .success(rule.filter(r, caps.entities))

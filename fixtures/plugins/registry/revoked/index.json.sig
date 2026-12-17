@@ -1,1 +1,1 @@
-{"kid":"test-d42ad4fd441d","sig":"qR8E+GVKTvWqYKlAHQWs0rA41kpjpDvKF7UP1zmDBVH18XKwbTr5W72/msv7w6GkN4bSa7nUzPtOTwvzjgnABQ=="}
+{"kid":"test-d42ad4fd441d","sig":"mCqIAJxDO/L3y6Mgcgien6w2R89Mrl48UCBsdkM+sugKGIgWU+QaQ3EMVvuZMEUxWDW9jwPy1I/MNefA63GuDQ=="}

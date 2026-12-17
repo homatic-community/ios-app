@@ -13,6 +13,14 @@ struct PluginCapabilities: Equatable {
     /// Readable entities in sensitive domains (consent calls them out separately).
     private(set) var sensitive: Set<String>
     let integrations: [String]
+    /// Granted by integration responses (`IntegrationProfile.Grants`), not by the config: readable and targetable
+    /// like `entities`, but not part of consent. Reset with the config.
+    private(set) var derivedEntities: Set<String> = []
+    /// profile → ids its responses granted.
+    private(set) var grantedIDs: [String: Set<String>] = [:]
+
+    /// Everything the card may read: config entities plus derived ones.
+    var readable: Set<String> { entities.union(derivedEntities) }
 
     static let defaultConfigKeys = ["entity", "entities[]", "entities[].entity", "*.entity"]
     static let sensitiveDomains: Set<String> = ["lock", "alarm_control_panel", "camera", "person", "device_tracker", "siren"]
@@ -134,11 +142,19 @@ struct PluginCapabilities: Equatable {
         if let k = data.keys.first(where: Self.targetKeysDenied.contains) { return .failure(.denied("target \(k)")) }
         let targets = Self.entityList(data["entity_id"])
         guard let targets, !targets.isEmpty else { return .failure(.denied("service without an entity target")) }
-        if let bad = targets.first(where: { !entities.contains($0) }) { return .failure(.denied("target \(bad) not allowed")) }
+        if let bad = targets.first(where: { !entities.contains($0) && !derivedEntities.contains($0) }) { return .failure(.denied("target \(bad) not allowed")) }
         return .success((domain, service, data))
     }
 
-    func canRead(_ id: String) -> Bool { entities.contains(id) }
+    func canRead(_ id: String) -> Bool { entities.contains(id) || derivedEntities.contains(id) }
+
+    /// Adds what a response of `profile` granted. Returns true when new entities became readable.
+    mutating func add(_ g: IntegrationProfile.Grants, profile: String) -> Bool {
+        grantedIDs[profile, default: []].formUnion(g.ids)
+        let new = g.entities.filter { Self.isEntityID($0) && !Self.isSensitive($0, deviceClass: nil) }.subtracting(readable)
+        derivedEntities.formUnion(new)
+        return !new.isEmpty
+    }
 
     /// "x" or ["x", "y"] → list; anything else → nil.
     static func entityList(_ j: JSON?) -> [String]? {
