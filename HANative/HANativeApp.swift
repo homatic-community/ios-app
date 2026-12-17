@@ -294,7 +294,8 @@ struct RootView: View {
         Credentials.clear()
         EntityCatalog.clear()
         WidgetSync.clear()
-        PluginHost.wipeCaches(for: store.credentials)
+        store.plugins.endAllSessions()
+        PluginHost.wipeAll()
         onSignOut()
     }
 

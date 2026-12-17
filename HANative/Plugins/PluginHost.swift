@@ -84,10 +84,16 @@ final class PluginHost {
         return String(PluginSignature.sha256Hex(Data(s.utf8)).prefix(16))
     }
 
-    /// Logout / server switch: cached trees (they hold entity states) go.
-    static func wipeCaches(for c: Credentials) {
-        let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-        try? FileManager.default.removeItem(at: caches.appendingPathComponent("PluginTrees").appendingPathComponent(serverKey(c)))
+    /// Sign-out: every server's installed bundles, consents (`installed.json`), plugin storage and cached trees go.
+    /// Only the signed public indexes (`registry-*`) stay – they hold no user data.
+    static func wipeAll(support: URL = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0],
+                        caches: URL = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]) {
+        let fm = FileManager.default
+        let plugins = support.appendingPathComponent("Plugins")
+        for name in (try? fm.contentsOfDirectory(atPath: plugins.path)) ?? [] where !name.hasPrefix("registry-") {
+            try? fm.removeItem(at: plugins.appendingPathComponent(name))
+        }
+        try? fm.removeItem(at: caches.appendingPathComponent("PluginTrees"))
     }
 
     private var bundlesDirectory: URL { directory.appendingPathComponent("bundles") }
@@ -324,6 +330,11 @@ final class PluginHost {
     func endSession(_ s: PluginSession) {
         guard sessions[s.plugin.id] === s else { return }
         endSession(id: s.plugin.id)
+    }
+
+    /// Sign-out: no plugin's JS context outlives it.
+    func endAllSessions() {
+        for id in Array(sessions.keys) { endSession(id: id) }
     }
 
     func endSession(id: String) {

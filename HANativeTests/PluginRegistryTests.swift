@@ -210,3 +210,53 @@ import Testing
                 != PluginHost.serverKey(Credentials(localURL: URL(string: "http://b.local:8123"), auth: .longLived("x"))))
     }
 }
+
+/// Sign-out: installed plugins, their state and cached trees go for every server; the public index stays.
+@MainActor
+@Suite struct PluginWipeTests {
+    @Test func wipeAllRemovesEverythingButTheIndex() async throws {
+        let fm = FileManager.default
+        let root = fm.temporaryDirectory.appendingPathComponent("plugin-wipe-\(UUID().uuidString)")
+        defer { try? fm.removeItem(at: root) }
+        let support = root.appendingPathComponent("support"), caches = root.appendingPathComponent("caches")
+        let plugins = support.appendingPathComponent("Plugins")
+        let mock = MockBackend(states: [:])
+        mock.pluginRegistry = MockBackend.pluginRegistry("v1")
+        let s = await connectedStore(mock)
+        let host = PluginHost(store: s, serverKey: "server-a", directory: plugins.appendingPathComponent("server-a"),
+                              cacheDirectory: caches.appendingPathComponent("PluginTrees").appendingPathComponent("server-a"))
+        host.registry.now = { ISO8601DateFormatter().date(from: "2026-12-01T09:00:00Z")! }
+        await host.preinstall(["hello"])
+        #expect(host.installed["hello"] != nil)
+        _ = host.runForTests(manifest: WipeFixture.manifest, bundle: WipeFixture.bundle)
+        #expect(host.session("wipe-test") != nil)
+        try fm.createDirectory(at: plugins.appendingPathComponent("registry-prod"), withIntermediateDirectories: true)
+        try Data("{}".utf8).write(to: plugins.appendingPathComponent("registry-prod/index.json"))
+        try fm.createDirectory(at: plugins.appendingPathComponent("server-b/storage"), withIntermediateDirectories: true)
+        try fm.createDirectory(at: caches.appendingPathComponent("PluginTrees/server-a"), withIntermediateDirectories: true)
+        try Data("{}".utf8).write(to: caches.appendingPathComponent("PluginTrees/server-a/tree.json"))
+        #expect(fm.fileExists(atPath: plugins.appendingPathComponent("server-a/installed.json").path))
+
+        host.endAllSessions()
+        PluginHost.wipeAll(support: support, caches: caches)
+
+        #expect(host.session("wipe-test") == nil)
+        #expect(try fm.contentsOfDirectory(atPath: plugins.path) == ["registry-prod"])
+        #expect(fm.fileExists(atPath: plugins.appendingPathComponent("registry-prod/index.json").path))
+        #expect(!fm.fileExists(atPath: caches.appendingPathComponent("PluginTrees").path))
+    }
+}
+
+private enum WipeFixture {
+    static let manifest: JSON = [
+        "id": "wipe-test", "name": "wipe-test", "version": "1.0.0", "description": "Test plugin", "author": ["name": "Homatic"],
+        "license": "MIT", "source": "https://homatic.app", "cardTypes": ["custom:wipe-test-card"], "sdk": "^0.1.0",
+        "permissions": ["entities": ["fromConfig": true]],
+    ]
+    static let bundle = """
+        (function () {
+          var h = __homatic.modules["react"].createElement;
+          __homatic.define(function Card() { return h("Text", null, "hi"); });
+        })();
+        """
+}

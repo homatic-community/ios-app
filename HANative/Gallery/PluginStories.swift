@@ -59,11 +59,24 @@ enum PluginStories {
             await store.plugins.refresh(force: true)
             store.plugins.detect(config: ["views": [["cards": [helloConfig]]]])
         }),
+        plugin("Telepítés felugróban", popupConfig, PluginStory(screen: .popup("#utemezes")) { _, store in
+            await store.plugins.refresh(force: true)
+            // The pop-up is up by now; the placeholder's Install button asks for consent over it.
+            try? await Task.sleep(nanoseconds: 700_000_000)
+            if case .available(let e) = store.plugins.status(forCardType: "custom:homatic-hello-card") {
+                store.plugins.requestConsent(for: e, cards: [helloConfig])
+            }
+        }),
         plugin("Beállítások – üres", helloConfig, PluginStory(screen: .settings, height: 420)),
         plugin("Beállítások – telepítve", helloConfig, PluginStory(screen: .settings, height: 420) { _, store in
             await store.plugins.preinstall(["hello"])
         }),
     ]
+
+    /// A Bubble Card pop-up holding a plugin card (as on the Fűtés dashboard: scheduler-card in `#utemezes`).
+    static let popupConfig: JSON = ["type": "vertical-stack", "cards": [
+        ["type": "custom:bubble-card", "card_type": "pop-up", "hash": "#utemezes", "name": "Ütemezés", "cards": [helloConfig]],
+    ]]
 
     // MARK: - Unsigned story plugins (DEBUG `runForTests`)
 
@@ -99,9 +112,21 @@ struct PluginStoryScreen: View {
             }
         case .settings:
             NavigationStack { CommunityExtensionsView() }
+        case .popup(let hash):
+            PluginPopupStoryScreen(hash: hash)
         case .card:
             EmptyView()
         }
+    }
+}
+
+/// The dashboard behind a pop-up: opens it on appear (`StoryHost` presents it like `DashboardScreen` does).
+private struct PluginPopupStoryScreen: View {
+    let hash: String
+    @Environment(DashboardContext.self) private var ctx
+
+    var body: some View {
+        Color.clear.onAppear { ctx.presentedPopup = hash }
     }
 }
 #endif

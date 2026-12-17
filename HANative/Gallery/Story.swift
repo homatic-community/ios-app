@@ -137,12 +137,15 @@ extension Story {
 
 /// A community-plugin case: which signed fixture registry the mock serves, what to show, and the setup to run.
 struct PluginStory {
-    enum Screen { case card, consent, settings }
+    /// `popup`: the story config's Bubble Card pop-up opened as the dashboard opens it (a sheet), consent over it.
+    enum Screen { case card, consent, settings, popup(String) }
     /// `fixtures/plugins/registry/<registry>` (the signed test vectors from homatic-plugins).
     var registry = "v1"
     var screen = Screen.card
     var height: CGFloat = 700
     /// Runs once the store is connected, before the screenshot.
     var prepare: @MainActor (MockBackend, HAStore) async -> Void = { _, _ in }
+
+    var isCard: Bool { if case .card = screen { true } else { false } }
 }
 #endif

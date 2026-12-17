@@ -257,7 +257,7 @@ struct StoryCanvas: View {
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .environment(\.screenWidth, width)
                 .environment(\.colorScheme, scheme)
-        } else if case .plugin(let p) = story.kind, p.screen != .card {
+        } else if case .plugin(let p) = story.kind, !p.isCard {
             PluginStoryScreen(story: p)
                 .frame(width: width, height: p.height)
                 .background(AppBackground())

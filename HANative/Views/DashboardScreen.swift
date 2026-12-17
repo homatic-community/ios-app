@@ -40,6 +40,14 @@ struct DashboardScreen: View {
     @State private var debugStats: IdentifiedString?
     #endif
 
+    /// A sheet is up: the consent sheet then comes from that sheet (pop-ups) or waits until it closes.
+    private var presentsSheet: Bool {
+        #if DEBUG
+        if debugStats != nil { return true }
+        #endif
+        return ctx.presentedPopup != nil || ctx.moreInfoEntity != nil
+    }
+
     private static var moreInfoDetents: Set<PresentationDetent> {
         #if DEBUG
         // Debug launch straight into a sheet (screenshots): open it full height.
@@ -118,7 +126,7 @@ struct DashboardScreen: View {
             }
         }
         .environment(ctx)
-        .modifier(PluginConsentPresenter())
+        .modifier(PluginConsentPresenter(isActive: !presentsSheet))
         .navigationTitle(hidesBar ? "" : currentTitle)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(hidesBar ? .hidden : .automatic, for: .navigationBar)
@@ -465,5 +473,7 @@ struct PopupSheet: View {
             .navigationTitle(popup?["name"]?.string ?? "")
             .navigationBarTitleDisplayMode(.inline)
         }
+        // A plugin card's Install button in here: consent opens over the pop-up, the card goes live in place.
+        .modifier(PluginConsentPresenter())
     }
 }

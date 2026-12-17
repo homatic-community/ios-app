@@ -90,13 +90,15 @@ struct PermissionRow: View {
     }
 }
 
-/// Presents the host's pending consent request over the dashboard.
+/// Presents the host's pending consent request over the dashboard, or over a pop-up sheet: SwiftUI can't present
+/// from a view that already presents something, so only the topmost presenter may be `isActive`.
 struct PluginConsentPresenter: ViewModifier {
+    var isActive = true
     @Environment(HAStore.self) private var store
 
     func body(content: Content) -> some View {
-        @Bindable var host = store.plugins
-        content.sheet(item: $host.consent) { r in
+        let host = store.plugins
+        content.sheet(item: Binding(get: { isActive ? host.consent : nil }, set: { if isActive { host.consent = $0 } })) { r in
             PluginConsentSheet(request: r).presentationDetents([.large])
         }
     }
