@@ -564,6 +564,26 @@
         }
       }
     },
+    "Less" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kevesebb"
+          }
+        }
+      }
+    },
+    "More" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Több"
+          }
+        }
+      }
+    },
     "No Home Assistant? Explore a shared demo home." : {
       "localizations" : {
         "hu" : {

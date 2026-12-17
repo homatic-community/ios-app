@@ -57,7 +57,7 @@ enum CardSupport {
         "energy-usage-graph", "energy-solar-graph", "energy-gas-graph", "energy-water-graph", "energy-devices-detail-graph",
         "energy-devices-graph", "energy-sources-table", "energy-distribution", "energy-solar-consumed-gauge",
         "energy-self-sufficiency-gauge", "energy-carbon-consumed-gauge", "custom:button-card", "custom:mini-graph-card",
-        "custom:layout-card",
+        "custom:layout-card", "distribution",
     ]
 }
 
@@ -199,6 +199,8 @@ struct CardView: View {
             MiniGraphCard(config: config)
         case "custom:layout-card":
             LayoutCard(config: config)
+        case "distribution":
+            DistributionCard(config: config)
         default:
             if case .installed(let plugin) = store.plugins.status(forCardType: type) {
                 PluginCardView(config: config, plugin: plugin)

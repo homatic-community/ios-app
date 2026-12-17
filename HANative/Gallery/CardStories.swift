@@ -18,6 +18,22 @@ enum CardStories {
         return st(state, a)
     }
 
+    static func power(_ name: String, _ w: String) -> JSON {
+        st(w, ["friendly_name": .string(name), "unit_of_measurement": "W", "device_class": "power", "state_class": "measurement"])
+    }
+
+    static let distributionStates: [String: JSON] = [
+        "sensor.halozat_teljesitmeny": power("Hálózat", "820"), "sensor.napelem_teljesitmeny": power("Napelem", "2340"),
+        "sensor.akku_teljesitmeny": power("Akkumulátor", "610"),
+    ]
+
+    static let consumers: [(String, String, String)] = [
+        ("sensor.huto_teljesitmeny", "Hűtő", "120"), ("sensor.mosogep_teljesitmeny", "Mosógép", "1850"),
+        ("sensor.suto_teljesitmeny", "Sütő", "2200"), ("sensor.tv_teljesitmeny", "TV", "95"),
+        ("sensor.boiler_teljesitmeny", "Bojler", "1500"), ("sensor.router_teljesitmeny", "Router", "12"),
+    ]
+    static var consumerStates: [String: JSON] { Dictionary(uniqueKeysWithValues: consumers.map { ($0.0, power($0.1, $0.2)) }) }
+
     static let dials: [Story] = [
         Story("Light kártya", "Fényerő gyűrű", ["type": "light", "entity": "light.nappali"], variants: [
             ("be", ["light.nappali": Stories.lightOn]), ("ki", ["light.nappali": Stories.lightOff]),
@@ -100,6 +116,25 @@ enum CardStories {
         Story("Info kártyák", "Térkép hely nélkül", ["type": "map", "entities": ["person.istvan"]],
               states: ["person.istvan": st("home", ["friendly_name": "István"])]),
         Story("Info kártyák", "Iframe érvénytelen cím", ["type": "iframe", "url": "javascript:alert(1)", "title": "Weboldal"], states: [:]),
+        Story("Info kártyák", "Eloszlás", ["type": "distribution", "entities": ["sensor.halozat_teljesitmeny", "sensor.napelem_teljesitmeny",
+                                                                               "sensor.akku_teljesitmeny"]],
+              states: distributionStates),
+        Story("Info kártyák", "Eloszlás egyedi színekkel", ["type": "distribution", "title": "Teljesítmény", "entities": [
+            ["entity": "sensor.halozat_teljesitmeny", "name": "Hálózat", "color": "purple"],
+            ["entity": "sensor.napelem_teljesitmeny", "name": "Nap", "color": "#ffb300"],
+            ["entity": "sensor.akku_teljesitmeny", "color": "green"],
+        ]], states: distributionStates),
+        Story("Info kártyák", "Eloszlás sok elemmel", ["type": "distribution", "title": "Fogyasztók", "entities": .array(consumers.map { .string($0.0) })],
+              states: consumerStates),
+        Story("Info kártyák", "Eloszlás sok elemmel kinyitva", ["type": "distribution", "title": "Fogyasztók", "expand_legend": true,
+                                                               "entities": .array(consumers.map { .string($0.0) })],
+              states: consumerStates),
+        Story("Info kártyák", "Eloszlás nem numerikus", ["type": "distribution", "entities": ["sensor.halozat_teljesitmeny",
+                                                                                            "sensor.napelem_teljesitmeny", "sensor.akku_teljesitmeny"]],
+              states: distributionStates.merging([
+                  "sensor.napelem_teljesitmeny": st("unavailable", ["friendly_name": "Napelem"]),
+                  "sensor.akku_teljesitmeny": st("-450", ["friendly_name": "Akkumulátor", "unit_of_measurement": "W", "device_class": "power"]),
+              ]) { $1 }),
     ]
 
     static let energy: [Story] = [

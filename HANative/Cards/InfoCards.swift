@@ -133,6 +133,92 @@ struct MiniGraphCard: View {
     }
 }
 
+/// distribution card: the entities' values as one segmented bar, legend underneath. Tapping a segment opens more-info,
+/// tapping a legend item hides / shows its segment. More than 4 items collapse behind "More" unless `expand_legend`.
+struct DistributionCard: View {
+    let config: JSON
+    @Environment(HAStore.self) private var store
+    @Environment(DashboardContext.self) private var ctx
+    @State private var hidden: Set<String> = []
+    @State private var expanded = false
+
+    private struct Item: Identifiable {
+        let id: String, name: String, color: Color, value: Double?, text: String
+    }
+
+    var body: some View {
+        let items = self.items
+        let shown = items.filter { !hidden.contains($0.id) && ($0.value ?? 0) > 0 }
+        let collapsible = config["expand_legend"]?.bool != true && items.count > 4
+        let legend = collapsible && !expanded ? Array(items.prefix(4)) : items
+        VStack(alignment: .leading, spacing: 10) {
+            if let t = config["title"]?.string { Text(t).font(Typo.cardTitle) }
+            bar(shown)
+            FlowLayout(spacing: 12) {
+                ForEach(legend) { legendItem($0) }
+                if collapsible {
+                    Button(expanded ? String(localized: "Less") : String(localized: "More")) {
+                        withAnimation(.snappy) { expanded.toggle() }
+                    }
+                    .font(Typo.caption.weight(.medium))
+                }
+            }
+        }
+        .card()
+    }
+
+    private var items: [Item] {
+        let raw = config["entities"]?.array ?? []
+        return entityList(config["entities"]).enumerated().map { i, it in
+            let e = store.entity(it.0)
+            let color = raw.indices.contains(i) ? raw[i]["color"]?.string.flatMap(MiniGraphCard.cssColor) : nil
+            return Item(id: it.0, name: it.1 ?? e.name, color: color ?? chartPalette[i % chartPalette.count],
+                        value: e.numericState.map { max($0, 0) }, text: Format.stateText(e))
+        }
+    }
+
+    private func bar(_ shown: [Item]) -> some View {
+        let sum = shown.reduce(0) { $0 + ($1.value ?? 0) }
+        return GeometryReader { geo in
+            let gap: CGFloat = 2
+            let usable = max(geo.size.width - gap * CGFloat(max(shown.count - 1, 0)), 0)
+            HStack(spacing: gap) {
+                ForEach(shown) { it in
+                    Button { ctx.moreInfoEntity = it.id } label: {
+                        Rectangle().fill(it.color).frame(width: usable * CGFloat((it.value ?? 0) / sum))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("\(it.name), \(it.text)")
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .background(.quaternary)
+        }
+        .frame(height: 14)
+        .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+        .animation(.default, value: shown.map(\.value))
+    }
+
+    private func legendItem(_ it: Item) -> some View {
+        let off = hidden.contains(it.id)
+        return Button {
+            withAnimation(.snappy) { if off { hidden.remove(it.id) } else { hidden.insert(it.id) } }
+        } label: {
+            HStack(spacing: 5) {
+                Group {
+                    if off { Circle().strokeBorder(it.color, lineWidth: 1.5) } else { Circle().fill(it.color) }
+                }
+                .frame(width: 9, height: 9)
+                Text(it.name).foregroundStyle(.secondary).strikethrough(off)
+                Text(it.text).contentTransition(.numericText())
+            }
+            .font(Typo.caption).lineLimit(1)
+            .opacity(off || it.value == nil ? 0.45 : 1)
+        }
+        .buttonStyle(.plain)
+    }
+}
+
 /// clock card: the time (and optionally seconds), local time zone or `time_zone`.
 struct ClockCard: View {
     let config: JSON
