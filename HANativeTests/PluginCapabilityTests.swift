@@ -6,7 +6,7 @@ import Testing
 @Suite struct PluginCapabilityTests {
     func manifest(_ perms: JSON) -> PluginManifest {
         try! PluginManifest(["id": "tt", "name": "T", "version": "1.0.0", "description": "d", "author": ["name": "a"], "license": "MIT",
-                             "source": "https://x.y", "cardTypes": ["custom:t-card"], "sdk": "^0.1.0", "permissions": perms])
+                             "source": "https://x.y", "cardTypes": ["custom:t-card"], "sdk": "^0.2.0", "permissions": perms])
     }
 
     let hello: JSON = ["entities": ["fromConfig": true, "configKeys": ["sensor", "light"]], "services": ["light.toggle"], "storage": 4096]
@@ -245,7 +245,7 @@ final class RedirectingProtocol: URLProtocol, @unchecked Sendable {
 
     @Test func grantedSwitchesCanBeToggledOthersCant() {
         let m = try! PluginManifest(["id": "scheduler", "name": "S", "version": "0.1.0", "description": "d", "author": ["name": "a"], "license": "MIT",
-                                     "source": "https://x.y", "cardTypes": ["custom:scheduler-card"], "sdk": "^0.1.2",
+                                     "source": "https://x.y", "cardTypes": ["custom:scheduler-card"], "sdk": "^0.2.0",
                                      "permissions": ["entities": ["fromConfig": true, "configKeys": ["include[]"]],
                                                      "services": ["switch.turn_on", "switch.turn_off"], "integrations": ["scheduler"]]])
         var c = PluginCapabilities(manifest: m, config: ["type": "custom:scheduler-card", "include": ["number.halo", "light"]])

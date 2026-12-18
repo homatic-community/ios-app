@@ -7,8 +7,12 @@ enum TileFeatures {
 
     /// Features of a tile config; mushroom light cards' `show_brightness_control` maps to light-brightness.
     /// With an entity: the volume slider is left out while the player is off.
-    static func list(_ config: JSON, entity: EntityModel? = nil) -> [JSON] {
-        var list = (config["features"]?.array ?? []).filter { supported.contains($0["type"]?.string ?? "") }
+    /// `pluginFeature`: whether an installed community plugin renders a `custom:` feature type (SDK 0.2 `featureTypes`).
+    static func list(_ config: JSON, entity: EntityModel? = nil, pluginFeature: (String) -> Bool = { _ in false }) -> [JSON] {
+        var list = (config["features"]?.array ?? []).filter { f in
+            let t = f["type"]?.string ?? ""
+            return supported.contains(t) || (t.hasPrefix("custom:") && pluginFeature(t))
+        }
         if config["show_brightness_control"]?.bool == true, config["entity"]?.string?.hasPrefix("light.") == true {
             list.append(["type": "light-brightness"])
         }
@@ -139,10 +143,21 @@ struct TileFeatureView: View {
     var model: SliderModel?
     @State private var ownModel = SliderModel()
 
+    @Environment(HAStore.self) private var store
+
     var body: some View {
         if let spec = SliderSpec(feature) {
             FeatureSlider(entity: entity, spec: spec, color: color, model: model ?? ownModel)
+        } else if let t = feature["type"]?.string, case .installed(let plugin) = store.plugins.status(forType: t, mount: .feature) {
+            PluginCardView(config: Self.pluginConfig(feature, entity: entity.id), plugin: plugin, placement: .feature, entity: entity.id)
         }
+    }
+
+    /// A plugin feature's config: the feature's own keys plus the tile's `entity`.
+    static func pluginConfig(_ feature: JSON, entity: String) -> JSON {
+        var o = feature.object ?? [:]
+        if o["entity"] == nil { o["entity"] = .string(entity) }
+        return .object(o)
     }
 }
 

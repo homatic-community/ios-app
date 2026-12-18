@@ -1,5 +1,8 @@
 import Foundation
 
+/// Where a plugin root is mounted: a dashboard card, an `entities` card row, or a tile feature.
+enum PluginMount: Sendable { case card, row, feature }
+
 /// An installed plugin version on one HA server, with what the user consented to.
 struct InstalledPlugin: Equatable, Identifiable {
     var id: String
@@ -11,6 +14,8 @@ struct InstalledPlugin: Equatable, Identifiable {
     var source: String
     var catalog: String?
     var cardTypes: [String]
+    var rowTypes: [String] = []
+    var featureTypes: [String] = []
     /// Exactly the permissions shown at consent (= signed index entry = manifest in the artifact).
     var granted: JSON
     /// Integration profile → its version at consent; a newer app profile version asks again.
@@ -25,6 +30,15 @@ struct InstalledPlugin: Equatable, Identifiable {
 
     var key: String { "\(id)@\(version)" }
 
+    /// Card, row and feature types this plugin renders (all mount through the same root).
+    func renders(_ type: String, as mount: PluginMount) -> Bool {
+        switch mount {
+        case .card: return cardTypes.contains(type)
+        case .row: return rowTypes.contains(type)
+        case .feature: return featureTypes.contains(type)
+        }
+    }
+
     init(entry: RegistryEntry, bundleSHA256: String, channel: RegistryChannel, now: Date = Date()) {
         id = entry.id
         version = entry.version
@@ -35,6 +49,8 @@ struct InstalledPlugin: Equatable, Identifiable {
         source = entry.source
         catalog = entry.catalog
         cardTypes = entry.cardTypes
+        rowTypes = entry.rowTypes
+        featureTypes = entry.featureTypes
         granted = entry.permissions
         profileVersions = Dictionary(uniqueKeysWithValues: PluginPermissions.integrations(entry.permissions).compactMap { n in
             IntegrationProfiles.profile(n).map { (n, $0.version) }
@@ -57,6 +73,8 @@ struct InstalledPlugin: Equatable, Identifiable {
         source = m.source
         catalog = nil
         cardTypes = m.cardTypes
+        rowTypes = m.rowTypes
+        featureTypes = m.featureTypes
         granted = m.permissions
         profileVersions = Dictionary(uniqueKeysWithValues: m.integrations.compactMap { n in IntegrationProfiles.profile(n).map { (n, $0.version) } })
         self.bundleSHA256 = bundleSHA256
@@ -71,6 +89,7 @@ struct InstalledPlugin: Equatable, Identifiable {
             "id": .string(id), "version": .string(version.description), "name": .string(name), "description": .string(description),
             "author": .string(author), "license": .string(license), "source": .string(source),
             "cardTypes": .array(cardTypes.map { .string($0) }), "granted": granted,
+            "rowTypes": .array(rowTypes.map { .string($0) }), "featureTypes": .array(featureTypes.map { .string($0) }),
             "profileVersions": .object(profileVersions.mapValues { .number(Double($0)) }),
             "bundleSHA256": .string(bundleSHA256), "enabled": .bool(enabled), "channel": .string(channel.rawValue),
             "installedAt": .number(installedAt.timeIntervalSince1970.rounded()),
@@ -92,6 +111,8 @@ struct InstalledPlugin: Equatable, Identifiable {
         source = j["source"]?.string ?? ""
         catalog = j["catalog"]?.string
         cardTypes = (j["cardTypes"]?.array ?? []).compactMap(\.string)
+        rowTypes = (j["rowTypes"]?.array ?? []).compactMap(\.string)
+        featureTypes = (j["featureTypes"]?.array ?? []).compactMap(\.string)
         granted = j["granted"] ?? [:]
         profileVersions = (j["profileVersions"]?.object ?? [:]).compactMapValues(\.int)
         bundleSHA256 = sha
@@ -113,6 +134,10 @@ enum PluginPermissions {
         case storage(Int)
         case integration(String)
         case network(String)
+        /// `permissions.history`.
+        case history
+        /// `entities.domains`: domain, optional device class.
+        case domain(String, String?)
     }
 
     static func integrations(_ p: JSON) -> [String] { (p["integrations"]?.array ?? []).compactMap(\.string) }
@@ -125,6 +150,8 @@ enum PluginPermissions {
         }
         out += (e?["extra"]?.array ?? []).compactMap(\.string).map(Item.entity)
         out += (e?["sensitiveDomains"]?.array ?? []).compactMap(\.string).map(Item.sensitiveDomain)
+        out += PluginCapabilities.DomainGrant.parse(p).map { Item.domain($0.domain, $0.deviceClass) }
+        if p["history"]?.bool == true { out.append(.history) }
         out += (p["services"]?.array ?? []).compactMap(\.string).map(Item.service)
         out += (p["servicesFromConfig"]?["keys"]?.array ?? []).compactMap(\.string).map(Item.servicesFromConfig)
         if let s = p["storage"]?.int, s > 0 { out.append(.storage(s)) }

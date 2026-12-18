@@ -5,11 +5,25 @@ struct PluginDispatch {
     let send: (Int, JSON) -> Void
 }
 
+/// What the renderer needs from the card root beyond callbacks: what the card may read (Image), its config
+/// (ChildCard) and whether the user just interacted with it (Modal).
+struct PluginContext {
+    var caps: PluginCapabilities?
+    var config: JSON = .null
+    /// True right after a user interaction in this card (a callback was dispatched within the last moments).
+    var recentInteraction: () -> Bool = { false }
+}
+
 private struct PluginDispatchKey: EnvironmentKey { static let defaultValue: PluginDispatch? = nil }
+private struct PluginContextKey: EnvironmentKey { static let defaultValue = PluginContext() }
 extension EnvironmentValues {
     var pluginDispatch: PluginDispatch? {
         get { self[PluginDispatchKey.self] }
         set { self[PluginDispatchKey.self] = newValue }
+    }
+    var pluginContext: PluginContext {
+        get { self[PluginContextKey.self] }
+        set { self[PluginContextKey.self] = newValue }
     }
 }
 
@@ -26,14 +40,19 @@ struct PluginTreeView: View {
     }
 }
 
-/// One primitive → SwiftUI. Plugins can't present anything outside their card: no links, sheets, alerts or overlays.
+/// One primitive → SwiftUI. Plugins can't present anything outside their card except a host sheet (`Modal`, only right
+/// after a tap in the card): no links, alerts or overlays.
 struct PluginNodeView: View {
     let node: PluginNode
     let tree: PluginTree
     @Environment(\.pluginDispatch) private var dispatch
 
     var body: some View {
-        styled(content)
+        if node.type == "Modal" {
+            PluginModal(node: node, tree: tree, dispatch: dispatch)
+        } else {
+            styled(content)
+        }
     }
 
     @ViewBuilder private var content: some View {
@@ -42,14 +61,19 @@ struct PluginNodeView: View {
             VStack(alignment: hAlign, spacing: cg("spacing")) { children }
         case "HStack":
             HStack(alignment: vAlign, spacing: cg("spacing")) { children }
+        case "ZStack":
+            ZStack(alignment: PluginStyle.alignment9(node.props["align"]?.string)) { children }
+        case "ScrollView":
+            PluginScroll(node: node, tree: tree)
         case "Text":
             Text(verbatim: label)
-                .font(font)
+                .font(node.props["monospacedDigit"]?.bool == true ? font.monospacedDigit() : font)
                 .fontWeight(weight)
+                .multilineTextAlignment(textAlignment)
                 .foregroundStyle(PluginColors.color(node.props["color"]?.string) ?? .primary)
                 .lineLimit(node.props["lineLimit"]?.int)
         case "Icon":
-            Image(systemName: Icons.symbol(mdi: node.props["name"]?.string, entity: nil))
+            Image(systemName: PluginColors.symbol(node.props["name"]?.string))
                 .font(.system(size: cg("size") ?? 17))
                 .foregroundStyle(PluginColors.color(node.props["color"]?.string) ?? .primary)
                 .accessibilityHidden(true)
@@ -59,6 +83,28 @@ struct PluginNodeView: View {
             PluginToggle(node: node, dispatch: dispatch)
         case "Spacer":
             Spacer(minLength: cg("minLength"))
+        case "Pressable":
+            PluginPressable(node: node, dispatch: dispatch) { VStack(alignment: .leading, spacing: 0) { children } }
+        case "Swipe":
+            PluginSwipe(node: node, dispatch: dispatch) { VStack(alignment: .leading, spacing: 0) { children } }
+        case "Slider":
+            PluginSlider(node: node, dispatch: dispatch)
+        case "Picker":
+            PluginPicker(node: node, dispatch: dispatch)
+        case "DatePicker":
+            PluginDatePicker(node: node, dispatch: dispatch)
+        case "TextField":
+            PluginTextField(node: node, dispatch: dispatch)
+        case "Progress":
+            PluginProgress(node: node)
+        case "Path":
+            PluginPathView(node: node)
+        case "Chart":
+            PluginChart(node: node, dispatch: dispatch)
+        case "Image":
+            PluginImage(node: node)
+        case "ChildCard":
+            PluginChildCard(node: node)
         default:
             EmptyView() // validated away; never reached
         }
@@ -93,7 +139,31 @@ struct PluginNodeView: View {
         }
     }
 
+    private var textAlignment: TextAlignment {
+        switch node.props["alignment"]?.string {
+        case "center": return .center
+        case "trailing": return .trailing
+        default: return .leading
+        }
+    }
+
+    /// Where content sits when `fillWidth` / `fillHeight` / a fixed size gives it more room than it needs.
+    private var frameAlignment: Alignment {
+        switch node.type {
+        case "Text":
+            return Alignment(horizontal: textAlignment == .center ? .center : textAlignment == .trailing ? .trailing : .leading, vertical: .center)
+        case "ZStack": return PluginStyle.alignment9(node.props["align"]?.string)
+        case "VStack": return Alignment(horizontal: hAlign, vertical: .top)
+        case "HStack", "ScrollView", "Pressable", "Swipe", "ChildCard": return .topLeading
+        default: return .center
+        }
+    }
+
     private var font: Font {
+        if let size = node.props["size"]?.double {
+            // A fixed size that still follows Dynamic Type, like the text styles.
+            return .system(size: UIFontMetrics.default.scaledValue(for: size), design: .rounded)
+        }
         switch node.props["style"]?.string {
         case "title": return .system(.title3, design: .rounded, weight: .semibold)
         case "headline": return Typo.cardTitle
@@ -113,18 +183,49 @@ struct PluginNodeView: View {
         }
     }
 
-    /// Fixed modifier order: padding → background → opacity.
+    /// Fixed modifier order: padding → size → background → border → opacity → offset.
     @ViewBuilder private func styled(_ v: some View) -> some View {
-        let bg = PluginColors.color(node.props["background"]?.string)
+        let p = node.props
+        let bg = p["background"]?.string == "none" ? nil : PluginColors.color(p["background"]?.string)
+        let border = PluginColors.color(p["borderColor"]?.string)
+        let borderWidth = cg("borderWidth") ?? 0
+        let radius = cg("cornerRadius") ?? 0
+        let frameAlign = frameAlignment
         v.padding(cg("padding") ?? 0)
+            .frame(width: cg("width"), height: cg("height"))
+            .frame(maxWidth: p["fillWidth"]?.bool == true ? .infinity : nil, maxHeight: p["fillHeight"]?.bool == true ? .infinity : nil,
+                   alignment: frameAlign)
             .background {
-                if let bg { RoundedRectangle(cornerRadius: cg("cornerRadius") ?? 0, style: .continuous).fill(bg.opacity(0.15)) }
+                if let bg { RoundedRectangle(cornerRadius: radius, style: .continuous).fill(bg.opacity(p["backgroundOpacity"]?.double ?? 0.15)) }
             }
-            .opacity(node.props["opacity"]?.double ?? 1)
+            .overlay {
+                if let border, borderWidth > 0 {
+                    RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(border, lineWidth: borderWidth)
+                }
+            }
+            .opacity(p["opacity"]?.double ?? 1)
+            .offset(x: cg("offsetX") ?? 0, y: cg("offsetY") ?? 0)
+    }
+}
+
+enum PluginStyle {
+    static func alignment9(_ s: String?) -> Alignment {
+        switch s {
+        case "topLeading": return .topLeading
+        case "top": return .top
+        case "topTrailing": return .topTrailing
+        case "leading": return .leading
+        case "trailing": return .trailing
+        case "bottomLeading": return .bottomLeading
+        case "bottom": return .bottom
+        case "bottomTrailing": return .bottomTrailing
+        default: return .center
+        }
     }
 }
 
 enum PluginColors {
+    /// A colour token or `#rrggbb[aa]`; nil for anything else (and "none").
     static func color(_ token: String?) -> Color? {
         switch token {
         case "primary": return .primary
@@ -135,8 +236,33 @@ enum PluginColors {
         case "success": return .green
         case "warning": return .orange
         case "error": return .red
+        case let s? where s.hasPrefix("#"): return hex(s)
         default: return nil
         }
+    }
+
+    static func color(_ j: JSON?) -> Color? { color(j?.string) }
+
+    /// `#rrggbb` / `#rrggbbaa`.
+    static func hex(_ s: String) -> Color? {
+        let h = s.dropFirst()
+        guard h.count == 6 || h.count == 8, let v = UInt64(h, radix: 16) else { return nil }
+        let rgba = h.count == 6 ? (v << 8 | 0xFF) : v
+        return Color(.sRGB, red: Double((rgba >> 24) & 0xFF) / 255, green: Double((rgba >> 16) & 0xFF) / 255,
+                     blue: Double((rgba >> 8) & 0xFF) / 255, opacity: Double(rgba & 0xFF) / 255)
+    }
+
+    /// Default series / segment colours, in order.
+    static let palette: [Color] = [Theme.accent, .orange, .green, .purple, .pink, .teal, .yellow, .red]
+
+    /// `prefix:name` → SF Symbol. `mdi:` through the app's mapping; other sets (`phu:`, `hue:`, `fapro:`…) by their
+    /// name's closest MDI equivalent, else a neutral glyph.
+    static func symbol(_ name: String?) -> String {
+        guard let name, let colon = name.firstIndex(of: ":") else { return Icons.symbol(mdi: name, entity: nil) }
+        let prefix = name[..<colon], rest = name[name.index(after: colon)...]
+        if prefix == "mdi" { return Icons.symbol(mdi: name, entity: nil) }
+        let s = Icons.symbol(mdi: "mdi:" + rest, entity: nil)
+        return s == "square.grid.2x2" ? "questionmark.square.dashed" : s
     }
 }
 
@@ -185,5 +311,76 @@ private struct PluginToggle: View {
                 try? await Task.sleep(nanoseconds: 5_000_000_000)
                 if !Task.isCancelled { local = nil }
             }
+    }
+}
+
+private struct PluginScroll: View {
+    let node: PluginNode
+    let tree: PluginTree
+
+    var body: some View {
+        let horizontal = node.props["axis"]?.string == "horizontal"
+        let spacing = node.props["spacing"]?.double.map { CGFloat($0) }
+        ScrollView(horizontal ? .horizontal : .vertical, showsIndicators: node.props["showsIndicators"]?.bool ?? false) {
+            if horizontal {
+                LazyHStack(alignment: .top, spacing: spacing) { items }
+            } else {
+                LazyVStack(alignment: .leading, spacing: spacing) { items }
+            }
+        }
+        .frame(maxHeight: node.props["maxHeight"]?.double.map { CGFloat($0) })
+    }
+
+    @ViewBuilder private var items: some View {
+        ForEach(node.children, id: \.self) { id in
+            if let c = tree.node(id) { PluginNodeView(node: c, tree: tree) }
+        }
+    }
+}
+
+/// `ChildCard`: a card config from the plugin's own config, drawn by the app like any dashboard card.
+private struct PluginChildCard: View {
+    let node: PluginNode
+    @Environment(\.pluginContext) private var ctx
+
+    var body: some View {
+        if let path = node.props["configPath"]?.string, let c = PluginConfigPath.card(ctx.config, path: path) {
+            CardView(config: c)
+        }
+    }
+}
+
+/// `ChildCard.configPath` (`cards[2]`, `card`, `sections[0].cards[1]`) into the card's config; same grammar as
+/// `resolveConfigPath` in @homatic/testing. Only an object with a string `type` is a card.
+enum PluginConfigPath {
+    static let pattern = PrimitiveSchema.Pattern("^[A-Za-z_][A-Za-z0-9_]{0,63}(\\.[A-Za-z_][A-Za-z0-9_]{0,63}|\\[[0-9]{1,3}\\])*$")
+    static let forbidden: Set<String> = ["__proto__", "constructor", "prototype"]
+
+    static func resolve(_ config: JSON, path: String) -> JSON? {
+        guard pattern.matches(path) else { return nil }
+        var cur = config
+        var i = path.startIndex
+        while i < path.endIndex {
+            let c = path[i]
+            if c == "." { i = path.index(after: i); continue }
+            if c == "[" {
+                guard let close = path[i...].firstIndex(of: "]"), let n = Int(path[path.index(after: i)..<close]),
+                      case .array(let a) = cur, a.indices.contains(n) else { return nil }
+                cur = a[n]
+                i = path.index(after: close)
+            } else {
+                let end = path[i...].firstIndex { $0 == "." || $0 == "[" } ?? path.endIndex
+                let key = String(path[i..<end])
+                guard !forbidden.contains(key), case .object(let o) = cur, let v = o[key] else { return nil }
+                cur = v
+                i = end
+            }
+        }
+        return cur
+    }
+
+    static func card(_ config: JSON, path: String) -> JSON? {
+        guard let c = resolve(config, path: path), case .object(let o) = c, case .string = o["type"] else { return nil }
+        return c
     }
 }

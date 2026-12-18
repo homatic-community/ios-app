@@ -13,6 +13,14 @@ struct PluginCapabilities: Equatable {
     /// Readable entities in sensitive domains (consent calls them out separately).
     private(set) var sensitive: Set<String>
     let integrations: [String]
+    /// `permissions.history`: recorded history, statistics and logbook of readable entities.
+    let history: Bool
+    /// `entities.domains`: every (non-sensitive) entity of these domains / device classes is readable.
+    let domainGrants: [DomainGrant]
+    /// The manifest's own service list (before filtering): `useAction` toggles accept `homeassistant.toggle` there.
+    let manifestServices: [String]
+    /// `entities.sensitiveDomains` of the manifest.
+    let allowedSensitiveDomains: Set<String>
     /// Granted by integration responses (`IntegrationProfile.Grants`), not by the config: readable and targetable
     /// like `entities`, but not part of consent. Reset with the config.
     private(set) var derivedEntities: Set<String> = []
@@ -23,7 +31,7 @@ struct PluginCapabilities: Equatable {
     var readable: Set<String> { entities.union(derivedEntities) }
 
     static let defaultConfigKeys = ["entity", "entities[]", "entities[].entity", "*.entity"]
-    static let sensitiveDomains: Set<String> = ["lock", "alarm_control_panel", "camera", "person", "device_tracker", "siren"]
+    static let sensitiveDomains: Set<String> = ["lock", "alarm_control_panel", "camera", "person", "device_tracker", "siren", "calendar"]
     static let sensitiveCoverClasses: Set<String> = ["garage", "gate", "door"]
     /// Never granted through `servicesFromConfig` (the manifest may still list a few explicitly where sane).
     static let neverFromConfig: [String] = ["homeassistant.", "hassio.", "shell_command.", "rest_command.", "pyscript.",
@@ -34,12 +42,34 @@ struct PluginCapabilities: Equatable {
                                          "recorder.", "system_log."]
     static let targetKeysDenied: Set<String> = ["area_id", "device_id", "label_id", "floor_id"]
 
-    /// `deviceClass` reads an entity's device class (covers count as sensitive for garage/gate/door).
-    init(manifest: PluginManifest, config: JSON, deviceClass: (String) -> String? = { _ in nil }) {
-        self.init(pluginID: manifest.id, permissions: manifest.permissions, config: config, deviceClass: deviceClass)
+    struct DomainGrant: Hashable {
+        let domain: String
+        let deviceClass: String?
+
+        /// `entities.domains` of a manifest; sensitive domains (and malformed entries) are never granted this way.
+        static func parse(_ p: JSON) -> [DomainGrant] {
+            (p["entities"]?["domains"]?.array ?? []).prefix(8).compactMap { g in
+                guard let d = g["domain"]?.string, d.range(of: "^[a-z_]{2,32}$", options: .regularExpression) != nil,
+                      !PluginCapabilities.sensitiveDomains.contains(d), d != "cover" || g["deviceClass"]?.string.map(PluginCapabilities.sensitiveCoverClasses.contains) == false
+                else { return nil }
+                let dc = g["deviceClass"]?.string
+                if let dc, dc.range(of: "^[a-z_]{2,40}$", options: .regularExpression) == nil { return nil }
+                return DomainGrant(domain: d, deviceClass: dc)
+            }
+        }
+
+        func matches(_ id: String, deviceClass: String?) -> Bool {
+            PluginCapabilities.domain(id) == domain && (self.deviceClass == nil || self.deviceClass == deviceClass)
+        }
     }
 
-    init(pluginID: String, permissions p: JSON, config: JSON, deviceClass: (String) -> String? = { _ in nil }) {
+    /// `deviceClass` reads an entity's device class (covers count as sensitive for garage/gate/door); `allEntities`
+    /// are the server's entity ids (for `entities.domains` grants).
+    init(manifest: PluginManifest, config: JSON, deviceClass: (String) -> String? = { _ in nil }, allEntities: [String] = []) {
+        self.init(pluginID: manifest.id, permissions: manifest.permissions, config: config, deviceClass: deviceClass, allEntities: allEntities)
+    }
+
+    init(pluginID: String, permissions p: JSON, config: JSON, deviceClass: (String) -> String? = { _ in nil }, allEntities: [String] = []) {
         self.pluginID = pluginID
         let manifestServices = (p["services"]?.array ?? []).compactMap(\.string)
         let e = p["entities"]
@@ -58,7 +88,16 @@ struct PluginCapabilities: Equatable {
             }
         }
         for id in extra where Self.isSensitive(id, deviceClass: deviceClass(id)) { sensitive.insert(id) }
-        entities = ids.union(extra)
+        let grants = DomainGrant.parse(p)
+        var byDomain = Set<String>()
+        if !grants.isEmpty {
+            for id in allEntities where Self.isEntityID(id) {
+                let dc = deviceClass(id)
+                if !Self.isSensitive(id, deviceClass: dc), grants.contains(where: { $0.matches(id, deviceClass: dc) }) { byDomain.insert(id) }
+            }
+        }
+        domainGrants = grants
+        entities = ids.union(extra).union(byDomain)
         self.sensitive = sensitive
 
         var svc = Set(manifestServices.filter { s in !Self.neverGranted.contains { s.hasPrefix($0) } })
@@ -71,6 +110,9 @@ struct PluginCapabilities: Equatable {
         }
         services = svc
         integrations = (p["integrations"]?.array ?? []).compactMap(\.string)
+        history = p["history"]?.bool == true
+        allowedSensitiveDomains = allowedSensitive
+        self.manifestServices = manifestServices
     }
 
     static func domain(_ id: String) -> String { String(id.prefix { $0 != "." }) }
@@ -147,6 +189,21 @@ struct PluginCapabilities: Equatable {
     }
 
     func canRead(_ id: String) -> Bool { entities.contains(id) || derivedEntities.contains(id) }
+
+    /// A tile feature's entity: readable like a config entity (sensitive ones only when the manifest asks for the domain).
+    mutating func grantMountEntity(_ id: String, deviceClass: String?) {
+        guard Self.isEntityID(id) else { return }
+        if Self.isSensitive(id, deviceClass: deviceClass) {
+            guard allowedSensitiveDomains.contains(Self.domain(id)) else { return }
+            sensitive.insert(id)
+        }
+        entities.insert(id)
+    }
+
+    /// `useAction` toggle: the entity's `<domain>.toggle` or `homeassistant.toggle` is in the manifest.
+    func canToggle(_ id: String) -> Bool {
+        canRead(id) && (services.contains("\(Self.domain(id)).toggle") || manifestServices.contains("homeassistant.toggle"))
+    }
 
     /// Adds what a response of `profile` granted. Returns true when new entities became readable.
     mutating func add(_ g: IntegrationProfile.Grants, profile: String) -> Bool {

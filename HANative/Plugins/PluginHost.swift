@@ -9,7 +9,7 @@ import UIKit
 @MainActor
 final class PluginHost {
     /// The runtime prelude's version (homatic-sdk); manifests' `sdk` ranges are checked against it.
-    static let runtimeVersion = SemVer("0.1.2")!
+    static let runtimeVersion = SemVer("0.2.0")!
 
     /// What a card type resolves to on this server.
     enum CardStatus: Equatable {
@@ -168,15 +168,18 @@ final class PluginHost {
 
     // MARK: - Card types
 
-    func status(forCardType type: String) -> CardStatus {
-        if CardSupport.nativeTypes.contains(type) { return .native }
-        if let p = installed.values.first(where: { $0.cardTypes.contains(type) }) {
+    func status(forCardType type: String) -> CardStatus { status(forType: type, mount: .card) }
+
+    /// Rows and features: only installed plugins (discovery and consent go through the plugin's card types).
+    func status(forType type: String, mount: PluginMount) -> CardStatus {
+        if mount == .card, CardSupport.nativeTypes.contains(type) { return .native }
+        if let p = installed.values.first(where: { $0.renders(type, as: mount) }) {
             if let r = p.revokedReason { return .blocked(p, reason: String(localized: "Removed by Homatic: \(r)")) }
             if !p.enabled { return .blocked(p, reason: String(localized: "Turned off in Settings")) }
             if PluginRuntime.shared.allDisabled { return .blocked(p, reason: String(localized: "Plugins are off until the app restarts")) }
             return .installed(p)
         }
-        guard type.hasPrefix("custom:") else { return .unsupported }
+        guard mount == .card, type.hasPrefix("custom:") else { return .unsupported }
         // An expired or unreachable index offers nothing new (installed plugins above keep running).
         guard registry.canInstall else { return .unsupported }
         if let e = registry.offers(cardType: type).first { return .available(e) }
@@ -295,12 +298,12 @@ final class PluginHost {
     // MARK: - Sessions
 
     /// A root for one card of an installed plugin; nil when the plugin can't run (caller shows why).
-    func mount(config: JSON, plugin p: InstalledPlugin) -> PluginRoot? {
+    func mount(config: JSON, plugin p: InstalledPlugin, as mount: PluginMount = .card, entity: String? = nil) -> PluginRoot? {
         installObserversOnce()
-        guard case .installed(let cur) = status(forCardType: config["type"]?.string ?? ""), cur.id == p.id else { return nil }
+        guard case .installed(let cur) = status(forType: config["type"]?.string ?? "", mount: mount), cur.id == p.id else { return nil }
         let s = sessions[p.id] ?? startSession(cur)
         let cache = PluginTreeCache(directory: cacheDirectory, pluginID: p.id, version: p.version, config: config)
-        return s?.makeRoot(config: config, cache: cache)
+        return s?.makeRoot(config: config, cache: cache, mountEntity: mount == .feature ? entity : nil)
     }
 
     private func startSession(_ p: InstalledPlugin) -> PluginSession? {

@@ -11,6 +11,8 @@ struct PluginManifest: Equatable {
     let license: String
     let source: String
     let cardTypes: [String]
+    let rowTypes: [String]
+    let featureTypes: [String]
     let sdk: String
     /// Kept as JSON: compared exactly against the signed index entry, and flattened for consent.
     let permissions: JSON
@@ -32,6 +34,8 @@ struct PluginManifest: Equatable {
         guard source.hasPrefix("https://") else { throw PluginError.invalid("manifest source") }
         cardTypes = (j["cardTypes"]?.array ?? []).compactMap(\.string).filter { $0.hasPrefix("custom:") }
         guard !cardTypes.isEmpty else { throw PluginError.invalid("manifest cardTypes") }
+        rowTypes = (j["rowTypes"]?.array ?? []).compactMap(\.string).filter { $0.hasPrefix("custom:") }
+        featureTypes = (j["featureTypes"]?.array ?? []).compactMap(\.string).filter { $0.hasPrefix("custom:") }
         sdk = try s("sdk", 40)
         permissions = j["permissions"] ?? [:]
     }

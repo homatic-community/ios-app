@@ -250,7 +250,7 @@ import Testing
 private enum WipeFixture {
     static let manifest: JSON = [
         "id": "wipe-test", "name": "wipe-test", "version": "1.0.0", "description": "Test plugin", "author": ["name": "Homatic"],
-        "license": "MIT", "source": "https://homatic.app", "cardTypes": ["custom:wipe-test-card"], "sdk": "^0.1.0",
+        "license": "MIT", "source": "https://homatic.app", "cardTypes": ["custom:wipe-test-card"], "sdk": "^0.2.0",
         "permissions": ["entities": ["fromConfig": true]],
     ]
     static let bundle = """

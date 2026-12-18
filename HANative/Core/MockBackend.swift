@@ -263,6 +263,7 @@ final class MockBackend {
         case "config/area_registry/list": return .array(areas)
         case "auth/current_user": return ["id": "mock", "name": "Demo", "is_admin": true]
         case "config/device_registry/list": return []
+        case "config/floor_registry/list": return []
         case "homatic_hello/greeting":
             calls.append("homatic_hello/greeting")
             return ["text": "Hello from Homatic", "count": .number(Double(helloCount))]
@@ -306,6 +307,10 @@ final class MockBackend {
             handler(["result": render(t, entity: entity)])
         case "subscribe_events":
             eventHandlers[id] = (msg["event_type"]?.string ?? "*", handler)
+        case "weather/subscribe_forecast":
+            // Like HA: the current forecast right after subscribing.
+            let type = msg["forecast_type"]?.string ?? "daily"
+            handler(["type": .string(type), "forecast": .array(Self.forecast(msg["entity_id"]?.string ?? "", type: type))])
         default: break
         }
         return id
@@ -656,8 +661,9 @@ final class MockBackend {
     static let devices = [("sensor.mock_device_washer", "Mosógép"), ("sensor.mock_device_fridge", "Hűtő"), ("sensor.mock_device_tv", "TV")]
 
     /// The energy mocks' hourly rate at `ts` (solar follows the sun, the rest a gentle daily rhythm).
-    private static func energyRate(_ id: String, at ts: TimeInterval) -> Double? {
-        let hour = Double(Calendar.current.component(.hour, from: Date(timeIntervalSince1970: ts)))
+    /// Internal for the parity test against homatic-sdk `test/fixtures/mock-parity.json` (UTC calendar there).
+    static func energyRate(_ id: String, at ts: TimeInterval, calendar: Calendar = .current) -> Double? {
+        let hour = Double(calendar.component(.hour, from: Date(timeIntervalSince1970: ts)))
         switch id {
         case solar: return max(0, sin(.pi * (hour - 6.5) / 11)) * 1.6
         // Export only while the sun shines: part of the solar production.
@@ -668,6 +674,30 @@ final class MockBackend {
         case devices[1].0: return 0.06
         case devices[2].0: return (19...23).contains(hour) ? 0.12 : 0.005
         default: return nil
+        }
+    }
+
+    /// A deterministic forecast: daily (7), hourly (24) or twice-daily (14) entries from now, around the entity's temperature.
+    static func forecast(_ id: String, type: String) -> [JSON] {
+        let now = Date.current
+        let step: TimeInterval = type == "hourly" ? 3600 : type == "twice_daily" ? 43200 : 86400
+        let count = type == "hourly" ? 24 : type == "twice_daily" ? 14 : 7
+        let start = type == "hourly" ? (now.timeIntervalSince1970 / 3600).rounded(.down) * 3600
+            : Calendar.current.startOfDay(for: now).timeIntervalSince1970
+        let conditions = ["sunny", "partlycloudy", "cloudy", "rainy", "partlycloudy", "sunny", "snowy"]
+        let f = ISO8601DateFormatter()
+        return (0..<count).map { i in
+            let t = start + Double(i) * step
+            let k = seed(id + String(i))
+            var o: [String: JSON] = ["datetime": .string(f.string(from: Date(timeIntervalSince1970: t))),
+                                     "condition": .string(conditions[Int(k * 7) % 7]),
+                                     "temperature": .number(wave(id, base: 8, at: t)),
+                                     "precipitation_probability": .number((k * 80).rounded()),
+                                     "precipitation": .number((k * 40).rounded() / 10),
+                                     "wind_speed": .number((5 + k * 20).rounded()), "humidity": .number((50 + k * 40).rounded())]
+            if type != "hourly" { o["templow"] = .number(wave(id, base: 2, at: t + 3600 * 5)) }
+            if type == "twice_daily" { o["is_daytime"] = .bool(i % 2 == 0) }
+            return .object(o)
         }
     }
 
@@ -706,14 +736,14 @@ final class MockBackend {
     }
 
     /// Stable per-entity number in 0…1 (phase, amplitude, rhythm).
-    private static func seed(_ id: String) -> Double {
+    static func seed(_ id: String) -> Double {
         var h: UInt64 = 1469598103934665603
         for b in id.utf8 { h = (h ^ UInt64(b)) &* 1099511628211 }
         return Double(h % 10_000) / 10_000
     }
 
     /// Smooth daily wave around the current value.
-    private static func wave(_ id: String, base: Double, at t: TimeInterval) -> Double {
+    static func wave(_ id: String, base: Double, at t: TimeInterval) -> Double {
         let k = seed(id)
         let amp = max(abs(base) * 0.12, 0.8)
         let v = base + amp * sin(2 * .pi * (t / 86400 + k)) + amp * 0.35 * sin(2 * .pi * (t / 9000 + k * 3))

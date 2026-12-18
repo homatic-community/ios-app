@@ -5,18 +5,23 @@ import SwiftUI
 struct PluginCardView: View {
     let config: JSON
     let plugin: InstalledPlugin
+    /// Rows and tile features draw inside their host card: no card background of their own.
+    var placement: PluginMount = .card
+    /// Tile features: the tile's entity.
+    var entity: String?
     @Environment(HAStore.self) private var store
     @Environment(\.colorScheme) private var scheme
+    @Environment(DashboardContext.self) private var dashboard: DashboardContext?
     @State private var handle = RootHandle()
 
     var body: some View {
         Group {
             if let root = handle.root {
-                PluginRootView(root: root, name: plugin.name)
+                PluginRootView(root: root, name: plugin.name, chrome: placement == .card)
             } else if let reason = handle.failure {
                 PluginErrorCard(name: plugin.name, message: reason)
             } else {
-                Color.clear.frame(height: 72).card()
+                if placement == .card { Color.clear.frame(height: 72).card() } else { Color.clear.frame(height: 32) }
             }
         }
         .task(id: config) { mount() }
@@ -27,11 +32,13 @@ struct PluginCardView: View {
 
     private func mount() {
         if let r = handle.root, r.error == nil {
+            r.dashboard = dashboard
             r.update(config: config)
             return
         }
         handle.root?.unmount()
-        let r = store.plugins.mount(config: config, plugin: plugin)
+        let r = store.plugins.mount(config: config, plugin: plugin, as: placement, entity: entity)
+        r?.dashboard = dashboard
         r?.setTheme(scheme)
         r?.setVisible(true)
         handle.root = r
@@ -57,6 +64,7 @@ final class RootHandle {
 struct PluginRootView: View {
     let root: PluginRoot
     let name: String
+    var chrome = true
 
     var body: some View {
         if let e = root.error {
@@ -64,14 +72,22 @@ struct PluginRootView: View {
         } else {
             PluginTreeView(tree: root.tree)
                 .environment(\.pluginDispatch, root.showingCache ? nil : PluginDispatch { cb, payload in root.dispatch(cb, payload) })
+                .environment(\.pluginContext, PluginContext(caps: root.caps, config: root.config, recentInteraction: { [weak root] in root?.hadRecentInteraction ?? false }))
                 .frame(maxWidth: .infinity, minHeight: root.tree.isEmpty ? root.reservedHeight - 24 : nil, alignment: .topLeading)
                 .clipped()
-                .card()
+                .modifier(PluginChrome(on: chrome))
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { h in
                     if !root.tree.isEmpty { root.reservedHeight = h }
                 }
                 .transaction { $0.animation = nil } // cached → live without a visible change
         }
+    }
+}
+
+private struct PluginChrome: ViewModifier {
+    let on: Bool
+    func body(content: Content) -> some View {
+        if on { content.card() } else { content }
     }
 }
 

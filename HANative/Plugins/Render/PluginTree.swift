@@ -125,9 +125,8 @@ final class PluginTree {
                     props["value"] = .string(PluginText.sanitize(v, max: limits.maxTextLength))
                 } else {
                     if let e = schema.check(type: type, props: props) { throw fail(e) }
-                    props = sanitized(props)
+                    props = sanitized(props, type: type)
                 }
-                try checkSize(props)
                 guard s.nodes.count < limits.maxNodes else { throw fail("more than \(limits.maxNodes) nodes") }
                 s.nodes[id] = State.Node(type: type, props: props, children: [], parent: nil)
                 touched.insert(id)
@@ -146,8 +145,7 @@ final class PluginTree {
                 for (k, v) in op["props"]?.object ?? [:] { n.props[k] = v }
                 for k in op["unset"]?.array?.compactMap(\.string) ?? [] { n.props[k] = nil }
                 if let e = schema.check(type: n.type, props: n.props) { throw fail(e) }
-                n.props = sanitized(n.props)
-                try checkSize(n.props)
+                n.props = sanitized(n.props, type: n.type)
                 s.nodes[id] = n
                 touched.insert(id)
             case "text":
@@ -163,17 +161,15 @@ final class PluginTree {
         commit(s, touched: touched, rootTouched: rootTouched)
     }
 
-    private func checkSize(_ props: [String: JSON]) throws {
-        let bytes = (try? JSON.object(props).data().count) ?? .max
-        if bytes > schema.limits.maxPropBytes { throw Failure(reason: "props over \(schema.limits.maxPropBytes) bytes") }
-    }
-
-    /// String props are plain text too (accessibility labels, icon names).
-    private func sanitized(_ props: [String: JSON]) -> [String: JSON] {
-        props.mapValues { v in
-            if case .string(let s) = v { return .string(PluginText.sanitize(s, max: schema.limits.maxTextLength, keepNewlines: false)) }
-            return v
+    /// String props are plain text too (accessibility labels, icon names). `data` props keep their exact value
+    /// (shape-checked; their strings are sanitized where they are drawn).
+    private func sanitized(_ props: [String: JSON], type: String) -> [String: JSON] {
+        let specs = schema.primitives[type]?.props ?? [:]
+        var out = props
+        for (k, v) in props where specs[k]?.isData != true {
+            if case .string(let s) = v { out[k] = .string(PluginText.sanitize(s, max: schema.limits.maxTextLength, keepNewlines: false)) }
         }
+        return out
     }
 
     /// Moves the validated state into the observable nodes, touching only what changed.

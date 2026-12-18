@@ -29,23 +29,31 @@ final class PluginRoot: Identifiable {
     @ObservationIgnored private let cache: PluginTreeCache?
     @ObservationIgnored private var cacheWrite: DispatchWorkItem?
     @ObservationIgnored private var bucket = (tokens: 20.0, at: Date())
-    @ObservationIgnored private var subscriptions: [Int: Subscription] = [:]
-    @ObservationIgnored private var nextSub = 1
+    /// JS subscription id → what it listens to (integration events, forecasts). Shared with `PluginRoot+Data`.
+    @ObservationIgnored var subscriptions: [Int: Subscription] = [:]
+    @ObservationIgnored var nextSub = 1
+    /// The dashboard the card sits on (more-info, navigation, confirmations of `useAction`).
+    @ObservationIgnored weak var dashboard: DashboardContext?
     @ObservationIgnored private var mountSignpost: OSSignpostIntervalStateBox?
 
     struct Subscription {
         let profile: String
         let eventType: String
         var connectionID: Int?
+        /// `useForecast`: a `weather/subscribe_forecast` instead of an integration event.
+        var forecast: (entity: String, type: String)?
     }
 
-    init(id: Int, session: PluginSession, config: JSON, cache: PluginTreeCache?) {
+    /// A tile feature's entity, readable for this root whatever the manifest's config keys say.
+    let mountEntity: String?
+
+    init(id: Int, session: PluginSession, config: JSON, cache: PluginTreeCache?, mountEntity: String? = nil) {
         self.id = id
         self.session = session
         self.config = config
         self.cache = cache
-        let store = session.host?.store
-        caps = PluginCapabilities(manifest: session.manifest, config: config, deviceClass: { store?.entity($0).deviceClass })
+        self.mountEntity = mountEntity
+        caps = Self.capabilities(session: session, config: config, mountEntity: mountEntity)
         reservedHeight = cache?.height ?? 72
         if let snap = cache?.tree, (try? tree.restore(snap)) != nil, !tree.isEmpty { showingCache = true }
         if session.state == .ready { didLoad() }
@@ -53,6 +61,16 @@ final class PluginRoot: Identifiable {
     }
 
     var store: HAStore? { session?.host?.store }
+
+    private static func capabilities(session: PluginSession, config: JSON, mountEntity: String?) -> PluginCapabilities {
+        let store = session.host?.store
+        var caps = PluginCapabilities(manifest: session.manifest, config: config, deviceClass: { store?.entity($0).deviceClass },
+                                      allEntities: store?.entityIDs ?? [])
+        if let mountEntity { caps.grantMountEntity(mountEntity, deviceClass: store?.entity(mountEntity).deviceClass) }
+        return caps
+    }
+    var isMounted: Bool { mounted }
+    var sessionRef: PluginSession? { session }
     var pluginID: String { caps.pluginID }
 
     // MARK: - Lifecycle
@@ -94,8 +112,7 @@ final class PluginRoot: Identifiable {
     func update(config new: JSON) {
         guard new != config, let session else { return }
         config = new
-        let store = session.host?.store
-        caps = PluginCapabilities(manifest: session.manifest, config: new, deviceClass: { store?.entity($0).deviceClass })
+        caps = Self.capabilities(session: session, config: new, mountEntity: mountEntity)
         push(["config": new, "entities": .object(entitySnapshot(all: true))])
         observe()
     }
@@ -134,8 +151,14 @@ final class PluginRoot: Identifiable {
         DispatchQueue.main.asyncAfter(deadline: .now() + 1, execute: w)
     }
 
+    /// When the user last triggered a callback in this card (a `Modal` may open only right after one).
+    @ObservationIgnored private(set) var lastInteraction = Date.distantPast
+
+    var hadRecentInteraction: Bool { Date().timeIntervalSince(lastInteraction) < 2 }
+
     func dispatch(_ cb: Int, _ payload: JSON) {
         guard mounted, !showingCache, error == nil else { return }
+        lastInteraction = Date()
         session?.call("dispatch", [id, cb, Self.string(payload)], root: id)
     }
 
@@ -184,12 +207,12 @@ final class PluginRoot: Identifiable {
         observe()
     }
 
-    private func push(_ patch: [String: JSON]) {
+    func push(_ patch: [String: JSON]) {
         session?.call("pushState", [id, Self.string(.object(patch))], root: id)
     }
 
     /// Allowed entities whose state differs from what JS has (all of them with `all`); gone → null.
-    private func entitySnapshot(all: Bool) -> [String: JSON] {
+    func entitySnapshot(all: Bool) -> [String: JSON] {
         guard let store else { return [:] }
         var out: [String: JSON] = [:]
         for id in caps.readable.sorted() {
@@ -236,6 +259,7 @@ final class PluginRoot: Identifiable {
             switch caps.checkService(p) {
             case .failure(let e): return .failure(e)
             case .success(let call):
+                if let e = IntegrationProfiles.checkService("\(call.domain).\(call.service)", data: call.data, allowed: caps.readable) { return .failure(e) }
                 return await perform(call.domain, call.service, call.data, store: store, session: session)
             }
         case "storage.set":
@@ -248,7 +272,13 @@ final class PluginRoot: Identifiable {
             body["type"] = nil
             if let e = rule.request.validate(.object(body), allowed: caps.entities, ids: caps.grantedIDs[name] ?? []) { return .failure(e) }
             let r: JSON
-            do { r = try await store.connection.command(.object(msg), timeout: 10) } catch { return .failure(.failed("ws")) }
+            do {
+                if let virtual = rule.virtual {
+                    r = try await virtual(.object(body), .init(store: store, config: config, allowed: caps.readable))
+                } else {
+                    r = try await store.connection.command(.object(msg), timeout: 10)
+                }
+            } catch let e as PluginError { return .failure(e) } catch { return .failure(.failed("ws")) }
             let out = rule.filter(r, caps.entities)
             if let grants = rule.grants, caps.add(grants(out), profile: name) {
                 // newly readable entities reach JS before the response that names them
@@ -280,6 +310,8 @@ final class PluginRoot: Identifiable {
                 let r = try await HARest.post(store.connection, path: path, body: body)
                 return .success(rule.filter(r, caps.entities))
             } catch { return .failure(.failed("rest")) }
+        case "history", "statistics", "logbook", "forecast", "calendar", "action", "areas":
+            return await handleData(kind: kind, payload: p, store: store, session: session)
         default:
             return .failure(.invalid("kind \(kind)"))
         }
@@ -313,7 +345,8 @@ final class PluginRoot: Identifiable {
         }
     }
 
-    private func connect(_ sid: Int) async {
+    func connect(_ sid: Int) async {
+        if subscriptions[sid]?.forecast != nil { await connectForecast(sid); return }
         guard let s = subscriptions[sid], let store, let profile = IntegrationProfiles.profile(s.profile),
               let filter = profile.events[s.eventType] else { return }
         let allowed = { [weak self] in self?.caps.entities ?? [] }

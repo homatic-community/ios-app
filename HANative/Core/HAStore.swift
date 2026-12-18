@@ -384,6 +384,17 @@ final class HAStore {
         return (r.array ?? []).compactMap(LogbookEntry.init).sorted { $0.when > $1.when }
     }
 
+    /// Logbook entries of several entities in a window, oldest first (plugins' `useLogbook`).
+    func logbook(entityIDs: [String], start: Date, end: Date) async throws -> [LogbookEntry] {
+        let f = ISO8601DateFormatter()
+        let r = try await connection.command([
+            "type": "logbook/get_events",
+            "start_time": .string(f.string(from: start)), "end_time": .string(f.string(from: end)),
+            "entity_ids": .array(entityIDs.map { .string($0) }),
+        ])
+        return (r.array ?? []).compactMap(LogbookEntry.init).sorted { $0.when < $1.when }
+    }
+
     /// Display name of a HA user via the `person` that links it (no admin rights needed, unlike `config/auth/list`).
     func personName(userID: String) -> String? {
         entityIDs.lazy.filter { $0.hasPrefix("person.") }

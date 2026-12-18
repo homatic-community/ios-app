@@ -1,0 +1,411 @@
+import SwiftUI
+
+/// Interactive primitives. Inputs are native-owned like `PluginToggle`: the control follows the finger at once, the
+/// plugin hears the callback and sends the real value back; without a confirming value in 5 s it falls back.
+
+private extension PluginNode {
+    func cb(_ k: String) -> Int? { props[k]?["$cb"]?.int }
+    var isDisabled: Bool { props["disabled"]?.bool == true }
+    var a11y: String? { props["accessibilityLabel"]?.string }
+}
+
+// MARK: - Pressable / Swipe
+
+struct PluginPressable<Content: View>: View {
+    let node: PluginNode
+    let dispatch: PluginDispatch?
+    @ViewBuilder let content: Content
+    @State private var size: CGSize = .zero
+
+    var body: some View {
+        let off = node.isDisabled || dispatch == nil
+        let press = node.cb("onPress"), long = node.cb("onLongPress"), double = node.cb("onDoubleTap"), loc = node.cb("onTapLocation")
+        content
+            .contentShape(Rectangle())
+            .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
+            .gesture(TapGesture(count: 2).onEnded { if !off, let double { send(double, [:]) } }, isEnabled: !off && double != nil)
+            .onTapGesture(coordinateSpace: .local) { p in
+                guard !off else { return }
+                if let press { send(press, [:]) }
+                if let loc, size.width > 0, size.height > 0 {
+                    send(loc, ["x": .number(Self.unit(p.x / size.width)), "y": .number(Self.unit(p.y / size.height))])
+                }
+            }
+            .onLongPressGesture(minimumDuration: 0.45) {
+                guard !off, let long else { return }
+                Actions.haptic()
+                send(long, [:])
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(press != nil ? .isButton : [])
+            .accessibilityLabel(node.a11y.map { Text(verbatim: $0) } ?? Text(verbatim: ""))
+            .opacity(node.isDisabled ? 0.5 : 1)
+    }
+
+    private func send(_ cb: Int, _ payload: JSON) { dispatch?.send(cb, payload) }
+
+    /// 0…1, rounded to 4 decimals.
+    static func unit(_ v: CGFloat) -> Double { (min(1, max(0, Double(v))) * 10_000).rounded() / 10_000 }
+}
+
+struct PluginSwipe<Content: View>: View {
+    let node: PluginNode
+    let dispatch: PluginDispatch?
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        let off = node.isDisabled || dispatch == nil
+        content
+            .contentShape(Rectangle())
+            .gesture(DragGesture(minimumDistance: 24).onEnded { v in
+                guard !off, let cb = node.cb("onSwipe") else { return }
+                let dx = v.translation.width, dy = v.translation.height
+                let dir = abs(dx) > abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up")
+                Actions.selection()
+                dispatch?.send(cb, ["direction": .string(dir)])
+            })
+            .onTapGesture {
+                guard !off, let cb = node.cb("onPress") else { return }
+                dispatch?.send(cb, [:])
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel(node.a11y.map { Text(verbatim: $0) } ?? Text(verbatim: ""))
+            .accessibilityActions {
+                if let cb = node.cb("onSwipe"), !off {
+                    ForEach(["up", "down", "left", "right"], id: \.self) { d in
+                        Button(d) { dispatch?.send(cb, ["direction": .string(d)]) }
+                    }
+                }
+            }
+            .opacity(node.isDisabled ? 0.5 : 1)
+    }
+}
+
+// MARK: - Slider
+
+struct PluginSlider: View {
+    let node: PluginNode
+    let dispatch: PluginDispatch?
+    @State private var local: Double?
+    @State private var size: CGSize = .zero
+    @State private var lastSent = Date.distantPast
+    @State private var dragging = false
+
+    private var lo: Double { node.props["min"]?.double ?? 0 }
+    private var hi: Double { max(node.props["max"]?.double ?? 1, lo + 1e-9) }
+    private var vertical: Bool { node.props["orientation"]?.string == "vertical" }
+    private var thickness: CGFloat { CGFloat(node.props["thickness"]?.double ?? 6) }
+
+    var body: some View {
+        let value = node.props["value"]?.double ?? lo
+        let v = min(hi, max(lo, local ?? value))
+        let f = (v - lo) / (hi - lo)
+        let off = node.isDisabled || dispatch == nil
+        let thumb = max(thickness + 10, 22)
+        ZStack(alignment: vertical ? .bottom : .leading) {
+            track
+            if node.props["trackStyle"]?.string ?? "plain" == "plain" {
+                Capsule().fill(PluginColors.color(node.props["color"]) ?? Theme.accent)
+                    .frame(width: vertical ? thickness : max(thickness, size.width * f), height: vertical ? max(thickness, size.height * f) : thickness)
+            }
+            Circle().fill(.white).shadow(color: .black.opacity(0.2), radius: 2, y: 1)
+                .frame(width: thumb, height: thumb)
+                .offset(x: vertical ? 0 : (size.width - thumb) * f, y: vertical ? -(size.height - thumb) * f : 0)
+        }
+        .frame(width: vertical ? thumb : nil, height: vertical ? nil : thumb)
+        .frame(maxWidth: vertical ? nil : .infinity, maxHeight: vertical ? .infinity : nil)
+        .frame(minHeight: vertical ? 120 : nil)
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
+        .contentShape(Rectangle())
+        .gesture(DragGesture(minimumDistance: 0).onChanged { g in
+            guard !off else { return }
+            let frac = vertical ? 1 - g.location.y / max(size.height, 1) : g.location.x / max(size.width, 1)
+            let nv = snap(lo + Double(min(1, max(0, frac))) * (hi - lo))
+            if !dragging { dragging = true; Actions.selection() }
+            guard nv != local else { return }
+            local = nv
+            // Throttled while dragging (~8/s).
+            if Date().timeIntervalSince(lastSent) > 0.12, let cb = node.cb("onChange") {
+                lastSent = Date()
+                dispatch?.send(cb, ["value": .number(nv)])
+            }
+        }.onEnded { _ in
+            guard !off, let v = local else { dragging = false; return }
+            dragging = false
+            if let cb = node.cb("onChange") { dispatch?.send(cb, ["value": .number(v)]) }
+            if let cb = node.cb("onEnd") { dispatch?.send(cb, ["value": .number(v)]) }
+        })
+        .opacity(node.isDisabled ? 0.5 : 1)
+        .onChange(of: value) { if !dragging { local = nil } }
+        .task(id: dragging ? nil : local) {
+            guard local != nil, !dragging else { return }
+            try? await Task.sleep(nanoseconds: 5_000_000_000)
+            if !Task.isCancelled, !dragging { local = nil }
+        }
+        .accessibilityElement()
+        .accessibilityLabel(node.a11y.map { Text(verbatim: $0) } ?? Text(verbatim: ""))
+        .accessibilityValue(Text(verbatim: Format.numberText(v, raw: "")))
+        .accessibilityAdjustableAction { dir in
+            guard !off else { return }
+            let step = (node.props["step"]?.double).flatMap { $0 > 0 ? $0 : nil } ?? (hi - lo) / 20
+            let nv = snap(min(hi, max(lo, v + (dir == .increment ? step : -step))))
+            local = nv
+            if let cb = node.cb("onChange") { dispatch?.send(cb, ["value": .number(nv)]) }
+            if let cb = node.cb("onEnd") { dispatch?.send(cb, ["value": .number(nv)]) }
+        }
+    }
+
+    private func snap(_ v: Double) -> Double {
+        guard let step = node.props["step"]?.double, step > 0 else { return (v * 1e6).rounded() / 1e6 }
+        let s = lo + ((v - lo) / step).rounded() * step
+        return (min(hi, max(lo, s)) * 1e6).rounded() / 1e6
+    }
+
+    @ViewBuilder private var track: some View {
+        let shape = Capsule()
+        let start: UnitPoint = vertical ? .bottom : .leading, end: UnitPoint = vertical ? .top : .trailing
+        Group {
+            switch node.props["trackStyle"]?.string {
+            case "colorTemperature":
+                shape.fill(LinearGradient(colors: [Color(red: 1, green: 0.62, blue: 0.3), .white, Color(red: 0.75, green: 0.85, blue: 1)],
+                                          startPoint: start, endPoint: end))
+            case "hue":
+                shape.fill(LinearGradient(colors: stride(from: 0.0, through: 1.0, by: 1.0 / 6).map { Color(hue: $0, saturation: 1, brightness: 1) },
+                                          startPoint: start, endPoint: end))
+            case "brightness":
+                shape.fill(LinearGradient(colors: [.black.opacity(0.8), PluginColors.color(node.props["color"]) ?? .yellow],
+                                          startPoint: start, endPoint: end))
+            case "gradient":
+                let colors = (node.props["gradient"]?.array ?? []).compactMap { PluginColors.color($0) }
+                shape.fill(LinearGradient(colors: colors.count >= 2 ? colors : [.gray, Theme.accent], startPoint: start, endPoint: end))
+            default:
+                shape.fill(.primary.opacity(0.12))
+            }
+        }
+        .frame(width: vertical ? thickness : nil, height: vertical ? nil : thickness)
+    }
+}
+
+// MARK: - Picker
+
+struct PluginPicker: View {
+    let node: PluginNode
+    let dispatch: PluginDispatch?
+    @State private var local: String?
+
+    struct Option: Hashable { let value: String; let label: String; let icon: String? }
+
+    private var options: [Option] {
+        (node.props["options"]?.array ?? []).compactMap { o in
+            guard let v = o["value"]?.string, let l = o["label"]?.string else { return nil }
+            return Option(value: v, label: PluginText.sanitize(l, max: 64, keepNewlines: false), icon: o["icon"]?.string)
+        }
+    }
+
+    var body: some View {
+        let value = node.props["value"]?.string ?? ""
+        let opts = options
+        let binding = Binding<String>(get: { local ?? value }, set: { v in
+            local = v
+            Actions.selection()
+            if let cb = node.cb("onChange") { dispatch?.send(cb, ["value": .string(v)]) }
+        })
+        let picker = Picker(selection: binding) {
+            ForEach(opts, id: \.value) { o in
+                if let icon = o.icon {
+                    Label { Text(verbatim: o.label) } icon: { Image(systemName: PluginColors.symbol(icon)) }.tag(o.value)
+                } else {
+                    Text(verbatim: o.label).tag(o.value)
+                }
+            }
+        } label: {
+            Text(verbatim: node.a11y ?? "")
+        }
+        .disabled(node.isDisabled || dispatch == nil)
+        .accessibilityLabel(node.a11y.map { Text(verbatim: $0) } ?? Text(verbatim: ""))
+        .onChange(of: value) { local = nil }
+        .task(id: local) {
+            guard local != nil else { return }
+            try? await Task.sleep(nanoseconds: 5_000_000_000)
+            if !Task.isCancelled { local = nil }
+        }
+        switch node.props["style"]?.string {
+        case "segmented": picker.pickerStyle(.segmented)
+        case "wheel": picker.pickerStyle(.wheel).frame(maxHeight: 150)
+        default: picker.pickerStyle(.menu).labelsHidden().tint(Theme.accent)
+        }
+    }
+}
+
+// MARK: - DatePicker
+
+struct PluginDatePicker: View {
+    let node: PluginNode
+    let dispatch: PluginDispatch?
+    @State private var local: Date?
+
+    private var mode: String { node.props["mode"]?.string ?? "datetime" }
+
+    var body: some View {
+        let value = node.props["value"]?.string ?? ""
+        let current = Self.parse(value, mode: mode) ?? Date.current
+        let binding = Binding<Date>(get: { local ?? current }, set: { d in
+            local = d
+            if let cb = node.cb("onChange") { dispatch?.send(cb, ["value": .string(Self.format(d, mode: mode))]) }
+        })
+        let components: DatePickerComponents = mode == "time" ? .hourAndMinute : mode == "date" ? .date : [.date, .hourAndMinute]
+        let picker = DatePicker(selection: binding, displayedComponents: components) { Text(verbatim: node.a11y ?? "") }
+            .labelsHidden()
+            .tint(Theme.accent)
+            .disabled(node.isDisabled || dispatch == nil)
+            .accessibilityLabel(node.a11y.map { Text(verbatim: $0) } ?? Text(verbatim: ""))
+            .onChange(of: value) { local = nil }
+            .task(id: local) {
+                guard local != nil else { return }
+                try? await Task.sleep(nanoseconds: 5_000_000_000)
+                if !Task.isCancelled { local = nil }
+            }
+        switch node.props["style"]?.string {
+        case "wheel": picker.datePickerStyle(.wheel)
+        case "graphical": picker.datePickerStyle(.graphical)
+        default: picker.datePickerStyle(.compact)
+        }
+    }
+
+    /// Local wall-clock strings: `HH:MM[:SS]`, `YYYY-MM-DD`, `YYYY-MM-DDTHH:MM[:SS]`.
+    static func parse(_ s: String, mode: String) -> Date? {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = .current
+        for fmt in ["yyyy-MM-dd'T'HH:mm:ss", "yyyy-MM-dd'T'HH:mm", "yyyy-MM-dd", "HH:mm:ss", "HH:mm"] {
+            f.dateFormat = fmt
+            guard let d = f.date(from: s) else { continue }
+            if fmt.hasPrefix("HH") {
+                // A time alone: today at that time.
+                let c = Calendar.current.dateComponents([.hour, .minute, .second], from: d)
+                return Calendar.current.date(bySettingHour: c.hour ?? 0, minute: c.minute ?? 0, second: c.second ?? 0, of: Date.current)
+            }
+            return d
+        }
+        return nil
+    }
+
+    static func format(_ d: Date, mode: String) -> String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = .current
+        f.dateFormat = mode == "time" ? "HH:mm" : mode == "date" ? "yyyy-MM-dd" : "yyyy-MM-dd'T'HH:mm"
+        return f.string(from: d)
+    }
+}
+
+// MARK: - TextField
+
+struct PluginTextField: View {
+    let node: PluginNode
+    let dispatch: PluginDispatch?
+    @State private var text = ""
+    @FocusState private var focused: Bool
+    @State private var pending: Task<Void, Never>?
+
+    var body: some View {
+        let value = node.props["value"]?.string ?? ""
+        let placeholder = node.props["placeholder"]?.string ?? ""
+        let keyboard = node.props["keyboard"]?.string ?? "text"
+        Group {
+            if keyboard == "pin" {
+                SecureField(text: $text) { Text(verbatim: placeholder) }.keyboardType(.numberPad).textContentType(.oneTimeCode)
+            } else {
+                TextField(text: $text) { Text(verbatim: placeholder) }.keyboardType(keyboard == "number" ? .decimalPad : .default)
+            }
+        }
+        .focused($focused)
+        .textFieldStyle(.roundedBorder)
+        .autocorrectionDisabled(keyboard != "text")
+        .textInputAutocapitalization(keyboard == "text" ? .sentences : .never)
+        .submitLabel(.done)
+        .disabled(node.isDisabled || dispatch == nil)
+        .accessibilityLabel(node.a11y.map { Text(verbatim: $0) } ?? Text(verbatim: placeholder))
+        .onAppear { text = value }
+        // The plugin's value wins while the field isn't being edited.
+        .onChange(of: value) { if !focused { text = value } }
+        .onChange(of: focused) { if !focused, text != value { send("onChange") } }
+        .onChange(of: text) {
+            let max = node.props["maxLength"]?.int ?? 1000
+            if text.count > max { text = String(text.prefix(max)); return }
+            guard focused else { return }
+            pending?.cancel()
+            pending = Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 300_000_000)
+                if !Task.isCancelled { send("onChange") }
+            }
+        }
+        .onSubmit {
+            pending?.cancel()
+            send("onChange")
+            send("onSubmit")
+            // A PIN is handed over once and never kept on screen.
+            if keyboard == "pin" { text = "" }
+        }
+        .toolbar {
+            if focused, keyboard != "text" {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") { pending?.cancel(); send("onChange"); send("onSubmit"); focused = false; if keyboard == "pin" { text = "" } }
+                }
+            }
+        }
+    }
+
+    private func send(_ k: String) {
+        guard let cb = node.props[k]?["$cb"]?.int else { return }
+        dispatch?.send(cb, ["value": .string(text)])
+    }
+}
+
+// MARK: - Modal
+
+/// A host sheet with the node's children. It opens only when `presented` turns true right after a user interaction in
+/// the card (a plugin can't pop sheets on its own); closing it calls `onDismiss`.
+struct PluginModal: View {
+    let node: PluginNode
+    let tree: PluginTree
+    let dispatch: PluginDispatch?
+    @Environment(\.pluginContext) private var ctx
+    @State private var shown = false
+
+    var body: some View {
+        let presented = node.props["presented"]?.bool == true
+        Color.clear.frame(width: 0, height: 0)
+            .onAppear { if presented, ctx.recentInteraction(), dispatch != nil { shown = true } }
+            .onChange(of: presented) {
+                if presented { if ctx.recentInteraction(), dispatch != nil { shown = true } } else { shown = false }
+            }
+            .sheet(isPresented: $shown, onDismiss: {
+                if node.props["presented"]?.bool == true, let cb = node.props["onDismiss"]?["$cb"]?.int { dispatch?.send(cb, [:]) }
+            }) {
+                NavigationStack {
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 12) {
+                            ForEach(node.children, id: \.self) { id in
+                                if let c = tree.node(id) { PluginNodeView(node: c, tree: tree) }
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding()
+                    }
+                    .navigationTitle(Text(verbatim: node.props["title"]?.string ?? ""))
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button { shown = false } label: { Image(systemName: "xmark") }.accessibilityLabel(Text("Close"))
+                        }
+                    }
+                }
+                .presentationDetents([.medium, .large])
+                .environment(\.pluginDispatch, dispatch)
+                .environment(\.pluginContext, ctx)
+            }
+            .accessibilityHidden(true)
+    }
+}

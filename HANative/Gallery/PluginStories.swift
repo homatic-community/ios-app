@@ -6,7 +6,7 @@ import SwiftUI
 /// the consent sheet and Settings → Community extensions.
 @MainActor
 enum PluginStories {
-    static var all: [Story] { cards + screens }
+    static var all: [Story] { cards + primitives + screens }
 
     static let helloConfig: JSON = ["type": "custom:homatic-hello-card", "name": "Homatic",
                                     "sensor": "sensor.nappali_homerseklet", "light": "light.nappali"]
@@ -48,7 +48,139 @@ enum PluginStories {
         plugin("Ismeretlen kártya", ["type": "custom:nincs-ilyen-kartya"], PluginStory { _, store in await store.plugins.refresh(force: true) }),
     ]
 
+    // MARK: - SDK 0.2 primitives and host capabilities (one story-plugin each)
+
+    static func story(_ title: String, _ id: String, config: [String: JSON] = [:], states: [String: JSON] = helloStates,
+                      variants: [(String, [String: JSON])]? = nil, perms: JSON = ["entities": ["fromConfig": true]],
+                      configJSON: JSON? = nil, rowTypes: [String] = [], featureTypes: [String] = [], _ body: String) -> Story {
+        var c = config
+        c["type"] = .string("custom:\(id)-card")
+        return plugin(title, configJSON ?? .object(c), states: states, variants: variants, PluginStory { _, store in
+            var m = manifest(id)
+            if case .object(var o) = m {
+                o["permissions"] = perms
+                if !rowTypes.isEmpty { o["rowTypes"] = .array(rowTypes.map(JSON.string)) }
+                if !featureTypes.isEmpty { o["featureTypes"] = .array(featureTypes.map(JSON.string)) }
+                m = .object(o)
+            }
+            _ = store.plugins.runForTests(manifest: m, bundle: bundle(body))
+        })
+    }
+
+    static let weatherState = st("partlycloudy", ["friendly_name": "Otthon", "temperature": 7.5])
+    static let calendarState = st("off", ["friendly_name": "Család"])
+
+    static let primitives: [Story] = [
+        story("Elrendezés és stílus", "story-layout", """
+            var T = sdk.Text, I = sdk.Icon;
+            return h(sdk.VStack, { spacing: 10, fillWidth: true },
+              h(sdk.ZStack, { align: 'topLeading', height: 64, fillWidth: true, background: '#3366ff', backgroundOpacity: 0.25, cornerRadius: 12 },
+                h(T, { size: 34, weight: 'bold', monospacedDigit: true, padding: 8 }, '21:45'),
+                h(I, { name: 'mdi:weather-night', size: 28, color: 'accent', offsetX: 220, offsetY: 16 })),
+              h(sdk.HStack, { spacing: 8 },
+                h(I, { name: 'phu:bulb-group', size: 22, color: 'warning' }),
+                h(I, { name: 'fapro:unknown-glyph', size: 22 }),
+                h(T, { alignment: 'trailing', fillWidth: true, borderColor: 'error', borderWidth: 2, cornerRadius: 8, padding: 6 }, 'Jobbra igazítva')),
+              h(sdk.ScrollView, { axis: 'horizontal', spacing: 8 },
+                ['Nappali', 'Konyha', 'Háló', 'Fürdő', 'Dolgozó', 'Kert'].map(function (n) {
+                  return h(T, { key: n, padding: 8, background: 'accent', cornerRadius: 10 }, n);
+                })));
+            """),
+        story("Vezérlők", "story-controls", config: ["entity": "input_boolean.tiltas"],
+              variants: [("alap", ["input_boolean.tiltas": st("off")]), ("tiltva", ["input_boolean.tiltas": st("on")])], """
+            var dis = sdk.useEntity(sdk.useConfig().entity).state === 'on';
+            var s = { disabled: dis };
+            return h(sdk.VStack, { spacing: 12, fillWidth: true },
+              h(sdk.Slider, Object.assign({ value: 0.6, onChange: function () {}, onEnd: function () {} }, s)),
+              h(sdk.Slider, Object.assign({ value: 200, min: 0, max: 360, trackStyle: 'hue', thickness: 14, onChange: function () {} }, s)),
+              h(sdk.Slider, Object.assign({ value: 3000, min: 2000, max: 6500, step: 100, trackStyle: 'colorTemperature', thickness: 14 }, s)),
+              h(sdk.Picker, Object.assign({ value: 'heat', style: 'segmented', onChange: function () {},
+                options: [{ value: 'off', label: 'Ki' }, { value: 'heat', label: 'Fűtés' }, { value: 'auto', label: 'Auto' }] }, s)),
+              h(sdk.HStack, { spacing: 8 },
+                h(sdk.DatePicker, Object.assign({ mode: 'time', value: '06:30', onChange: function () {} }, s)),
+                h(sdk.Picker, Object.assign({ value: 'b', onChange: function () {},
+                  options: [{ value: 'a', label: 'Csendes' }, { value: 'b', label: 'Normál', icon: 'mdi:fan' }] }, s))),
+              h(sdk.TextField, Object.assign({ value: '', placeholder: 'Riasztó kód', keyboard: 'pin', onSubmit: function () {} }, s)),
+              h(sdk.Swipe, Object.assign({ onSwipe: function () {}, onPress: function () {}, accessibilityLabel: 'Touchpad', height: 70,
+                  fillWidth: true, background: 'secondary', cornerRadius: 14 }, s),
+                h(sdk.Text, { style: 'caption', padding: 8 }, 'Húzd vagy koppints')),
+              h(sdk.Pressable, Object.assign({ onTapLocation: function () {}, onLongPress: function () {}, accessibilityLabel: 'Alaprajz' }, s),
+                h(sdk.Text, { padding: 8, borderColor: 'accent', borderWidth: 1, cornerRadius: 8 }, 'Koppintható terület')));
+            """),
+        story("Grafika", "story-graphics", """
+            var ring = sdk.arcPath(50, 50, 40, -120, 120);
+            var y = Array.from({ length: 48 }, function (_, i) { return Math.round(20 + 4 * Math.sin(i / 6)) + (i === 20 ? null : 0); });
+            y[20] = null;
+            var bars = Array.from({ length: 12 }, function (_, i) { return (i * 7) % 10 + 1; });
+            return h(sdk.VStack, { spacing: 12, fillWidth: true },
+              h(sdk.HStack, { spacing: 12 },
+                h(sdk.Progress, { kind: 'circular', value: 0.72, color: 'success', thickness: 6, width: 56, height: 56 }),
+                h(sdk.Path, { d: ring, viewBox: '0 0 100 100', stroke: 'accent', strokeWidth: 8, lineCap: 'round', trimEnd: 0.65, width: 70, height: 70 }),
+                h(sdk.Path, { d: 'M5 50 C 30 5, 70 95, 95 50', viewBox: '0 0 100 100', stroke: 'warning', strokeWidth: 3, dash: [6, 4], width: 90, height: 60 })),
+              h(sdk.Progress, { value: 0.45, thickness: 10, segments: [{ from: 0, to: 0.6, color: 'success' }, { from: 0.6, to: 0.85, color: 'warning' }, { from: 0.85, to: 1, color: 'error' }] }),
+              h(sdk.Chart, { series: [{ y: y, name: 'Hőmérséklet' }, { y: y.map(function (v) { return v === null ? null : v - 3; }), kind: 'step', color: '#ff8800' }],
+                thresholds: [{ value: 22, color: 'error', label: 'cél' }], smooth: true, height: 130 }),
+              h(sdk.Chart, { kind: 'bar', series: [{ y: bars, color: 'accent' }], axes: 'x', height: 90 }),
+              h(sdk.Chart, { kind: 'heatStrip', series: [{ y: bars.map(function (v) { return v / 10; }) }],
+                thresholds: [{ value: 0, color: 'success' }, { value: 0.5, color: 'warning' }, { value: 0.8, color: 'error' }], height: 24 }));
+            """),
+        story("Adat hookok", "story-data", config: ["entity": "sensor.nappali_homerseklet", "weather": "weather.otthon", "calendar": "calendar.csalad"],
+              states: ["sensor.nappali_homerseklet": Stories.temp("21.46"), "weather.otthon": weatherState, "calendar.csalad": calendarState],
+              perms: ["entities": ["fromConfig": true, "configKeys": ["entity", "weather", "calendar"], "sensitiveDomains": ["calendar"]], "history": true], """
+            var c = sdk.useConfig();
+            var hist = sdk.useHistory(c.entity, { start: Date.parse('2026-12-01T00:00:00Z'), end: Date.parse('2026-12-01T09:00:00Z'), maxPoints: 120 });
+            var fc = sdk.useForecast(c.weather, 'daily');
+            var cal = sdk.useCalendarEvents(c.calendar, { days: 7 });
+            var pts = hist.data ? hist.data[c.entity] : [];
+            return h(sdk.VStack, { spacing: 10, fillWidth: true },
+              h(sdk.Chart, { kind: 'area', xKind: 'time', series: [{ x: pts.map(function (p) { return p.t; }), y: pts.map(function (p) { return p.v === undefined ? null : p.v; }) }], height: 110 }),
+              h(sdk.HStack, { spacing: 10 }, (fc.forecast || []).slice(0, 5).map(function (f, i) {
+                return h(sdk.VStack, { key: i, align: 'center', spacing: 2 },
+                  h(sdk.Icon, { name: 'mdi:weather-' + (f.condition === 'partlycloudy' ? 'partly-cloudy' : f.condition), size: 18 }),
+                  h(sdk.Text, { style: 'caption', monospacedDigit: true }, Math.round(f.temperature) + '°'));
+              })),
+              (cal.data || []).slice(0, 3).map(function (e, i) {
+                return h(sdk.Text, { key: 'e' + i, style: 'caption', lineLimit: 1 }, (e.allDay ? 'Egész nap' : e.start.slice(11, 16)) + ' · ' + e.summary);
+              }),
+              (hist.error || cal.error || fc.error) ? h(sdk.Text, { color: 'error' }, 'Hiba') : null);
+            """),
+        story("Beágyazott kártya", "story-child", config: ["cards": [["type": "tile", "entity": "light.nappali"]]], """
+            return h(sdk.VStack, { spacing: 8 }, h(sdk.Text, { style: 'headline' }, 'Saját konfigból'), h(sdk.ChildCard, { configPath: 'cards[0]' }),
+              h(sdk.ChildCard, { configPath: 'cards[5]' }));
+            """),
+        story("Kép", "story-image", """
+            return h(sdk.VStack, { spacing: 6 }, h(sdk.Image, { path: '/local/kert.jpg', contentMode: 'fill', height: 120, fillWidth: true, cornerRadius: 12 }),
+              h(sdk.Image, { entity: 'camera.nincs_engedely', height: 40, width: 70 }));
+            """),
+        story("Entitássor és csempe funkció", "story-mount", configJSON: ["type": "vertical-stack", "cards": [
+            ["type": "entities", "title": "Sorok", "entities": ["light.nappali", ["type": "custom:story-row", "label": "Plugin sor"]]],
+            ["type": "tile", "entity": "light.nappali", "features": [["type": "custom:story-feature"]]],
+        ]], rowTypes: ["custom:story-row"], featureTypes: ["custom:story-feature"], """
+            var c = sdk.useConfig(), e = sdk.useEntity(c.entity);
+            return c.type === 'custom:story-row'
+              ? h(sdk.HStack, { spacing: 8 }, h(sdk.Icon, { name: 'mdi:puzzle', color: 'accent' }), h(sdk.Text, null, c.label))
+              : h(sdk.Progress, { value: (e.attributes.brightness || 0) / 255, color: 'on', thickness: 8 });
+            """),
+    ]
+
+    /// A consent request for permissions the signed fixtures don't have (history, domains, calendar, SDK 0.2 profiles).
+    static func consentPreview(_ store: HAStore) {
+        let entry: JSON = ["id": "story-sdk02", "version": "1.0.0", "name": "Otthon áttekintés", "description": "Story plugin",
+                           "author": ["name": "Homatic"], "license": "MIT", "source": "https://homatic.app",
+                           "cardTypes": ["custom:story-sdk02-card"], "sdk": "^0.2.0",
+                           "path": "plugins/story-sdk02/1.0.0/plugin.tgz", "sha256": .string(String(repeating: "a", count: 64)), "size": 1,
+                           "kid": "story", "sig": "story",
+                           "permissions": ["entities": ["fromConfig": true, "sensitiveDomains": ["calendar"],
+                                                        "domains": [["domain": "sensor", "deviceClass": "temperature"]]],
+                                           "history": true, "services": ["alarmo.arm"], "integrations": ["alarmo"]]]
+        guard let e = RegistryEntry(entry) else { return }
+        store.plugins.consent = PluginHost.ConsentRequest(entry: e, kind: .install,
+                                                          cards: [["type": "custom:story-sdk02-card", "entity": "sensor.nappali_homerseklet"]])
+    }
+
     static let screens: [Story] = [
+        plugin("Hozzájárulás – SDK 0.2 jogok", ["type": "custom:story-sdk02-card", "entity": "sensor.nappali_homerseklet"],
+               PluginStory(screen: .consent) { _, store in consentPreview(store) }),
         plugin("Hozzájárulás – új", helloConfig, PluginStory(screen: .consent) { _, store in
             await store.plugins.refresh(force: true)
             store.plugins.detect(config: ["views": [["cards": [helloConfig]]]])
@@ -82,7 +214,7 @@ enum PluginStories {
 
     static func manifest(_ id: String) -> JSON {
         ["id": .string(id), "name": .string(id), "version": "1.0.0", "description": "Story plugin", "author": ["name": "Homatic"],
-         "license": "MIT", "source": "https://homatic.app", "cardTypes": .array([.string("custom:\(id)-card")]), "sdk": "^0.1.0",
+         "license": "MIT", "source": "https://homatic.app", "cardTypes": .array([.string("custom:\(id)-card")]), "sdk": "^0.2.0",
          "permissions": ["entities": ["fromConfig": true]]]
     }
 
@@ -90,6 +222,7 @@ enum PluginStories {
         """
         (function () {
           var h = __homatic.modules["react"].createElement;
+          var R = __homatic.modules["react"];
           var sdk = __homatic.modules["@homatic/sdk"];
           __homatic.define(function Card() { \(body) });
         })();

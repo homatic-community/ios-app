@@ -30,7 +30,18 @@ import Testing
         ("unknown type", [["op": "create", "id": 1, "type": "WebView", "props": [:]]] as [JSON]),
         ("unknown prop", [["op": "create", "id": 1, "type": "Text", "props": ["onClick": ["$cb": 1]]]]),
         ("out of range", [["op": "create", "id": 1, "type": "VStack", "props": ["spacing": 1000]]]),
-        ("bad enum", [["op": "create", "id": 1, "type": "Text", "props": ["color": "#ff0000"]]]),
+        ("bad enum", [["op": "create", "id": 1, "type": "Text", "props": ["style": "huge"]]]),
+        ("bad colour", [["op": "create", "id": 1, "type": "Text", "props": ["color": "#ff00"]]]),
+        ("colour extra elsewhere", [["op": "create", "id": 1, "type": "Text", "props": ["color": "none"]]]),
+        ("bad data shape", [["op": "create", "id": 1, "type": "Picker", "props": ["options": [["value": "a"]]]]]),
+        ("too many chart points", [["op": "create", "id": 1, "type": "Chart",
+                                    "props": ["series": .array((0..<3).map { _ in ["y": .array((0..<700).map { .number(Double($0)) })] })]]]),
+        ("path command outside the subset", [["op": "create", "id": 1, "type": "Path", "props": ["d": "M0 0 S 1 1"]]]),
+        ("config path escape", [["op": "create", "id": 1, "type": "ChildCard", "props": ["configPath": "../secrets"]]]),
+        ("image outside /local", [["op": "create", "id": 1, "type": "Image", "props": ["path": "/local/../x"]]]),
+        ("children of Slider", [["op": "create", "id": 1, "type": "Slider", "props": [:]],
+                                ["op": "create", "id": 2, "type": "Icon", "props": [:]],
+                                ["op": "append", "parent": 1, "child": 2]]),
         ("wrong type", [["op": "create", "id": 1, "type": "Toggle", "props": ["value": "yes"]]]),
         ("bad callback", [["op": "create", "id": 1, "type": "Button", "props": ["onPress": ["$cb": "x"]]]]),
         ("text outside Text", [["op": "create", "id": 1, "type": "VStack", "props": [:]],
@@ -81,8 +92,53 @@ import Testing
     @Test func schemaMatchesTheSDK() {
         let s = PrimitiveSchema.bundled
         #expect(s.protocolVersion == 1)
-        #expect(Set(s.primitives.keys) == ["VStack", "HStack", "Text", "Icon", "Button", "Toggle", "Spacer"])
+        #expect(Set(s.primitives.keys) == ["VStack", "HStack", "Text", "Icon", "Button", "Toggle", "Spacer", "ZStack", "ScrollView",
+                                           "Pressable", "Swipe", "Slider", "Picker", "DatePicker", "TextField", "Progress", "Path",
+                                           "Chart", "Image", "Modal", "ChildCard"])
         #expect(s.limits.watchdogMs == 250)
+        #expect(s.limits.maxChartPoints == 2000 && s.limits.maxPathBytes == 8192 && s.limits.maxImageBytes == 2_097_152)
+        #expect(s.colorTokens.contains("accent"))
+    }
+
+    /// `fixtures/schema-parity.json` (scripts/gen-schema-parity.mjs) holds props run through @homatic/testing's
+    /// `checkProps`; the app must accept and reject exactly the same.
+    @Test func schemaParityWithTheSDK() throws {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("fixtures/schema-parity.json")
+        let j = try JSON.from(data: Data(contentsOf: url))
+        let vectors = try #require(j["vectors"]?.array)
+        #expect(vectors.count > 50)
+        for v in vectors {
+            let type = v["type"]?.string ?? "", props = v["props"]?.object ?? [:]
+            let why = PrimitiveSchema.bundled.check(type: type, props: props)
+            #expect((why == nil) == (v["ok"]?.bool == true), "\(type): app says \(why ?? "ok"), SDK says \(v["why"]?.string ?? "ok")")
+        }
+    }
+
+    @Test func dataPropsSkipTheSizeLimitAndKeepTheirText() throws {
+        let t = PluginTree()
+        let d = "M0 0" + String(repeating: "L1 1", count: 1500)
+        try t.apply([create(1, "Path", ["d": .string(d)]), append(0, 1)])
+        #expect(t.node(1)?.props["d"]?.string == d) // not cut to maxTextLength
+    }
+
+    @Test func svgPathSubset() {
+        let p = SVGPath.parse("M10 10 h 20 v20 H10 Z m 40 0 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0 C1 2 3 4 5 6 q 1 1 2 2 L-1.5e1,.5")
+        let b = p.boundingRect
+        #expect(b.minX < 0 && b.maxX >= 70 && b.minY < 10, "\(b)")
+        #expect(SVGPath.parse("M0 0 L 10").boundingRect.width == 0) // stops at the malformed token
+        #expect(SVGPath.parse("").isEmpty)
+    }
+
+    @Test func childCardConfigPath() {
+        let cfg: JSON = ["type": "custom:x", "cards": [["type": "tile", "entity": "light.a"], ["no": "type"]],
+                         "card": ["type": "entities"], "__proto__": ["type": "tile"]]
+        #expect(PluginConfigPath.card(cfg, path: "cards[0]")?["entity"] == "light.a")
+        #expect(PluginConfigPath.card(cfg, path: "card")?["type"] == "entities")
+        #expect(PluginConfigPath.card(cfg, path: "cards[1]") == nil) // no type: not a card
+        #expect(PluginConfigPath.card(cfg, path: "cards[5]") == nil)
+        #expect(PluginConfigPath.card(cfg, path: "__proto__") == nil)
+        #expect(PluginConfigPath.card(cfg, path: "cards.0") == nil)
     }
 
     @Test func runtimeIsThePinnedOne() throws {

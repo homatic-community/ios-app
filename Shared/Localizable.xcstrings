@@ -7130,6 +7130,86 @@
           }
         }
       }
+    },
+    "See past values of these entities" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Láthatja ezeknek az entitásoknak a korábbi értékeit"
+          }
+        }
+      }
+    },
+    "History, statistics and logbook" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Előzmények, statisztikák és napló"
+          }
+        }
+      }
+    },
+    "See every %@ entity" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Láthat minden %@ entitást"
+          }
+        }
+      }
+    },
+    "See the events of calendars named in the card" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Láthatja a kártyán megadott naptárak eseményeit"
+          }
+        }
+      }
+    },
+    "%@ and %lld more" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ és még %2$lld"
+          }
+        }
+      }
+    },
+    "Read the alarm's arm modes and code settings, and arm or disarm it with the code you type." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Olvashatja a riasztó élesítési módjait és kódbeállításait, és a beírt kóddal élesítheti vagy hatástalaníthatja."
+          }
+        }
+      }
+    },
+    "Ask Zigbee2MQTT for the Zigbee network map (devices, links and signal quality)." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lekérheti a Zigbee2MQTT-től a Zigbee-hálózat térképét (eszközök, kapcsolatok és jelminőség)."
+          }
+        }
+      }
+    },
+    "Read the vacuum map's calibration and rooms, and start room, zone or spot cleaning." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Olvashatja a porszívótérkép kalibrációját és helyiségeit, és indíthat helyiség-, zóna- vagy pontszerű takarítást."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

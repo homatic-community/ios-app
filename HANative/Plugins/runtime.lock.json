@@ -1,6 +1,6 @@
 {
   "$comment": "Pinned runtime prelude. Changing this is a reviewed app change (scripts/sync-runtime.mjs).",
-  "version": "v0.1.2",
-  "runtimeSha256": "27e43a87c3798ad2461913fcb122c4c18619fab62ca70138fa581d062241bfdf",
-  "primitivesSha256": "004077028a41c22ad24e34d5edad8fd61a30a20597a3891cf61f21b7cf063ab2"
+  "version": "v0.2.0",
+  "runtimeSha256": "7c5e794cad8eec7b8d2e48452e853375242aebc13ebde4c16870ba4e2253fcfe",
+  "primitivesSha256": "32e2bf262c5dd7a96f0dd43689a129fb0b936d706b0df3431700dbfed0205477"
 }

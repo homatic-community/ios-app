@@ -26,6 +26,20 @@
     "maxRequestBytes": 16384,
     "maxBundleBytes": 262144,
     "maxPackageBytes": 1048576,
+    "maxHistoryDays": 31,
+    "maxHistoryEntities": 16,
+    "maxHistoryPoints": 1000,
+    "maxStatisticsRows": 1000,
+    "maxLogbookEntries": 500,
+    "maxCalendarDays": 62,
+    "maxCalendarEvents": 500,
+    "maxChartPoints": 2000,
+    "maxChartSeries": 8,
+    "maxChartBytes": 98304,
+    "maxPathBytes": 8192,
+    "maxPickerOptions": 50,
+    "maxImageBytes": 2097152,
+    "minNowIntervalMs": 1000,
     "watchdogMs": 250
   },
   "primitives": {
@@ -59,25 +73,78 @@
           "description": "Inner padding on all sides, in points."
         },
         "background": {
-          "type": "string",
-          "enum": [
-            "none",
-            "primary",
-            "secondary",
-            "accent",
-            "on",
-            "off",
-            "success",
-            "warning",
-            "error"
+          "x-kind": "color",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color"
+            },
+            {
+              "type": "string",
+              "enum": [
+                "none"
+              ]
+            }
           ],
-          "description": "Background fill (a theme colour token, drawn at low opacity)."
+          "description": "Background fill, drawn at `backgroundOpacity`."
+        },
+        "backgroundOpacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Opacity of the background fill (default 0.15)."
         },
         "cornerRadius": {
           "type": "number",
           "minimum": 0,
           "maximum": 24,
-          "description": "Corner radius of the background, in points."
+          "description": "Corner radius of the background and border, in points."
+        },
+        "borderColor": {
+          "x-kind": "color",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color"
+            }
+          ],
+          "description": "Border colour (needs `borderWidth`)."
+        },
+        "borderWidth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 8,
+          "description": "Border width, in points."
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Fixed width, in points."
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Fixed height, in points."
+        },
+        "fillWidth": {
+          "type": "boolean",
+          "description": "Take all the width offered."
+        },
+        "fillHeight": {
+          "type": "boolean",
+          "description": "Take all the height offered."
+        },
+        "offsetX": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000,
+          "description": "Horizontal shift in points (doesn't affect layout; e.g. inside a ZStack)."
+        },
+        "offsetY": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000,
+          "description": "Vertical shift in points (doesn't affect layout)."
         },
         "opacity": {
           "type": "number",
@@ -117,25 +184,78 @@
           "description": "Inner padding on all sides, in points."
         },
         "background": {
-          "type": "string",
-          "enum": [
-            "none",
-            "primary",
-            "secondary",
-            "accent",
-            "on",
-            "off",
-            "success",
-            "warning",
-            "error"
+          "x-kind": "color",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color"
+            },
+            {
+              "type": "string",
+              "enum": [
+                "none"
+              ]
+            }
           ],
-          "description": "Background fill (a theme colour token, drawn at low opacity)."
+          "description": "Background fill, drawn at `backgroundOpacity`."
+        },
+        "backgroundOpacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Opacity of the background fill (default 0.15)."
         },
         "cornerRadius": {
           "type": "number",
           "minimum": 0,
           "maximum": 24,
-          "description": "Corner radius of the background, in points."
+          "description": "Corner radius of the background and border, in points."
+        },
+        "borderColor": {
+          "x-kind": "color",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color"
+            }
+          ],
+          "description": "Border colour (needs `borderWidth`)."
+        },
+        "borderWidth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 8,
+          "description": "Border width, in points."
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Fixed width, in points."
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Fixed height, in points."
+        },
+        "fillWidth": {
+          "type": "boolean",
+          "description": "Take all the width offered."
+        },
+        "fillHeight": {
+          "type": "boolean",
+          "description": "Take all the height offered."
+        },
+        "offsetX": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000,
+          "description": "Horizontal shift in points (doesn't affect layout; e.g. inside a ZStack)."
+        },
+        "offsetY": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000,
+          "description": "Vertical shift in points (doesn't affect layout)."
         },
         "opacity": {
           "type": "number",
@@ -164,6 +284,12 @@
           ],
           "description": "Type style (Dynamic Type)."
         },
+        "size": {
+          "type": "number",
+          "minimum": 8,
+          "maximum": 96,
+          "description": "Point size (overrides the style's size, still scales with Dynamic Type)."
+        },
         "weight": {
           "type": "string",
           "enum": [
@@ -174,19 +300,27 @@
           ],
           "description": "Font weight."
         },
-        "color": {
+        "monospacedDigit": {
+          "type": "boolean",
+          "description": "Fixed-width digits (counters, clocks)."
+        },
+        "alignment": {
           "type": "string",
           "enum": [
-            "primary",
-            "secondary",
-            "accent",
-            "on",
-            "off",
-            "success",
-            "warning",
-            "error"
+            "leading",
+            "center",
+            "trailing"
           ],
-          "description": "Text colour token."
+          "description": "Alignment of multi-line text."
+        },
+        "color": {
+          "x-kind": "color",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color"
+            }
+          ],
+          "description": "Text colour."
         },
         "lineLimit": {
           "type": "number",
@@ -201,25 +335,78 @@
           "description": "Inner padding on all sides, in points."
         },
         "background": {
-          "type": "string",
-          "enum": [
-            "none",
-            "primary",
-            "secondary",
-            "accent",
-            "on",
-            "off",
-            "success",
-            "warning",
-            "error"
+          "x-kind": "color",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color"
+            },
+            {
+              "type": "string",
+              "enum": [
+                "none"
+              ]
+            }
           ],
-          "description": "Background fill (a theme colour token, drawn at low opacity)."
+          "description": "Background fill, drawn at `backgroundOpacity`."
+        },
+        "backgroundOpacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Opacity of the background fill (default 0.15)."
         },
         "cornerRadius": {
           "type": "number",
           "minimum": 0,
           "maximum": 24,
-          "description": "Corner radius of the background, in points."
+          "description": "Corner radius of the background and border, in points."
+        },
+        "borderColor": {
+          "x-kind": "color",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color"
+            }
+          ],
+          "description": "Border colour (needs `borderWidth`)."
+        },
+        "borderWidth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 8,
+          "description": "Border width, in points."
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Fixed width, in points."
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Fixed height, in points."
+        },
+        "fillWidth": {
+          "type": "boolean",
+          "description": "Take all the width offered."
+        },
+        "fillHeight": {
+          "type": "boolean",
+          "description": "Take all the height offered."
+        },
+        "offsetX": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000,
+          "description": "Horizontal shift in points (doesn't affect layout; e.g. inside a ZStack)."
+        },
+        "offsetY": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000,
+          "description": "Vertical shift in points (doesn't affect layout)."
         },
         "opacity": {
           "type": "number",
@@ -230,7 +417,7 @@
       }
     },
     "Icon": {
-      "description": "A Material Design Icon (`mdi:*`) drawn with the app's SF Symbol mapping.",
+      "description": "An icon by `prefix:name`. `mdi:*` uses the app's SF Symbol mapping; other sets (`phu:`, `fapro:`, …) draw from the host's icon sets, with a fallback glyph when unknown.",
       "x-status": "stable",
       "x-since": "0.1",
       "x-children": "none",
@@ -249,18 +436,13 @@
           "description": "Point size."
         },
         "color": {
-          "type": "string",
-          "enum": [
-            "primary",
-            "secondary",
-            "accent",
-            "on",
-            "off",
-            "success",
-            "warning",
-            "error"
+          "x-kind": "color",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color"
+            }
           ],
-          "description": "Icon colour token."
+          "description": "Icon colour."
         },
         "padding": {
           "type": "number",
@@ -269,25 +451,78 @@
           "description": "Inner padding on all sides, in points."
         },
         "background": {
-          "type": "string",
-          "enum": [
-            "none",
-            "primary",
-            "secondary",
-            "accent",
-            "on",
-            "off",
-            "success",
-            "warning",
-            "error"
+          "x-kind": "color",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color"
+            },
+            {
+              "type": "string",
+              "enum": [
+                "none"
+              ]
+            }
           ],
-          "description": "Background fill (a theme colour token, drawn at low opacity)."
+          "description": "Background fill, drawn at `backgroundOpacity`."
+        },
+        "backgroundOpacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Opacity of the background fill (default 0.15)."
         },
         "cornerRadius": {
           "type": "number",
           "minimum": 0,
           "maximum": 24,
-          "description": "Corner radius of the background, in points."
+          "description": "Corner radius of the background and border, in points."
+        },
+        "borderColor": {
+          "x-kind": "color",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color"
+            }
+          ],
+          "description": "Border colour (needs `borderWidth`)."
+        },
+        "borderWidth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 8,
+          "description": "Border width, in points."
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Fixed width, in points."
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Fixed height, in points."
+        },
+        "fillWidth": {
+          "type": "boolean",
+          "description": "Take all the width offered."
+        },
+        "fillHeight": {
+          "type": "boolean",
+          "description": "Take all the height offered."
+        },
+        "offsetX": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000,
+          "description": "Horizontal shift in points (doesn't affect layout; e.g. inside a ZStack)."
+        },
+        "offsetY": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000,
+          "description": "Vertical shift in points (doesn't affect layout)."
         },
         "opacity": {
           "type": "number",
@@ -335,25 +570,78 @@
           "description": "Inner padding on all sides, in points."
         },
         "background": {
-          "type": "string",
-          "enum": [
-            "none",
-            "primary",
-            "secondary",
-            "accent",
-            "on",
-            "off",
-            "success",
-            "warning",
-            "error"
+          "x-kind": "color",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color"
+            },
+            {
+              "type": "string",
+              "enum": [
+                "none"
+              ]
+            }
           ],
-          "description": "Background fill (a theme colour token, drawn at low opacity)."
+          "description": "Background fill, drawn at `backgroundOpacity`."
+        },
+        "backgroundOpacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Opacity of the background fill (default 0.15)."
         },
         "cornerRadius": {
           "type": "number",
           "minimum": 0,
           "maximum": 24,
-          "description": "Corner radius of the background, in points."
+          "description": "Corner radius of the background and border, in points."
+        },
+        "borderColor": {
+          "x-kind": "color",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color"
+            }
+          ],
+          "description": "Border colour (needs `borderWidth`)."
+        },
+        "borderWidth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 8,
+          "description": "Border width, in points."
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Fixed width, in points."
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Fixed height, in points."
+        },
+        "fillWidth": {
+          "type": "boolean",
+          "description": "Take all the width offered."
+        },
+        "fillHeight": {
+          "type": "boolean",
+          "description": "Take all the height offered."
+        },
+        "offsetX": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000,
+          "description": "Horizontal shift in points (doesn't affect layout; e.g. inside a ZStack)."
+        },
+        "offsetY": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000,
+          "description": "Vertical shift in points (doesn't affect layout)."
         },
         "opacity": {
           "type": "number",
@@ -396,25 +684,78 @@
           "description": "Inner padding on all sides, in points."
         },
         "background": {
-          "type": "string",
-          "enum": [
-            "none",
-            "primary",
-            "secondary",
-            "accent",
-            "on",
-            "off",
-            "success",
-            "warning",
-            "error"
+          "x-kind": "color",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color"
+            },
+            {
+              "type": "string",
+              "enum": [
+                "none"
+              ]
+            }
           ],
-          "description": "Background fill (a theme colour token, drawn at low opacity)."
+          "description": "Background fill, drawn at `backgroundOpacity`."
+        },
+        "backgroundOpacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Opacity of the background fill (default 0.15)."
         },
         "cornerRadius": {
           "type": "number",
           "minimum": 0,
           "maximum": 24,
-          "description": "Corner radius of the background, in points."
+          "description": "Corner radius of the background and border, in points."
+        },
+        "borderColor": {
+          "x-kind": "color",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color"
+            }
+          ],
+          "description": "Border colour (needs `borderWidth`)."
+        },
+        "borderWidth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 8,
+          "description": "Border width, in points."
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Fixed width, in points."
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Fixed height, in points."
+        },
+        "fillWidth": {
+          "type": "boolean",
+          "description": "Take all the width offered."
+        },
+        "fillHeight": {
+          "type": "boolean",
+          "description": "Take all the height offered."
+        },
+        "offsetX": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000,
+          "description": "Horizontal shift in points (doesn't affect layout; e.g. inside a ZStack)."
+        },
+        "offsetY": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000,
+          "description": "Vertical shift in points (doesn't affect layout)."
         },
         "opacity": {
           "type": "number",
@@ -439,19 +780,1972 @@
           "description": "Minimum length, in points."
         }
       }
+    },
+    "ZStack": {
+      "description": "Layers children on top of each other (first child at the back). Shift a child with its `offsetX`/`offsetY`.",
+      "x-status": "experimental",
+      "x-since": "0.2",
+      "x-children": "nodes",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "align": {
+          "type": "string",
+          "enum": [
+            "topLeading",
+            "top",
+            "topTrailing",
+            "leading",
+            "center",
+            "trailing",
+            "bottomLeading",
+            "bottom",
+            "bottomTrailing"
+          ],
+          "description": "Where children sit inside the stack."
+        },
+        "padding": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 32,
+          "description": "Inner padding on all sides, in points."
+        },
+        "background": {
+          "x-kind": "color",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color"
+            },
+            {
+              "type": "string",
+              "enum": [
+                "none"
+              ]
+            }
+          ],
+          "description": "Background fill, drawn at `backgroundOpacity`."
+        },
+        "backgroundOpacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Opacity of the background fill (default 0.15)."
+        },
+        "cornerRadius": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 24,
+          "description": "Corner radius of the background and border, in points."
+        },
+        "borderColor": {
+          "x-kind": "color",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color"
+            }
+          ],
+          "description": "Border colour (needs `borderWidth`)."
+        },
+        "borderWidth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 8,
+          "description": "Border width, in points."
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Fixed width, in points."
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Fixed height, in points."
+        },
+        "fillWidth": {
+          "type": "boolean",
+          "description": "Take all the width offered."
+        },
+        "fillHeight": {
+          "type": "boolean",
+          "description": "Take all the height offered."
+        },
+        "offsetX": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000,
+          "description": "Horizontal shift in points (doesn't affect layout; e.g. inside a ZStack)."
+        },
+        "offsetY": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000,
+          "description": "Vertical shift in points (doesn't affect layout)."
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Opacity of the whole element."
+        }
+      }
+    },
+    "ScrollView": {
+      "description": "Scrolling content; children are stacked along `axis`.",
+      "x-status": "experimental",
+      "x-since": "0.2",
+      "x-children": "nodes",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "axis": {
+          "type": "string",
+          "enum": [
+            "vertical",
+            "horizontal"
+          ],
+          "description": "Scroll direction (default vertical)."
+        },
+        "spacing": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 64,
+          "description": "Gap between children, in points."
+        },
+        "maxHeight": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2000,
+          "description": "Height cap, in points; content scrolls beyond it."
+        },
+        "showsIndicators": {
+          "type": "boolean",
+          "description": "Show scroll indicators."
+        },
+        "padding": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 32,
+          "description": "Inner padding on all sides, in points."
+        },
+        "background": {
+          "x-kind": "color",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color"
+            },
+            {
+              "type": "string",
+              "enum": [
+                "none"
+              ]
+            }
+          ],
+          "description": "Background fill, drawn at `backgroundOpacity`."
+        },
+        "backgroundOpacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Opacity of the background fill (default 0.15)."
+        },
+        "cornerRadius": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 24,
+          "description": "Corner radius of the background and border, in points."
+        },
+        "borderColor": {
+          "x-kind": "color",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color"
+            }
+          ],
+          "description": "Border colour (needs `borderWidth`)."
+        },
+        "borderWidth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 8,
+          "description": "Border width, in points."
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Fixed width, in points."
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Fixed height, in points."
+        },
+        "fillWidth": {
+          "type": "boolean",
+          "description": "Take all the width offered."
+        },
+        "fillHeight": {
+          "type": "boolean",
+          "description": "Take all the height offered."
+        },
+        "offsetX": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000,
+          "description": "Horizontal shift in points (doesn't affect layout; e.g. inside a ZStack)."
+        },
+        "offsetY": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000,
+          "description": "Vertical shift in points (doesn't affect layout)."
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Opacity of the whole element."
+        }
+      }
+    },
+    "Pressable": {
+      "description": "Makes its children tappable. `onTapLocation` reports where, relative to its own frame (0–1).",
+      "x-status": "experimental",
+      "x-since": "0.2",
+      "x-children": "nodes",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "onPress": {
+          "$ref": "#/$defs/callback",
+          "x-payload": "{}",
+          "description": "Called on tap."
+        },
+        "onLongPress": {
+          "$ref": "#/$defs/callback",
+          "x-payload": "{}",
+          "description": "Called on a long press."
+        },
+        "onDoubleTap": {
+          "$ref": "#/$defs/callback",
+          "x-payload": "{}",
+          "description": "Called on a double tap (delays `onPress` while set)."
+        },
+        "onTapLocation": {
+          "$ref": "#/$defs/callback",
+          "x-payload": "{ x: number; y: number }",
+          "description": "Called on tap with the point, 0–1 from the top-left corner (maps, floor plans)."
+        },
+        "disabled": {
+          "type": "boolean",
+          "description": "Greys the control out and ignores input."
+        },
+        "accessibilityLabel": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "VoiceOver label."
+        },
+        "padding": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 32,
+          "description": "Inner padding on all sides, in points."
+        },
+        "background": {
+          "x-kind": "color",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color"
+            },
+            {
+              "type": "string",
+              "enum": [
+                "none"
+              ]
+            }
+          ],
+          "description": "Background fill, drawn at `backgroundOpacity`."
+        },
+        "backgroundOpacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Opacity of the background fill (default 0.15)."
+        },
+        "cornerRadius": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 24,
+          "description": "Corner radius of the background and border, in points."
+        },
+        "borderColor": {
+          "x-kind": "color",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color"
+            }
+          ],
+          "description": "Border colour (needs `borderWidth`)."
+        },
+        "borderWidth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 8,
+          "description": "Border width, in points."
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Fixed width, in points."
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Fixed height, in points."
+        },
+        "fillWidth": {
+          "type": "boolean",
+          "description": "Take all the width offered."
+        },
+        "fillHeight": {
+          "type": "boolean",
+          "description": "Take all the height offered."
+        },
+        "offsetX": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000,
+          "description": "Horizontal shift in points (doesn't affect layout; e.g. inside a ZStack)."
+        },
+        "offsetY": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000,
+          "description": "Vertical shift in points (doesn't affect layout)."
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Opacity of the whole element."
+        }
+      }
+    },
+    "Swipe": {
+      "description": "Reports directional swipes over its children (touchpads, remotes).",
+      "x-status": "experimental",
+      "x-since": "0.2",
+      "x-children": "nodes",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "onSwipe": {
+          "$ref": "#/$defs/callback",
+          "x-payload": "{ direction: \"up\" | \"down\" | \"left\" | \"right\" }",
+          "description": "Called once per swipe."
+        },
+        "onPress": {
+          "$ref": "#/$defs/callback",
+          "x-payload": "{}",
+          "description": "Called on a tap (e.g. touchpad select)."
+        },
+        "disabled": {
+          "type": "boolean",
+          "description": "Greys the control out and ignores input."
+        },
+        "accessibilityLabel": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "VoiceOver label."
+        },
+        "padding": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 32,
+          "description": "Inner padding on all sides, in points."
+        },
+        "background": {
+          "x-kind": "color",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color"
+            },
+            {
+              "type": "string",
+              "enum": [
+                "none"
+              ]
+            }
+          ],
+          "description": "Background fill, drawn at `backgroundOpacity`."
+        },
+        "backgroundOpacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Opacity of the background fill (default 0.15)."
+        },
+        "cornerRadius": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 24,
+          "description": "Corner radius of the background and border, in points."
+        },
+        "borderColor": {
+          "x-kind": "color",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color"
+            }
+          ],
+          "description": "Border colour (needs `borderWidth`)."
+        },
+        "borderWidth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 8,
+          "description": "Border width, in points."
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Fixed width, in points."
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Fixed height, in points."
+        },
+        "fillWidth": {
+          "type": "boolean",
+          "description": "Take all the width offered."
+        },
+        "fillHeight": {
+          "type": "boolean",
+          "description": "Take all the height offered."
+        },
+        "offsetX": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000,
+          "description": "Horizontal shift in points (doesn't affect layout; e.g. inside a ZStack)."
+        },
+        "offsetY": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000,
+          "description": "Vertical shift in points (doesn't affect layout)."
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Opacity of the whole element."
+        }
+      }
+    },
+    "Slider": {
+      "description": "A native-owned slider: the host moves it under the finger, calls `onChange` throttled while dragging and `onEnd` on release. Pass the new `value` back.",
+      "x-status": "experimental",
+      "x-since": "0.2",
+      "x-children": "none",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "type": "number",
+          "minimum": -1000000,
+          "maximum": 1000000,
+          "description": "Current value."
+        },
+        "min": {
+          "type": "number",
+          "minimum": -1000000,
+          "maximum": 1000000,
+          "description": "Lower bound (default 0)."
+        },
+        "max": {
+          "type": "number",
+          "minimum": -1000000,
+          "maximum": 1000000,
+          "description": "Upper bound (default 1)."
+        },
+        "step": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000,
+          "description": "Step; 0 = continuous."
+        },
+        "onChange": {
+          "$ref": "#/$defs/callback",
+          "x-payload": "{ value: number }",
+          "description": "Called while dragging (throttled by the host)."
+        },
+        "onEnd": {
+          "$ref": "#/$defs/callback",
+          "x-payload": "{ value: number }",
+          "description": "Called once on release with the final value."
+        },
+        "orientation": {
+          "type": "string",
+          "enum": [
+            "horizontal",
+            "vertical"
+          ],
+          "description": "Direction (default horizontal)."
+        },
+        "color": {
+          "x-kind": "color",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color"
+            }
+          ],
+          "description": "Fill colour of the active track."
+        },
+        "trackStyle": {
+          "type": "string",
+          "enum": [
+            "plain",
+            "colorTemperature",
+            "hue",
+            "brightness",
+            "gradient"
+          ],
+          "description": "Track drawing: plain, a light preset, or `gradient`."
+        },
+        "gradient": {
+          "x-kind": "data",
+          "x-maxBytes": 512,
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/color"
+          },
+          "description": "Colours of the `gradient` track, start to end."
+        },
+        "thickness": {
+          "type": "number",
+          "minimum": 2,
+          "maximum": 64,
+          "description": "Track thickness, in points (tall sliders as in bubble-card)."
+        },
+        "disabled": {
+          "type": "boolean",
+          "description": "Greys the control out and ignores input."
+        },
+        "accessibilityLabel": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "VoiceOver label."
+        },
+        "padding": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 32,
+          "description": "Inner padding on all sides, in points."
+        },
+        "background": {
+          "x-kind": "color",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color"
+            },
+            {
+              "type": "string",
+              "enum": [
+                "none"
+              ]
+            }
+          ],
+          "description": "Background fill, drawn at `backgroundOpacity`."
+        },
+        "backgroundOpacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Opacity of the background fill (default 0.15)."
+        },
+        "cornerRadius": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 24,
+          "description": "Corner radius of the background and border, in points."
+        },
+        "borderColor": {
+          "x-kind": "color",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color"
+            }
+          ],
+          "description": "Border colour (needs `borderWidth`)."
+        },
+        "borderWidth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 8,
+          "description": "Border width, in points."
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Fixed width, in points."
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Fixed height, in points."
+        },
+        "fillWidth": {
+          "type": "boolean",
+          "description": "Take all the width offered."
+        },
+        "fillHeight": {
+          "type": "boolean",
+          "description": "Take all the height offered."
+        },
+        "offsetX": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000,
+          "description": "Horizontal shift in points (doesn't affect layout; e.g. inside a ZStack)."
+        },
+        "offsetY": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000,
+          "description": "Vertical shift in points (doesn't affect layout)."
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Opacity of the whole element."
+        }
+      }
+    },
+    "Picker": {
+      "description": "Choose one of `options`. The host shows the pick immediately and calls `onChange`; pass the new `value` back.",
+      "x-status": "experimental",
+      "x-since": "0.2",
+      "x-children": "none",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "The selected option's value."
+        },
+        "options": {
+          "x-kind": "data",
+          "x-maxBytes": 8192,
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "value": {
+                "type": "string",
+                "maxLength": 64
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 64
+              },
+              "icon": {
+                "type": "string",
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "value",
+              "label"
+            ]
+          },
+          "description": "The options, at most 50."
+        },
+        "style": {
+          "type": "string",
+          "enum": [
+            "menu",
+            "segmented",
+            "wheel"
+          ],
+          "description": "Presentation (default menu)."
+        },
+        "onChange": {
+          "$ref": "#/$defs/callback",
+          "x-payload": "{ value: string }",
+          "description": "Called with the picked value."
+        },
+        "disabled": {
+          "type": "boolean",
+          "description": "Greys the control out and ignores input."
+        },
+        "accessibilityLabel": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "VoiceOver label."
+        },
+        "padding": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 32,
+          "description": "Inner padding on all sides, in points."
+        },
+        "background": {
+          "x-kind": "color",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color"
+            },
+            {
+              "type": "string",
+              "enum": [
+                "none"
+              ]
+            }
+          ],
+          "description": "Background fill, drawn at `backgroundOpacity`."
+        },
+        "backgroundOpacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Opacity of the background fill (default 0.15)."
+        },
+        "cornerRadius": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 24,
+          "description": "Corner radius of the background and border, in points."
+        },
+        "borderColor": {
+          "x-kind": "color",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color"
+            }
+          ],
+          "description": "Border colour (needs `borderWidth`)."
+        },
+        "borderWidth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 8,
+          "description": "Border width, in points."
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Fixed width, in points."
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Fixed height, in points."
+        },
+        "fillWidth": {
+          "type": "boolean",
+          "description": "Take all the width offered."
+        },
+        "fillHeight": {
+          "type": "boolean",
+          "description": "Take all the height offered."
+        },
+        "offsetX": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000,
+          "description": "Horizontal shift in points (doesn't affect layout; e.g. inside a ZStack)."
+        },
+        "offsetY": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000,
+          "description": "Vertical shift in points (doesn't affect layout)."
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Opacity of the whole element."
+        }
+      }
+    },
+    "DatePicker": {
+      "description": "Date/time input. Values are local wall-clock strings: `HH:MM`, `YYYY-MM-DD` or `YYYY-MM-DDTHH:MM`, by `mode`.",
+      "x-status": "experimental",
+      "x-since": "0.2",
+      "x-children": "none",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "time",
+            "date",
+            "datetime"
+          ],
+          "description": "What is picked (default datetime)."
+        },
+        "value": {
+          "type": "string",
+          "maxLength": 19,
+          "pattern": "^([0-9]{4}-[0-9]{2}-[0-9]{2})?(T?[0-9]{2}:[0-9]{2}(:[0-9]{2})?)?$",
+          "description": "Current value."
+        },
+        "onChange": {
+          "$ref": "#/$defs/callback",
+          "x-payload": "{ value: string }",
+          "description": "Called with the new value (same format)."
+        },
+        "style": {
+          "type": "string",
+          "enum": [
+            "compact",
+            "wheel",
+            "graphical"
+          ],
+          "description": "Presentation (default compact)."
+        },
+        "disabled": {
+          "type": "boolean",
+          "description": "Greys the control out and ignores input."
+        },
+        "accessibilityLabel": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "VoiceOver label."
+        },
+        "padding": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 32,
+          "description": "Inner padding on all sides, in points."
+        },
+        "background": {
+          "x-kind": "color",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color"
+            },
+            {
+              "type": "string",
+              "enum": [
+                "none"
+              ]
+            }
+          ],
+          "description": "Background fill, drawn at `backgroundOpacity`."
+        },
+        "backgroundOpacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Opacity of the background fill (default 0.15)."
+        },
+        "cornerRadius": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 24,
+          "description": "Corner radius of the background and border, in points."
+        },
+        "borderColor": {
+          "x-kind": "color",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color"
+            }
+          ],
+          "description": "Border colour (needs `borderWidth`)."
+        },
+        "borderWidth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 8,
+          "description": "Border width, in points."
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Fixed width, in points."
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Fixed height, in points."
+        },
+        "fillWidth": {
+          "type": "boolean",
+          "description": "Take all the width offered."
+        },
+        "fillHeight": {
+          "type": "boolean",
+          "description": "Take all the height offered."
+        },
+        "offsetX": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000,
+          "description": "Horizontal shift in points (doesn't affect layout; e.g. inside a ZStack)."
+        },
+        "offsetY": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000,
+          "description": "Vertical shift in points (doesn't affect layout)."
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Opacity of the whole element."
+        }
+      }
+    },
+    "TextField": {
+      "description": "Native text input. `pin` is a secure number pad (alarm codes): the text never shows.",
+      "x-status": "experimental",
+      "x-since": "0.2",
+      "x-children": "none",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Current text."
+        },
+        "placeholder": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Shown while empty."
+        },
+        "keyboard": {
+          "type": "string",
+          "enum": [
+            "text",
+            "number",
+            "pin"
+          ],
+          "description": "Keyboard (default text)."
+        },
+        "maxLength": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 1000,
+          "description": "Maximum characters."
+        },
+        "onChange": {
+          "$ref": "#/$defs/callback",
+          "x-payload": "{ value: string }",
+          "description": "Called as the text changes (throttled)."
+        },
+        "onSubmit": {
+          "$ref": "#/$defs/callback",
+          "x-payload": "{ value: string }",
+          "description": "Called on return / done."
+        },
+        "disabled": {
+          "type": "boolean",
+          "description": "Greys the control out and ignores input."
+        },
+        "accessibilityLabel": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "VoiceOver label."
+        },
+        "padding": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 32,
+          "description": "Inner padding on all sides, in points."
+        },
+        "background": {
+          "x-kind": "color",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color"
+            },
+            {
+              "type": "string",
+              "enum": [
+                "none"
+              ]
+            }
+          ],
+          "description": "Background fill, drawn at `backgroundOpacity`."
+        },
+        "backgroundOpacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Opacity of the background fill (default 0.15)."
+        },
+        "cornerRadius": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 24,
+          "description": "Corner radius of the background and border, in points."
+        },
+        "borderColor": {
+          "x-kind": "color",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color"
+            }
+          ],
+          "description": "Border colour (needs `borderWidth`)."
+        },
+        "borderWidth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 8,
+          "description": "Border width, in points."
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Fixed width, in points."
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Fixed height, in points."
+        },
+        "fillWidth": {
+          "type": "boolean",
+          "description": "Take all the width offered."
+        },
+        "fillHeight": {
+          "type": "boolean",
+          "description": "Take all the height offered."
+        },
+        "offsetX": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000,
+          "description": "Horizontal shift in points (doesn't affect layout; e.g. inside a ZStack)."
+        },
+        "offsetY": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000,
+          "description": "Vertical shift in points (doesn't affect layout)."
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Opacity of the whole element."
+        }
+      }
+    },
+    "Progress": {
+      "description": "A linear bar or a ring showing `value` (0–1).",
+      "x-status": "experimental",
+      "x-since": "0.2",
+      "x-children": "none",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Fraction done."
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "linear",
+            "circular"
+          ],
+          "description": "Shape (default linear)."
+        },
+        "color": {
+          "x-kind": "color",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color"
+            }
+          ],
+          "description": "Fill colour."
+        },
+        "trackColor": {
+          "x-kind": "color",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color"
+            }
+          ],
+          "description": "Colour of the unfilled track."
+        },
+        "thickness": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 32,
+          "description": "Bar / ring thickness, in points."
+        },
+        "segments": {
+          "x-kind": "data",
+          "x-maxBytes": 1024,
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "from": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "to": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "color": {
+                "$ref": "#/$defs/color"
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "color"
+            ]
+          },
+          "description": "Coloured ranges drawn on the track (gauge severities)."
+        },
+        "accessibilityLabel": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "VoiceOver label."
+        },
+        "padding": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 32,
+          "description": "Inner padding on all sides, in points."
+        },
+        "background": {
+          "x-kind": "color",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color"
+            },
+            {
+              "type": "string",
+              "enum": [
+                "none"
+              ]
+            }
+          ],
+          "description": "Background fill, drawn at `backgroundOpacity`."
+        },
+        "backgroundOpacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Opacity of the background fill (default 0.15)."
+        },
+        "cornerRadius": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 24,
+          "description": "Corner radius of the background and border, in points."
+        },
+        "borderColor": {
+          "x-kind": "color",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color"
+            }
+          ],
+          "description": "Border colour (needs `borderWidth`)."
+        },
+        "borderWidth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 8,
+          "description": "Border width, in points."
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Fixed width, in points."
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Fixed height, in points."
+        },
+        "fillWidth": {
+          "type": "boolean",
+          "description": "Take all the width offered."
+        },
+        "fillHeight": {
+          "type": "boolean",
+          "description": "Take all the height offered."
+        },
+        "offsetX": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000,
+          "description": "Horizontal shift in points (doesn't affect layout; e.g. inside a ZStack)."
+        },
+        "offsetY": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000,
+          "description": "Vertical shift in points (doesn't affect layout)."
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Opacity of the whole element."
+        }
+      }
+    },
+    "Path": {
+      "description": "A vector shape from an SVG `d` subset (M/L/H/V/C/Q/A/Z), scaled from `viewBox` into its frame. `flowSpeed` animates the dash natively (energy flows) without JS ticks.",
+      "x-status": "experimental",
+      "x-since": "0.2",
+      "x-children": "none",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "d": {
+          "x-kind": "data",
+          "x-maxBytes": 8194,
+          "type": "string",
+          "maxLength": 8192,
+          "pattern": "^[MLHVCQAZmlhvcqaz0-9eE.,+\\- \\n]*$",
+          "description": "Path data, at most 8 KB."
+        },
+        "viewBox": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^-?[0-9.]+[ ,]+-?[0-9.]+[ ,]+[0-9.]+[ ,]+[0-9.]+$",
+          "description": "`minX minY width height` (default `0 0 100 100`)."
+        },
+        "fill": {
+          "x-kind": "color",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color"
+            },
+            {
+              "type": "string",
+              "enum": [
+                "none"
+              ]
+            }
+          ],
+          "description": "Fill colour (default none)."
+        },
+        "stroke": {
+          "x-kind": "color",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color"
+            },
+            {
+              "type": "string",
+              "enum": [
+                "none"
+              ]
+            }
+          ],
+          "description": "Stroke colour (default none)."
+        },
+        "strokeWidth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 64,
+          "description": "Stroke width, in viewBox units."
+        },
+        "lineCap": {
+          "type": "string",
+          "enum": [
+            "butt",
+            "round",
+            "square"
+          ],
+          "description": "Stroke ends."
+        },
+        "lineJoin": {
+          "type": "string",
+          "enum": [
+            "miter",
+            "round",
+            "bevel"
+          ],
+          "description": "Stroke corners."
+        },
+        "trimStart": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Draw the stroke from this fraction of the length."
+        },
+        "trimEnd": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Draw the stroke up to this fraction of the length."
+        },
+        "dash": {
+          "x-kind": "data",
+          "x-maxBytes": 256,
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "description": "Dash pattern (dash, gap, …) in viewBox units."
+        },
+        "flowSpeed": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000,
+          "description": "Dash movement in viewBox units per second (negative = backwards)."
+        },
+        "accessibilityLabel": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "VoiceOver label."
+        },
+        "padding": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 32,
+          "description": "Inner padding on all sides, in points."
+        },
+        "background": {
+          "x-kind": "color",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color"
+            },
+            {
+              "type": "string",
+              "enum": [
+                "none"
+              ]
+            }
+          ],
+          "description": "Background fill, drawn at `backgroundOpacity`."
+        },
+        "backgroundOpacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Opacity of the background fill (default 0.15)."
+        },
+        "cornerRadius": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 24,
+          "description": "Corner radius of the background and border, in points."
+        },
+        "borderColor": {
+          "x-kind": "color",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color"
+            }
+          ],
+          "description": "Border colour (needs `borderWidth`)."
+        },
+        "borderWidth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 8,
+          "description": "Border width, in points."
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Fixed width, in points."
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Fixed height, in points."
+        },
+        "fillWidth": {
+          "type": "boolean",
+          "description": "Take all the width offered."
+        },
+        "fillHeight": {
+          "type": "boolean",
+          "description": "Take all the height offered."
+        },
+        "offsetX": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000,
+          "description": "Horizontal shift in points (doesn't affect layout; e.g. inside a ZStack)."
+        },
+        "offsetY": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000,
+          "description": "Vertical shift in points (doesn't affect layout)."
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Opacity of the whole element."
+        }
+      }
+    },
+    "Chart": {
+      "description": "A native chart (Swift Charts). At most 8 series and 2000 points in total.",
+      "x-status": "experimental",
+      "x-since": "0.2",
+      "x-children": "none",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "line",
+            "area",
+            "bar",
+            "step",
+            "scatter",
+            "heatStrip"
+          ],
+          "description": "Mark type for series without their own `kind` (default line)."
+        },
+        "series": {
+          "x-kind": "data",
+          "x-maxBytes": 98304,
+          "x-total": {
+            "key": "y",
+            "max": 2000
+          },
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 64
+              },
+              "color": {
+                "$ref": "#/$defs/color"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "line",
+                  "area",
+                  "bar",
+                  "step",
+                  "scatter",
+                  "heatStrip"
+                ]
+              },
+              "x": {
+                "type": "array",
+                "maxItems": 2000,
+                "items": {
+                  "type": "number"
+                }
+              },
+              "y": {
+                "type": "array",
+                "maxItems": 2000,
+                "items": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "y"
+            ]
+          },
+          "description": "The data: `y` values (null = gap) and optional `x` (same length; numbers, epoch ms with `xKind: \"time\"`)."
+        },
+        "xKind": {
+          "type": "string",
+          "enum": [
+            "index",
+            "time"
+          ],
+          "description": "How `x` is read (default index; `time` = epoch ms)."
+        },
+        "yMin": {
+          "type": "number",
+          "minimum": -1000000000,
+          "maximum": 1000000000,
+          "description": "Lower end of the y axis (default: from data)."
+        },
+        "yMax": {
+          "type": "number",
+          "minimum": -1000000000,
+          "maximum": 1000000000,
+          "description": "Upper end of the y axis (default: from data)."
+        },
+        "thresholds": {
+          "x-kind": "data",
+          "x-maxBytes": 1024,
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "value": {
+                "type": "number"
+              },
+              "color": {
+                "$ref": "#/$defs/color"
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 32
+              }
+            },
+            "required": [
+              "value"
+            ]
+          },
+          "description": "Horizontal rules (or colour bands for `heatStrip`)."
+        },
+        "axes": {
+          "type": "string",
+          "enum": [
+            "none",
+            "x",
+            "y",
+            "both"
+          ],
+          "description": "Which axes are drawn (default both)."
+        },
+        "smooth": {
+          "type": "boolean",
+          "description": "Curved lines (Catmull-Rom)."
+        },
+        "lineWidth": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 8,
+          "description": "Line width, in points."
+        },
+        "onSelect": {
+          "$ref": "#/$defs/callback",
+          "x-payload": "{ series: number; index: number }",
+          "description": "Called when the user scrubs or taps a point."
+        },
+        "accessibilityLabel": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "VoiceOver label."
+        },
+        "padding": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 32,
+          "description": "Inner padding on all sides, in points."
+        },
+        "background": {
+          "x-kind": "color",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color"
+            },
+            {
+              "type": "string",
+              "enum": [
+                "none"
+              ]
+            }
+          ],
+          "description": "Background fill, drawn at `backgroundOpacity`."
+        },
+        "backgroundOpacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Opacity of the background fill (default 0.15)."
+        },
+        "cornerRadius": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 24,
+          "description": "Corner radius of the background and border, in points."
+        },
+        "borderColor": {
+          "x-kind": "color",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color"
+            }
+          ],
+          "description": "Border colour (needs `borderWidth`)."
+        },
+        "borderWidth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 8,
+          "description": "Border width, in points."
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Fixed width, in points."
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Fixed height, in points."
+        },
+        "fillWidth": {
+          "type": "boolean",
+          "description": "Take all the width offered."
+        },
+        "fillHeight": {
+          "type": "boolean",
+          "description": "Take all the height offered."
+        },
+        "offsetX": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000,
+          "description": "Horizontal shift in points (doesn't affect layout; e.g. inside a ZStack)."
+        },
+        "offsetY": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000,
+          "description": "Vertical shift in points (doesn't affect layout)."
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Opacity of the whole element."
+        }
+      }
+    },
+    "Image": {
+      "description": "An image the host loads (plugins never fetch): a readable entity's picture (`entity_picture`, media artwork; a camera snapshot needs the camera to be granted), or a `/local/…` file. Size-capped by the host.",
+      "x-status": "experimental",
+      "x-since": "0.2",
+      "x-children": "none",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "entity": {
+          "type": "string",
+          "maxLength": 255,
+          "description": "Entity whose picture is shown (must be readable)."
+        },
+        "path": {
+          "type": "string",
+          "maxLength": 256,
+          "pattern": "^/local/(?!.*\\.\\.)[A-Za-z0-9._~/-]+$",
+          "description": "A file under HA's `/local/` (no `..`, no escapes)."
+        },
+        "contentMode": {
+          "type": "string",
+          "enum": [
+            "fit",
+            "fill"
+          ],
+          "description": "Scaling into the frame (default fit)."
+        },
+        "refreshSeconds": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3600,
+          "description": "Reload interval for camera snapshots (0 = never; host minimum 5)."
+        },
+        "accessibilityLabel": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "VoiceOver label."
+        },
+        "padding": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 32,
+          "description": "Inner padding on all sides, in points."
+        },
+        "background": {
+          "x-kind": "color",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color"
+            },
+            {
+              "type": "string",
+              "enum": [
+                "none"
+              ]
+            }
+          ],
+          "description": "Background fill, drawn at `backgroundOpacity`."
+        },
+        "backgroundOpacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Opacity of the background fill (default 0.15)."
+        },
+        "cornerRadius": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 24,
+          "description": "Corner radius of the background and border, in points."
+        },
+        "borderColor": {
+          "x-kind": "color",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color"
+            }
+          ],
+          "description": "Border colour (needs `borderWidth`)."
+        },
+        "borderWidth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 8,
+          "description": "Border width, in points."
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Fixed width, in points."
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Fixed height, in points."
+        },
+        "fillWidth": {
+          "type": "boolean",
+          "description": "Take all the width offered."
+        },
+        "fillHeight": {
+          "type": "boolean",
+          "description": "Take all the height offered."
+        },
+        "offsetX": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000,
+          "description": "Horizontal shift in points (doesn't affect layout; e.g. inside a ZStack)."
+        },
+        "offsetY": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000,
+          "description": "Vertical shift in points (doesn't affect layout)."
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Opacity of the whole element."
+        }
+      }
+    },
+    "Modal": {
+      "description": "A host sheet with its children as content while `presented`. The host only opens it right after a user tap in the card; closing (swipe or close button) calls `onDismiss`: set `presented` back to false.",
+      "x-status": "experimental",
+      "x-since": "0.2",
+      "x-children": "nodes",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "presented": {
+          "type": "boolean",
+          "description": "Whether the sheet is open."
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Sheet title."
+        },
+        "onDismiss": {
+          "$ref": "#/$defs/callback",
+          "x-payload": "{}",
+          "description": "Called when the user closes the sheet."
+        }
+      }
+    },
+    "ChildCard": {
+      "description": "A card from the plugin's **own** config (e.g. `cards[2]`), rendered natively by the host with that card's own permissions. Plugins pick a config subtree; they can't build new cards.",
+      "x-status": "experimental",
+      "x-since": "0.2",
+      "x-children": "none",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "configPath": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}(\\.[A-Za-z_][A-Za-z0-9_]{0,63}|\\[[0-9]{1,3}\\])*$",
+          "description": "Path into the card config, e.g. `cards[2]` or `card`."
+        },
+        "padding": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 32,
+          "description": "Inner padding on all sides, in points."
+        },
+        "background": {
+          "x-kind": "color",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color"
+            },
+            {
+              "type": "string",
+              "enum": [
+                "none"
+              ]
+            }
+          ],
+          "description": "Background fill, drawn at `backgroundOpacity`."
+        },
+        "backgroundOpacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Opacity of the background fill (default 0.15)."
+        },
+        "cornerRadius": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 24,
+          "description": "Corner radius of the background and border, in points."
+        },
+        "borderColor": {
+          "x-kind": "color",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color"
+            }
+          ],
+          "description": "Border colour (needs `borderWidth`)."
+        },
+        "borderWidth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 8,
+          "description": "Border width, in points."
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Fixed width, in points."
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Fixed height, in points."
+        },
+        "fillWidth": {
+          "type": "boolean",
+          "description": "Take all the width offered."
+        },
+        "fillHeight": {
+          "type": "boolean",
+          "description": "Take all the height offered."
+        },
+        "offsetX": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000,
+          "description": "Horizontal shift in points (doesn't affect layout; e.g. inside a ZStack)."
+        },
+        "offsetY": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000,
+          "description": "Vertical shift in points (doesn't affect layout)."
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Opacity of the whole element."
+        }
+      }
     }
   },
-  "planned": {
-    "ZStack": "Overlapping layout with absolute positioning.",
-    "Path": "Vector shapes from an SVG `d` subset (D-pads, gauges).",
-    "Slider": "Native-owned drag with throttled `onChange` and `onEnd`.",
-    "Image": "Host-loaded images from HA (size-capped).",
-    "Modal": "Full-screen host sheet (e.g. editors).",
-    "ScrollView": "Scrolling list content.",
-    "TextField": "Text input.",
-    "Picker": "Option menus."
-  },
+  "planned": {},
   "$defs": {
+    "color": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "primary",
+            "secondary",
+            "accent",
+            "on",
+            "off",
+            "success",
+            "warning",
+            "error"
+          ]
+        },
+        {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+        }
+      ]
+    },
     "callback": {
       "type": "object",
       "additionalProperties": false,

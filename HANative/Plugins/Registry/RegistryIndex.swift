@@ -13,6 +13,9 @@ struct RegistryEntry: Equatable, Identifiable {
     let source: String
     let catalog: String?
     let cardTypes: [String]
+    /// SDK 0.2 mount points: entities-card rows and tile features this plugin renders.
+    let rowTypes: [String]
+    let featureTypes: [String]
     let sdk: String
     let permissions: JSON
     let path: String
@@ -38,6 +41,8 @@ struct RegistryEntry: Equatable, Identifiable {
         source = j["source"]?.string ?? ""
         catalog = j["catalog"]?.string
         cardTypes = (j["cardTypes"]?.array ?? []).compactMap(\.string)
+        rowTypes = (j["rowTypes"]?.array ?? []).compactMap(\.string)
+        featureTypes = (j["featureTypes"]?.array ?? []).compactMap(\.string)
         self.sdk = sdk
         permissions = j["permissions"] ?? [:]
         self.path = path

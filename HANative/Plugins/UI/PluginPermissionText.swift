@@ -63,12 +63,31 @@ enum PluginPermissionText {
             case .entity(let id) where !readable.contains(id) && !sensitive.contains(id):
                 out.append(PermissionLine(kind: .entities, title: String(localized: "Always see \(store.existingEntity(id)?.name ?? id)"),
                                           detail: id, isNew: isNew(i)))
+            case .history:
+                out.append(PermissionLine(kind: .entities, title: String(localized: "See past values of these entities"),
+                                          detail: String(localized: "History, statistics and logbook"), isNew: isNew(i)))
+            case .domain(let d, let dc):
+                let what = dc.map { "\(d) (\($0))" } ?? d
+                out.append(PermissionLine(kind: .entities, title: String(localized: "See every \(what) entity"),
+                                          detail: domainExamples(d, dc, store: store), isNew: isNew(i)))
+            case .sensitiveDomain("calendar") where sensitive.isEmpty:
+                out.append(PermissionLine(kind: .sensitive, title: String(localized: "See the events of calendars named in the card"),
+                                          detail: nil, isNew: isNew(i)))
             case .network(let host):
                 out.append(PermissionLine(kind: .other, title: String(localized: "Connect to \(host)"), detail: nil, isNew: isNew(i)))
             default: break
             }
         }
         return out
+    }
+
+    /// A few names of the entities a domain grant covers right now (consent shows what "every battery sensor" means).
+    static func domainExamples(_ domain: String, _ deviceClass: String?, store: HAStore) -> String? {
+        let grant = PluginCapabilities.DomainGrant(domain: domain, deviceClass: deviceClass)
+        let ids = store.entityIDs.filter { grant.matches($0, deviceClass: store.entity($0).deviceClass) }.sorted()
+        guard !ids.isEmpty else { return nil }
+        let names = ids.prefix(5).map { store.existingEntity($0)?.name ?? $0 }.joined(separator: ", ")
+        return ids.count > 5 ? String(localized: "\(names) and \(ids.count - 5) more") : names
     }
 
     /// "light.turn_off" → "Turn off (light)".

@@ -49,7 +49,8 @@ enum PluginInstaller {
             throw Failure.manifestMismatch("manifest unreadable")
         }
         guard m.id == entry.id, SemVer(m.version) == entry.version else { throw Failure.manifestMismatch("id/version") }
-        guard Set(m.cardTypes) == Set(entry.cardTypes) else { throw Failure.manifestMismatch("card types") }
+        guard Set(m.cardTypes) == Set(entry.cardTypes), Set(m.rowTypes) == Set(entry.rowTypes),
+              Set(m.featureTypes) == Set(entry.featureTypes) else { throw Failure.manifestMismatch("card types") }
         guard m.permissions == entry.permissions else { throw Failure.manifestMismatch("permissions differ from the index") }
         guard PluginHost.runtimeVersion.satisfies(m.sdk), m.sdk == entry.sdk else { throw Failure.incompatible(m.sdk) }
         guard (files["plugin.bundle.js"]?.count ?? 0) <= PrimitiveSchema.bundled.limits.maxBundleBytes else { throw Failure.archive(.tooLarge) }

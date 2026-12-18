@@ -15,6 +15,15 @@ struct IntegrationProfile {
         let filter: (JSON, Set<String>) -> JSON
         /// Access the *filtered* response gives the card (see `Grants`).
         var grants: ((JSON) -> Grants)? = nil
+        /// A host-side command (no such WS type exists in HA): the app runs it with its own, fixed calls.
+        var virtual: (@MainActor (JSON, VirtualContext) async throws -> JSON)? = nil
+    }
+
+    /// What a virtual command may use: the store, the card's config and the card's readable entities.
+    struct VirtualContext {
+        let store: HAStore
+        let config: JSON
+        let allowed: Set<String>
     }
 
     /// Derived access: entities the card may now read and target (e.g. a schedule's own switch), and opaque ids
@@ -40,6 +49,8 @@ struct IntegrationProfile {
     /// event type → filter of the event's `data`.
     let events: [String: (JSON, Set<String>) -> JSON]
     let rest: [RESTRule]
+    /// Service calls this profile constrains (still subject to `permissions.services`): `data` (with `entity_id`) must fit.
+    var services: [String: PayloadShape] = [:]
 
     func restRule(method: String, path: String) -> RESTRule? {
         rest.first { $0.method == method && $0.path == path }
@@ -127,7 +138,17 @@ enum IntegrationProfiles {
         var out: [String: IntegrationProfile] = [:]
         out[hello.name] = hello
         out[scheduler.name] = scheduler
+        for p in [alarmo, z2mNetworkmap, xiaomiMap, dreameMap] { out[p.name] = p }
         return out
+    }
+
+    /// A service call against every profile that constrains it (whether or not the plugin uses that profile): nil
+    /// when it fits (or nothing constrains it).
+    static func checkService(_ name: String, data: [String: JSON], allowed: Set<String>) -> PluginError? {
+        let shapes = all.values.compactMap { $0.services[name] }
+        guard !shapes.isEmpty else { return nil }
+        for s in shapes { if s.validate(.object(data), allowed: allowed) == nil { return nil } }
+        return shapes[0].validate(.object(data), allowed: allowed)
     }
 
     static func profile(_ name: String) -> IntegrationProfile? { all[name] }

@@ -93,6 +93,13 @@ final class PluginJSContext: @unchecked Sendable {
               Object.defineProperty(globalThis, "__host", { value: h, writable: false, configurable: false, enumerable: false });
             })();
             """)
+        #if DEBUG
+        // HA_NOW pins the native clock (Date.current) for stories; the plugin's clock (useNow, useHistory's
+        // `hours` window) must agree with the host's answers, so it gets the same instant.
+        if let pinned = Date.pinnedNow {
+            context.evaluateScript("Date.now = function () { return \(Int64(pinned.timeIntervalSince1970 * 1000)); };")
+        }
+        #endif
     }
 
     /// Evaluates the runtime prelude and the plugin bundle; checks the protocol and that the plugin defined itself.

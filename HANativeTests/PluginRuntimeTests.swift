@@ -174,7 +174,7 @@ import Testing
 
     static func manifest(_ id: String, perms: JSON = ["entities": ["fromConfig": true], "services": ["light.toggle"]]) -> JSON {
         ["id": .string(id), "name": .string(id), "version": "1.0.0", "description": "test", "author": ["name": "t"], "license": "MIT",
-         "source": "https://x.y", "cardTypes": .array([.string("custom:\(id)-card")]), "sdk": "^0.1.0", "permissions": perms]
+         "source": "https://x.y", "cardTypes": .array([.string("custom:\(id)-card")]), "sdk": "^0.2.0", "permissions": perms]
     }
 
     /// A plugin bundle written by hand against the runtime globals; `body` is the component's body (`h`, `sdk` in scope).

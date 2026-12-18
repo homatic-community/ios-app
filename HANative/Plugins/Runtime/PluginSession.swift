@@ -64,11 +64,11 @@ final class PluginSession: PluginHostSink {
 
     // MARK: - Roots
 
-    func makeRoot(config: JSON, cache: PluginTreeCache?) -> PluginRoot {
+    func makeRoot(config: JSON, cache: PluginTreeCache?, mountEntity: String? = nil) -> PluginRoot {
         idleTeardown?.cancel()
         let id = nextRoot
         nextRoot += 1
-        let r = PluginRoot(id: id, session: self, config: config, cache: cache)
+        let r = PluginRoot(id: id, session: self, config: config, cache: cache, mountEntity: mountEntity)
         roots[id] = r
         return r
     }

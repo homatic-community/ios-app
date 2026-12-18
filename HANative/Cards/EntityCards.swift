@@ -51,7 +51,10 @@ struct TileCard: View {
         let stateColor = e.flatMap { Format.stateColor($0, config: configColor) }
         let tint = (e.map(Format.tintsCard) ?? false) ? stateColor : nil
         let vertical = config["vertical"]?.bool == true || config["layout"]?.string == "vertical"
-        let features = e.map { TileFeatures.list(config, entity: $0) } ?? []
+        let features = e.map { TileFeatures.list(config, entity: $0, pluginFeature: { t in
+            if case .installed = store.plugins.status(forType: t, mount: .feature) { return true }
+            return false
+        }) } ?? []
         let inline = !vertical && config["features_position"]?.string == "inline"
         let sliderColor = stateColor ?? configColor.flatMap(Format.namedColor) ?? e.flatMap(Format.domainColorWhenOn) ?? Theme.accent
 
@@ -317,7 +320,11 @@ struct EntitiesCard: View {
         } else if let id = row.string ?? row["entity"]?.string {
             EntityRow(id: id, config: row.string == nil ? row : ["entity": .string(id)])
         } else if let t = type, t.hasPrefix("custom:") {
-            Text(t).font(.caption).foregroundStyle(.secondary)
+            if case .installed(let plugin) = store.plugins.status(forType: t, mount: .row) {
+                PluginCardView(config: row, plugin: plugin, placement: .row).padding(.vertical, 4)
+            } else {
+                Text(t).font(.caption).foregroundStyle(.secondary)
+            }
         }
     }
 }
