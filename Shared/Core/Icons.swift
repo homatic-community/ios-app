@@ -3,13 +3,13 @@ import SwiftUI
 /// Maps Material Design Icon names (mdi:*) to SF Symbols, with domain / device-class fallbacks.
 enum Icons {
     static func symbol(mdi: String?, entity: EntityModel?) -> String {
-        if let mdi, let s = map[mdi.replacingOccurrences(of: "mdi:", with: "")] { return s }
+        if let mdi, let s = exact(mdi.replacingOccurrences(of: "mdi:", with: "")) { return s }
         if let mdi {
             let n = mdi.replacingOccurrences(of: "mdi:", with: "")
             for (key, s) in fuzzy where n.contains(key) { return s }
         }
         guard let e = entity else { return "square.grid.2x2" }
-        if let i = e.icon, let s = map[i.replacingOccurrences(of: "mdi:", with: "")] { return s }
+        if let i = e.icon, let s = exact(i.replacingOccurrences(of: "mdi:", with: "")) { return s }
         return fallback(e)
     }
 
@@ -73,6 +73,17 @@ enum Icons {
         }
     }
 
+    /// A name with its own mapping (no keyword guess): the app's list, then every icon the plugin SDK's `entityIcon()`
+    /// can return (Home Assistant's defaults by domain, device class and state), battery levels in 10 % steps.
+    static func exact(_ name: String) -> String? {
+        if let s = map[name] ?? haDefaults[name] { return s }
+        if name.hasPrefix("battery-charging-") { return Int(name.dropFirst(17)) != nil ? "battery.100.bolt" : nil }
+        if name.hasPrefix("battery-"), let n = Int(name.dropFirst(8)) {
+            return n >= 88 ? "battery.100" : n >= 63 ? "battery.75" : n >= 38 ? "battery.50" : n >= 13 ? "battery.25" : "battery.0"
+        }
+        return nil
+    }
+
     /// Thermometer glyphs are narrow and hairline at small sizes – draw them larger, heavier and solid.
     static func isNarrow(_ symbol: String) -> Bool { symbol.hasPrefix("thermometer") }
 
@@ -108,7 +119,7 @@ enum Icons {
         "sprinkler": "sprinkler.and.droplets", "sprinkler-variant": "sprinkler.and.droplets", "pool": "figure.pool.swim",
         "printer-3d": "printer", "robot-vacuum": "robotic.vacuum", "washing-machine": "washer", "tumble-dryer": "dryer",
         "dishwasher": "dishwasher", "fridge": "refrigerator", "stove": "stove", "air-filter": "air.purifier",
-        "air-conditioner": "air.conditioner.horizontal", "curtains": "curtains.closed", "blinds": "blinds.vertical.closed",
+        "air-conditioner": "air.conditioner.horizontal", "curtains": "curtains.open", "blinds": "blinds.vertical.closed",
         "window-shutter": "blinds.horizontal.closed", "wifi": "wifi", "router-wireless": "wifi.router", "access-point": "wifi.router",
         "cellphone-arrow-down": "iphone", "eye": "eye", "map-marker": "mappin", "leaf": "leaf", "tree": "tree",
         "spa": "drop.halffull", "hot-tub": "bathtub", "sun-thermometer": "sun.max", "thermostat": "thermometer.medium",
@@ -134,6 +145,43 @@ enum Icons {
         "water-percent": "humidity", "water-sync": "drop.circle", "watering-can": "drop.fill", "wave-arrow-down": "arrow.down.to.line",
         "wave-arrow-up": "arrow.up.to.line", "map": "map", "shield": "shield",
         "account-circle": "person.crop.circle", "bell": "bell", "magnify": "magnifyingglass", "delete": "trash",
+    ]
+
+    /// Home Assistant's default icons (homatic-sdk `entityIcon()`, packages/sdk/src/entity.ts) not in `map`.
+    private static let haDefaults: [String: String] = [
+        "account-arrow-right": "figure.walk.departure", "air-humidifier": "humidifier", "air-humidifier-off": "humidifier",
+        "alert-circle-outline": "exclamationmark.circle", "angle-acute": "angle", "arrow-left-right": "arrow.left.arrow.right",
+        "arrow-right": "arrow.right", "audio-video": "tv.and.hifispeaker.fill", "awning": "storefront", "awning-outline": "storefront",
+        "battery-charging": "battery.100.bolt", "battery-charging-100": "battery.100.bolt", "battery-charging-outline": "battery.0",
+        "battery-outline": "battery.0", "battery-unknown": "battery.0", "bell-ring": "bell.and.waves.left.and.right",
+        "blinds-open": "blinds.vertical.open", "bookmark": "bookmark", "brightness-5": "sun.min", "brightness-7": "sun.max",
+        "bullhorn": "megaphone", "bullhorn-outline": "megaphone", "button-pointer": "button.programmable", "calendar": "calendar",
+        "cash": "banknote", "cast": "airplayvideo", "cast-connected": "airplayvideo", "chat-sleep": "zzz",
+        "check-circle-outline": "checkmark.circle", "check-network-outline": "network", "checkbox-marked-circle": "checkmark.circle.fill",
+        "circle-slice-8": "circle.fill", "clipboard-list": "list.clipboard", "close-circle-outline": "xmark.circle",
+        "close-network-outline": "network.slash", "comment-alert": "exclamationmark.bubble", "counter": "number",
+        "crop-portrait": "rectangle.portrait", "current-ac": "bolt.horizontal", "curtains-closed": "curtains.closed",
+        "database": "cylinder.split.1x2", "door-closed": "door.left.hand.closed", "ear-hearing": "ear", "eye-check": "eye",
+        "fan-off": "fan.slash", "flower": "camera.macro", "form-textbox": "character.textbox", "format-list-bulleted": "list.bullet",
+        "forum-outline": "bubble.left.and.bubble.right", "google-circles-communities": "circle.hexagongrid", "home-assistant": "house.fill",
+        "image": "photo", "lightbulb-off": "lightbulb.slash", "lock-alert": "lock.trianglebadge.exclamationmark", "mailbox": "envelope",
+        "meter-gas": "flame", "microphone-message": "mic", "molecule": "aqi.medium", "molecule-co": "aqi.medium",
+        "molecule-co2": "carbon.dioxide.cloud", "motion-sensor": "figure.walk.motion", "motion-sensor-off": "figure.stand",
+        "music-note-off": "music.note", "package": "shippingbox", "package-up": "shippingbox", "palette": "paintpalette", "ph": "testtube.2",
+        "power-off": "power", "power-plug-off": "powerplug", "progress-clock": "timer", "radiobox-blank": "circle",
+        "ray-vertex": "slider.horizontal.3", "remote": "appletvremote.gen4", "remote-off": "appletvremote.gen4", "robot": "gearshape.2",
+        "robot-mower": "leaf", "robot-off": "gearshape.2", "roller-shade": "roller.shade.open", "roller-shade-closed": "roller.shade.closed",
+        "script-text": "scroll", "security": "shield.lefthalf.filled", "shield-airplane": "airplane", "shield-lock": "lock.shield",
+        "shield-moon": "moon", "shield-off": "shield.slash", "shield-outline": "shield", "sine-wave": "waveform",
+        "smoke-detector": "smoke", "smoke-detector-alert": "smoke.fill", "smoke-detector-variant": "smoke",
+        "smoke-detector-variant-alert": "smoke.fill", "speaker-message": "hifispeaker", "square": "square.fill", "square-outline": "square",
+        "sun-wireless": "sun.max", "television-off": "tv", "thermostat-off": "thermometer.medium.slash", "toggle-switch-variant": "switch.2",
+        "toggle-switch-variant-off": "switch.2", "valve-closed": "spigot", "valve-open": "spigot.fill", "vibrate": "iphone.radiowaves.left.and.right",
+        "video": "video", "water-boiler-off": "water.waves", "water-off": "drop", "weather-cloudy": "cloud", "weather-fog": "cloud.fog",
+        "weather-hail": "cloud.hail", "weather-lightning": "cloud.bolt", "weather-lightning-rainy": "cloud.bolt.rain",
+        "weather-pouring": "cloud.heavyrain", "weather-snowy": "cloud.snow", "weather-snowy-rainy": "cloud.sleet", "weather-windy": "wind",
+        "weather-windy-variant": "wind", "weight": "scalemass", "window-closed": "window.vertical.closed",
+        "window-open": "window.vertical.open", "window-shutter-open": "blinds.horizontal.open",
     ]
 
     private static let fuzzy: [(String, String)] = [

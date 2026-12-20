@@ -7210,6 +7210,26 @@
           }
         }
       }
+    },
+    "Render Home Assistant templates written in this card's configuration" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home Assistant-sablonokat jeleníthet meg a kártya beállításaiból"
+          }
+        }
+      }
+    },
+    "A template can show any entity you name in it" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Egy sablon bármelyik benne megnevezett entitást megjelenítheti"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

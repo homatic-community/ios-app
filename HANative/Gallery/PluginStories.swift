@@ -148,6 +148,54 @@ enum PluginStories {
             return h(sdk.VStack, { spacing: 8 }, h(sdk.Text, { style: 'headline' }, 'Saját konfigból'), h(sdk.ChildCard, { configPath: 'cards[0]' }),
               h(sdk.ChildCard, { configPath: 'cards[5]' }));
             """),
+        story("Kitöltő csúszka", "story-fill", config: ["entity": "input_boolean.tiltas"],
+              variants: [("alap", ["input_boolean.tiltas": st("off")]), ("tiltva", ["input_boolean.tiltas": st("on")])], """
+            var dis = sdk.useEntity(sdk.useConfig().entity).state === 'on';
+            return h(sdk.HStack, { spacing: 12, fillWidth: true, align: 'bottom' },
+              h(sdk.VStack, { spacing: 10, fillWidth: true },
+                h(sdk.Slider, { value: 0.35, thumb: false, disabled: dis, onChange: function () {} }),
+                h(sdk.Slider, { value: 0.7, thumb: false, thickness: 44, color: 'warning', disabled: dis, onChange: function () {} }),
+                h(sdk.Slider, { value: 3000, min: 2000, max: 6500, thumb: false, thickness: 44, trackStyle: 'colorTemperature', disabled: dis })),
+              h(sdk.Slider, { value: 0.6, thumb: false, orientation: 'vertical', thickness: 72, height: 150, color: 'accent', disabled: dis,
+                onChange: function () {} }));
+            """),
+        story("Beágyazott sor", "story-childrow", config: ["entities": ["light.nappali", ["entity": "sensor.nappali_homerseklet", "name": "Hőmérséklet"],
+                                                                        ["type": "custom:story-childrow-row", "label": "Plugin sor"]],
+                                                           "states": ["Not home": ["entity": "light.nappali", "name": "Idézett kulcs"]]],
+              rowTypes: ["custom:story-childrow-row"], """
+            var c = sdk.useConfig();
+            if (c.type === 'custom:story-childrow-row') return h(sdk.HStack, { spacing: 8 }, h(sdk.Icon, { name: 'mdi:puzzle', color: 'accent' }), h(sdk.Text, null, c.label));
+            return h(sdk.VStack, { spacing: 4, fillWidth: true }, h(sdk.Text, { style: 'headline' }, 'Sorok a saját konfigból'),
+              h(sdk.ChildCard, { configPath: 'entities[0]', as: 'row' }), h(sdk.ChildCard, { configPath: 'entities[1]', as: 'row' }),
+              h(sdk.ChildCard, { configPath: 'entities[2]', as: 'row' }), h(sdk.ChildCard, { configPath: 'states["Not home"]', as: 'row' }),
+              h(sdk.ChildCard, { configPath: 'entities[9]', as: 'row' }));
+            """),
+        story("Tárcsa húzással", "story-dial", """
+            var v = R.useState(0.62), set = v[1], val = v[0];
+            var onDrag = function (p) {
+              var a = Math.atan2(p.y - 0.5, p.x - 0.5) * 180 / Math.PI + 90;
+              if (a > 180) a -= 360;
+              set(Math.max(0, Math.min(1, (a + 135) / 270)));
+            };
+            return h(sdk.HStack, { spacing: 16 },
+              h(sdk.Pressable, { onDragLocation: onDrag, onPressStart: function () {}, onPressEnd: function () {}, accessibilityLabel: 'Tárcsa',
+                  width: 120, height: 120 },
+                h(sdk.ZStack, { width: 120, height: 120 },
+                  h(sdk.Path, { d: sdk.arcPath(50, 50, 42, -135, 135), viewBox: '0 0 100 100', stroke: 'secondary', strokeWidth: 10, lineCap: 'round', width: 120, height: 120 }),
+                  h(sdk.Path, { d: sdk.arcPath(50, 50, 42, -135, 135), viewBox: '0 0 100 100', stroke: 'accent', strokeWidth: 10, lineCap: 'round', trimEnd: val, width: 120, height: 120 }),
+                  h(sdk.Text, { size: 24, weight: 'bold', monospacedDigit: true }, Math.round(val * 100) + '%'))),
+              h(sdk.Text, { style: 'caption', color: 'secondary' }, 'Húzd körbe'));
+            """),
+        story("Sablon a konfigból", "story-template", config: ["entity": "sensor.nappali_homerseklet",
+                                                            "secondary": "{{ states('sensor.nappali_homerseklet') }} °C bent",
+                                                            "plain": "Sima szöveg", "users": ["Demo", "Anna"]],
+              perms: ["entities": ["fromConfig": true], "templates": true], """
+            var a = sdk.useTemplate('secondary'), b = sdk.useTemplate('plain'), c = sdk.useTemplate('nincs'), u = sdk.useUserMatch('users');
+            var f = function (t) { return t.error ? t.error.code : t.result === undefined ? '…' : t.result; };
+            return h(sdk.VStack, { spacing: 4, fillWidth: true },
+              h(sdk.Text, { style: 'headline' }, f(a)), h(sdk.Text, null, f(b)), h(sdk.Text, { color: 'error' }, f(c)),
+              h(sdk.Text, { style: 'caption' }, u.data ? 'Felhasználó: ' + u.data.match + (u.data.isAdmin ? ' (admin)' : '') : '…'));
+            """),
         story("Kép", "story-image", """
             return h(sdk.VStack, { spacing: 6 }, h(sdk.Image, { path: '/local/kert.jpg', contentMode: 'fill', height: 120, fillWidth: true, cornerRadius: 12 }),
               h(sdk.Image, { entity: 'camera.nincs_engedely', height: 40, width: 70 }));
@@ -178,7 +226,23 @@ enum PluginStories {
                                                           cards: [["type": "custom:story-sdk02-card", "entity": "sensor.nappali_homerseklet"]])
     }
 
+    /// The `templates` consent line (SDK 0.2.1) next to the entities it reads.
+    static func templateConsentPreview(_ store: HAStore) {
+        let entry: JSON = ["id": "story-tpl", "version": "1.0.0", "name": "Sablon sor", "description": "Story plugin",
+                           "author": ["name": "Homatic"], "license": "MIT", "source": "https://homatic.app",
+                           "cardTypes": ["custom:story-tpl-card"], "sdk": "^0.2.0",
+                           "path": "plugins/story-tpl/1.0.0/plugin.tgz", "sha256": .string(String(repeating: "a", count: 64)), "size": 1,
+                           "kid": "story", "sig": "story",
+                           "permissions": ["entities": ["fromConfig": true], "templates": true, "services": ["light.toggle"]]]
+        guard let e = RegistryEntry(entry) else { return }
+        store.plugins.consent = PluginHost.ConsentRequest(entry: e, kind: .install,
+                                                          cards: [["type": "custom:story-tpl-card", "entity": "light.nappali",
+                                                                   "secondary": "{{ states('sensor.nappali_homerseklet') }} °C"]])
+    }
+
     static let screens: [Story] = [
+        plugin("Hozzájárulás – sablonok", ["type": "custom:story-tpl-card", "entity": "light.nappali"],
+               PluginStory(screen: .consent) { _, store in templateConsentPreview(store) }),
         plugin("Hozzájárulás – SDK 0.2 jogok", ["type": "custom:story-sdk02-card", "entity": "sensor.nappali_homerseklet"],
                PluginStory(screen: .consent) { _, store in consentPreview(store) }),
         plugin("Hozzájárulás – új", helloConfig, PluginStory(screen: .consent) { _, store in

@@ -230,6 +230,121 @@
    "why": "ChildCard.configPath: doesn't match the pattern"
   },
   {
+   "type": "ChildCard",
+   "props": {
+    "configPath": "states[\"Not home\"]"
+   },
+   "ok": true,
+   "why": null
+  },
+  {
+   "type": "ChildCard",
+   "props": {
+    "configPath": "[\"title-card\"].cards[0]"
+   },
+   "ok": true,
+   "why": null
+  },
+  {
+   "type": "ChildCard",
+   "props": {
+    "configPath": "states[\"a\\\"b\"]"
+   },
+   "ok": false,
+   "why": "ChildCard.configPath: doesn't match the pattern"
+  },
+  {
+   "type": "ChildCard",
+   "props": {
+    "configPath": "states[\"\"]"
+   },
+   "ok": false,
+   "why": "ChildCard.configPath: doesn't match the pattern"
+  },
+  {
+   "type": "ChildCard",
+   "props": {
+    "configPath": "a.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b"
+   },
+   "ok": true,
+   "why": null
+  },
+  {
+   "type": "ChildCard",
+   "props": {
+    "configPath": "a.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b"
+   },
+   "ok": false,
+   "why": "ChildCard.configPath: longer than 256"
+  },
+  {
+   "type": "ChildCard",
+   "props": {
+    "configPath": "entities[0]",
+    "as": "row"
+   },
+   "ok": true,
+   "why": null
+  },
+  {
+   "type": "ChildCard",
+   "props": {
+    "configPath": "x",
+    "as": "tile"
+   },
+   "ok": false,
+   "why": "ChildCard.as: tile not allowed"
+  },
+  {
+   "type": "Slider",
+   "props": {
+    "thumb": false,
+    "thickness": 480
+   },
+   "ok": true,
+   "why": null
+  },
+  {
+   "type": "Slider",
+   "props": {
+    "thickness": 481
+   },
+   "ok": false,
+   "why": "Slider.thickness: 481 out of range"
+  },
+  {
+   "type": "Slider",
+   "props": {
+    "thumb": "no"
+   },
+   "ok": false,
+   "why": "Slider.thumb: wrong type"
+  },
+  {
+   "type": "Pressable",
+   "props": {
+    "onDragLocation": {
+     "$cb": 1
+    },
+    "onPressStart": {
+     "$cb": 2
+    },
+    "onPressEnd": {
+     "$cb": 3
+    }
+   },
+   "ok": true,
+   "why": null
+  },
+  {
+   "type": "Pressable",
+   "props": {
+    "onPressStart": 1
+   },
+   "ok": false,
+   "why": "Pressable.onPressStart: bad callback"
+  },
+  {
    "type": "Path",
    "props": {
     "d": "M0 0L10 10Z"

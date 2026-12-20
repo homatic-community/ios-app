@@ -33,6 +33,8 @@
     "maxLogbookEntries": 500,
     "maxCalendarDays": 62,
     "maxCalendarEvents": 500,
+    "maxTemplateLength": 4096,
+    "maxTemplateResult": 4096,
     "maxChartPoints": 2000,
     "maxChartSeries": 8,
     "maxChartBytes": 98304,
@@ -1040,6 +1042,21 @@
           "x-payload": "{ x: number; y: number }",
           "description": "Called on tap with the point, 0–1 from the top-left corner (maps, floor plans)."
         },
+        "onPressStart": {
+          "$ref": "#/$defs/callback",
+          "x-payload": "{}",
+          "description": "Called when a finger goes down on it (0.2.1); with `onPressEnd`, for remote buttons that repeat while held or momentary actions."
+        },
+        "onPressEnd": {
+          "$ref": "#/$defs/callback",
+          "x-payload": "{}",
+          "description": "Called when the finger lifts or leaves (0.2.1), also after a long press."
+        },
+        "onDragLocation": {
+          "$ref": "#/$defs/callback",
+          "x-payload": "{ x: number; y: number; phase: \"changed\" | \"ended\" }",
+          "description": "Called while a finger drags over it (throttled by the host) with the point, 0–1 (may run past 0–1 outside the frame), then once with `phase: \"ended\"` on release (dials, colour wheels; 0.2.1)."
+        },
         "disabled": {
           "type": "boolean",
           "description": "Greys the control out and ignores input."
@@ -1335,8 +1352,12 @@
         "thickness": {
           "type": "number",
           "minimum": 2,
-          "maximum": 64,
-          "description": "Track thickness, in points (tall sliders as in bubble-card)."
+          "maximum": 480,
+          "description": "Track thickness, in points (tall sliders as in bubble-card; up to a whole card's size, 0.2.1)."
+        },
+        "thumb": {
+          "type": "boolean",
+          "description": "Draw the knob (default true). Without it the track is a fill bar the finger drags, like slider-button-card (0.2.1)."
         },
         "disabled": {
           "type": "boolean",
@@ -2621,7 +2642,7 @@
       }
     },
     "ChildCard": {
-      "description": "A card from the plugin's **own** config (e.g. `cards[2]`), rendered natively by the host with that card's own permissions. Plugins pick a config subtree; they can't build new cards.",
+      "description": "A card from the plugin's **own** config (e.g. `cards[2]`), rendered natively by the host with that card's own permissions. Plugins pick a config subtree; they can't build new cards. With `as: \"row\"` (0.2.1) the subtree is an entities-card row instead: an entity id, `{entity, …}` or a row `{type, …}`.",
       "x-status": "experimental",
       "x-since": "0.2",
       "x-children": "none",
@@ -2630,9 +2651,17 @@
       "properties": {
         "configPath": {
           "type": "string",
-          "maxLength": 128,
-          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}(\\.[A-Za-z_][A-Za-z0-9_]{0,63}|\\[[0-9]{1,3}\\])*$",
-          "description": "Path into the card config, e.g. `cards[2]` or `card`."
+          "maxLength": 256,
+          "pattern": "^([A-Za-z_][A-Za-z0-9_]{0,63}|\\[\"[^\"\\\\]{1,64}\"\\])(\\.[A-Za-z_][A-Za-z0-9_]{0,63}|\\[[0-9]{1,3}\\]|\\[\"[^\"\\\\]{1,64}\"\\])*$",
+          "description": "Path into the card config, e.g. `cards[2]`, `card` or `states[\"Not home\"]`."
+        },
+        "as": {
+          "type": "string",
+          "enum": [
+            "card",
+            "row"
+          ],
+          "description": "What the subtree is: a card (default) or an entities-card row (0.2.1)."
         },
         "padding": {
           "type": "number",

@@ -299,32 +299,38 @@ struct OptionalCard: ViewModifier {
 
 struct EntitiesCard: View {
     let config: JSON
-    @Environment(HAStore.self) private var store
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if let t = config["title"]?.string { Text(t).font(Typo.cardTitle).padding(.bottom, 6) }
             ForEach(Array((config["entities"]?.array ?? []).enumerated()), id: \.offset) { _, row in
-                rowView(row)
+                EntitiesCardRow(row: row)
             }
         }
         .card()
     }
+}
 
-    @ViewBuilder private func rowView(_ row: JSON) -> some View {
+/// One row of an entities card (also a plugin's `ChildCard as: "row"`): divider, section, a `custom:` plugin row, or an
+/// entity row (an entity id or `{entity, …}`). An installed plugin's `custom:` row comes first (plugin rows often carry an
+/// `entity` key too); an unknown `custom:` row with an entity falls back to the entity row.
+struct EntitiesCardRow: View {
+    let row: JSON
+    @Environment(HAStore.self) private var store
+
+    var body: some View {
         let type = row["type"]?.string
         if type == "divider" {
             Divider().padding(.vertical, 4)
         } else if type == "section" {
             Text(row["label"]?.string ?? "").font(Typo.caption).foregroundStyle(.secondary).padding(.top, 8)
+        } else if let t = type, t.hasPrefix("custom:"), case .installed(let plugin) = store.plugins.status(forType: t, mount: .row) {
+            PluginCardView(config: row, plugin: plugin, placement: .row).padding(.vertical, 4)
         } else if let id = row.string ?? row["entity"]?.string {
+            // also an unknown `custom:` row with an entity: the plain entity row is the closest fallback
             EntityRow(id: id, config: row.string == nil ? row : ["entity": .string(id)])
         } else if let t = type, t.hasPrefix("custom:") {
-            if case .installed(let plugin) = store.plugins.status(forType: t, mount: .row) {
-                PluginCardView(config: row, plugin: plugin, placement: .row).padding(.vertical, 4)
-            } else {
-                Text(t).font(.caption).foregroundStyle(.secondary)
-            }
+            Text(t).font(.caption).foregroundStyle(.secondary)
         }
     }
 }

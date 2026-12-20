@@ -15,6 +15,8 @@ struct PluginCapabilities: Equatable {
     let integrations: [String]
     /// `permissions.history`: recorded history, statistics and logbook of readable entities.
     let history: Bool
+    /// `permissions.templates`: HA templates written in the card config (`useTemplate`).
+    let templates: Bool
     /// `entities.domains`: every (non-sensitive) entity of these domains / device classes is readable.
     let domainGrants: [DomainGrant]
     /// The manifest's own service list (before filtering): `useAction` toggles accept `homeassistant.toggle` there.
@@ -41,6 +43,25 @@ struct PluginCapabilities: Equatable {
     static let neverGranted: [String] = ["homeassistant.", "hassio.", "shell_command.", "rest_command.", "pyscript.",
                                          "recorder.", "system_log."]
     static let targetKeysDenied: Set<String> = ["area_id", "device_id", "label_id", "floor_id"]
+    /// Manifest `configKeys` / `servicesFromConfig.keys` (schemas/manifest.schema.json): keys of any case with dashes,
+    /// `*` for any key, `list[]`, up to 8 levels.
+    static let configKeyPattern = "^([A-Za-z_][A-Za-z0-9_-]{0,39}|\\*)(\\[\\])?(\\.([A-Za-z_][A-Za-z0-9_-]{0,39}|\\*)(\\[\\])?){0,7}$"
+    static let maxConfigKeys = 32
+    static let maxServiceConfigKeys = 24
+
+    private static let configKeyRegex = PrimitiveSchema.Pattern(configKeyPattern)
+    static func isConfigKeyPath(_ s: String) -> Bool { configKeyRegex.matches(s) }
+
+    /// The manifest's entity config paths (the default ones without a list); malformed ones are ignored, at most 32.
+    static func configKeys(_ p: JSON) -> [String] {
+        guard let list = p["entities"]?["configKeys"]?.array else { return defaultConfigKeys }
+        return Array(list.compactMap(\.string).filter(isConfigKeyPath).prefix(maxConfigKeys))
+    }
+
+    /// `servicesFromConfig.keys`: malformed ones are ignored, at most 24.
+    static func serviceConfigKeys(_ p: JSON) -> [String] {
+        Array((p["servicesFromConfig"]?["keys"]?.array ?? []).compactMap(\.string).filter(isConfigKeyPath).prefix(maxServiceConfigKeys))
+    }
 
     struct DomainGrant: Hashable {
         let domain: String
@@ -75,8 +96,7 @@ struct PluginCapabilities: Equatable {
         let e = p["entities"]
         var ids = Set<String>()
         if e?["fromConfig"]?.bool == true {
-            let keys = e?["configKeys"]?.array?.compactMap(\.string) ?? Self.defaultConfigKeys
-            for k in keys { ids.formUnion(Self.scan(config, path: k)) }
+            for k in Self.configKeys(p) { ids.formUnion(Self.scan(config, path: k)) }
         }
         let extra = Set((e?["extra"]?.array ?? []).compactMap(\.string).filter(Self.isEntityID))
         let allowedSensitive = Set((e?["sensitiveDomains"]?.array ?? []).compactMap(\.string))
@@ -101,16 +121,15 @@ struct PluginCapabilities: Equatable {
         self.sensitive = sensitive
 
         var svc = Set(manifestServices.filter { s in !Self.neverGranted.contains { s.hasPrefix($0) } })
-        if let keys = p["servicesFromConfig"]?["keys"]?.array?.compactMap(\.string) {
-            for k in keys {
-                for s in Self.scanStrings(config, path: k) where Self.isServiceName(s) && Self.grantableFromConfig(s, manifest: manifestServices) {
-                    svc.insert(s)
-                }
+        for k in Self.serviceConfigKeys(p) {
+            for s in Self.scanStrings(config, path: k) where Self.isServiceName(s) && Self.grantableFromConfig(s, manifest: manifestServices) {
+                svc.insert(s)
             }
         }
         services = svc
         integrations = (p["integrations"]?.array ?? []).compactMap(\.string)
         history = p["history"]?.bool == true
+        templates = p["templates"]?.bool == true
         allowedSensitiveDomains = allowedSensitive
         self.manifestServices = manifestServices
     }
@@ -138,7 +157,8 @@ struct PluginCapabilities: Equatable {
         return true
     }
 
-    /// Entity ids at `path` ("entity", "entities[]", "entities[].entity", "*.entity", "tap_action.target.entity_id").
+    /// Entity ids at `path` ("entity", "entities[]", "entities[].entity", "*.entity", "tap_action.target.entity_id",
+    /// "layout.*.modules[].entity").
     static func scan(_ j: JSON, path: String) -> Set<String> {
         Set(scanStrings(j, path: path).filter(isEntityID))
     }

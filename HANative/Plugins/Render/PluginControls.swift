@@ -16,26 +16,58 @@ struct PluginPressable<Content: View>: View {
     let dispatch: PluginDispatch?
     @ViewBuilder let content: Content
     @State private var size: CGSize = .zero
+    /// Finger down (onPressStart / onPressEnd): a long press gesture that never completes, so it tracks the touch
+    /// without taking it from taps, long presses or the dashboard's scrolling (moving the finger ends it).
+    @GestureState private var touching = false
+    @State private var pressBegan: Date?
+    @State private var lastDrag = Date.distantPast
+
+    /// A hold this long is a long press, not a tap (the same as `onLongPress`).
+    static var longPress: Double { 0.45 }
 
     var body: some View {
         let off = node.isDisabled || dispatch == nil
         let press = node.cb("onPress"), long = node.cb("onLongPress"), double = node.cb("onDoubleTap"), loc = node.cb("onTapLocation")
+        let start = node.cb("onPressStart"), end = node.cb("onPressEnd"), drag = node.cb("onDragLocation")
         content
             .contentShape(Rectangle())
             .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
             .gesture(TapGesture(count: 2).onEnded { if !off, let double { send(double, [:]) } }, isEnabled: !off && double != nil)
             .onTapGesture(coordinateSpace: .local) { p in
                 guard !off else { return }
+                // Hold-to-repeat: a press that already ran as a hold (start … end) isn't also a tap.
+                if start != nil || end != nil, let began = pressBegan, Date().timeIntervalSince(began) >= Self.longPress { return }
                 if let press { send(press, [:]) }
                 if let loc, size.width > 0, size.height > 0 {
                     send(loc, ["x": .number(Self.unit(p.x / size.width)), "y": .number(Self.unit(p.y / size.height))])
                 }
             }
-            .onLongPressGesture(minimumDuration: 0.45) {
+            .onLongPressGesture(minimumDuration: Self.longPress) {
                 guard !off, let long else { return }
                 Actions.haptic()
                 send(long, [:])
             }
+            .simultaneousGesture(LongPressGesture(minimumDuration: 86_400, maximumDistance: 24).updating($touching) { v, s, _ in s = v },
+                                 isEnabled: !off && (start != nil || end != nil))
+            .onChange(of: touching) {
+                if touching {
+                    pressBegan = Date()
+                    if let start { send(start, [:]) }
+                } else if let end {
+                    send(end, [:])
+                }
+            }
+            .simultaneousGesture(DragGesture(minimumDistance: 0, coordinateSpace: .local).onChanged { g in
+                guard !off, let drag, size.width > 0, size.height > 0, g.translation != .zero else { return }
+                // ~30 per second while dragging; the release always goes out.
+                guard Date().timeIntervalSince(lastDrag) >= 0.033 else { return }
+                lastDrag = Date()
+                send(drag, Self.point(g.location, size, phase: "changed"))
+            }.onEnded { g in
+                guard !off, let drag, size.width > 0, size.height > 0 else { return }
+                lastDrag = .distantPast
+                send(drag, Self.point(g.location, size, phase: "ended"))
+            }, isEnabled: !off && drag != nil)
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(press != nil ? .isButton : [])
             .accessibilityLabel(node.a11y.map { Text(verbatim: $0) } ?? Text(verbatim: ""))
@@ -46,6 +78,12 @@ struct PluginPressable<Content: View>: View {
 
     /// 0…1, rounded to 4 decimals.
     static func unit(_ v: CGFloat) -> Double { (min(1, max(0, Double(v))) * 10_000).rounded() / 10_000 }
+
+    /// `onDragLocation`: 0–1 from the top-left corner, past the edges while the finger is outside (clamped to −1…2).
+    static func point(_ p: CGPoint, _ size: CGSize, phase: String) -> JSON {
+        func f(_ v: CGFloat) -> JSON { .number((min(2, max(-1, Double(v))) * 10_000).rounded() / 10_000) }
+        return ["x": f(p.x / size.width), "y": f(p.y / size.height), "phase": .string(phase)]
+    }
 }
 
 struct PluginSwipe<Content: View>: View {
@@ -94,23 +132,30 @@ struct PluginSlider: View {
     private var lo: Double { node.props["min"]?.double ?? 0 }
     private var hi: Double { max(node.props["max"]?.double ?? 1, lo + 1e-9) }
     private var vertical: Bool { node.props["orientation"]?.string == "vertical" }
-    private var thickness: CGFloat { CGFloat(node.props["thickness"]?.double ?? 6) }
+    private var thickness: CGFloat { CGFloat(node.props["thickness"]?.double ?? (hasThumb ? 6 : 8)) }
+    /// `thumb: false` (SDK 0.2.1): a fill bar without a knob; the whole bar follows the finger.
+    private var hasThumb: Bool { node.props["thumb"]?.bool != false }
+    private var coloredTrack: Bool { (node.props["trackStyle"]?.string ?? "plain") != "plain" }
 
     var body: some View {
         let value = node.props["value"]?.double ?? lo
         let v = min(hi, max(lo, local ?? value))
         let f = (v - lo) / (hi - lo)
         let off = node.isDisabled || dispatch == nil
-        let thumb = max(thickness + 10, 22)
+        let thumb = hasThumb ? max(thickness + 10, 22) : thickness
         ZStack(alignment: vertical ? .bottom : .leading) {
-            track
-            if node.props["trackStyle"]?.string ?? "plain" == "plain" {
-                Capsule().fill(PluginColors.color(node.props["color"]) ?? Theme.accent)
-                    .frame(width: vertical ? thickness : max(thickness, size.width * f), height: vertical ? max(thickness, size.height * f) : thickness)
+            if hasThumb {
+                track(Capsule())
+                if !coloredTrack {
+                    Capsule().fill(PluginColors.color(node.props["color"]) ?? Theme.accent)
+                        .frame(width: vertical ? thickness : max(thickness, size.width * f), height: vertical ? max(thickness, size.height * f) : thickness)
+                }
+                Circle().fill(.white).shadow(color: .black.opacity(0.2), radius: 2, y: 1)
+                    .frame(width: thumb, height: thumb)
+                    .offset(x: vertical ? 0 : (size.width - thumb) * f, y: vertical ? -(size.height - thumb) * f : 0)
+            } else {
+                fillBar(f)
             }
-            Circle().fill(.white).shadow(color: .black.opacity(0.2), radius: 2, y: 1)
-                .frame(width: thumb, height: thumb)
-                .offset(x: vertical ? 0 : (size.width - thumb) * f, y: vertical ? -(size.height - thumb) * f : 0)
         }
         .frame(width: vertical ? thumb : nil, height: vertical ? nil : thumb)
         .frame(maxWidth: vertical ? nil : .infinity, maxHeight: vertical ? .infinity : nil)
@@ -161,8 +206,22 @@ struct PluginSlider: View {
         return (min(hi, max(lo, s)) * 1e6).rounded() / 1e6
     }
 
-    @ViewBuilder private var track: some View {
-        let shape = Capsule()
+    /// The knob-less bar: the plain track with the value part filled, or a coloured track with the rest dimmed
+    /// (like the SDK storybook's `hm-fillslider`).
+    @ViewBuilder private func fillBar(_ f: Double) -> some View {
+        let shape = RoundedRectangle(cornerRadius: min(12, thickness / 2), style: .continuous)
+        let part = CGFloat(coloredTrack ? 1 - f : f)
+        ZStack(alignment: coloredTrack ? (vertical ? .top : .trailing) : (vertical ? .bottom : .leading)) {
+            track(shape)
+            Rectangle()
+                .fill(coloredTrack ? AnyShapeStyle(Color.black.opacity(0.45)) : AnyShapeStyle(PluginColors.color(node.props["color"]) ?? Theme.accent))
+                .frame(width: vertical ? nil : size.width * part, height: vertical ? size.height * part : nil)
+        }
+        .frame(maxWidth: vertical ? thickness : .infinity, maxHeight: vertical ? .infinity : thickness)
+        .clipShape(shape)
+    }
+
+    @ViewBuilder private func track<S: Shape>(_ shape: S) -> some View {
         let start: UnitPoint = vertical ? .bottom : .leading, end: UnitPoint = vertical ? .top : .trailing
         Group {
             switch node.props["trackStyle"]?.string {

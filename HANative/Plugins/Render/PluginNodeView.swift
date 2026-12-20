@@ -338,43 +338,60 @@ private struct PluginScroll: View {
     }
 }
 
-/// `ChildCard`: a card config from the plugin's own config, drawn by the app like any dashboard card.
+/// `ChildCard`: a card config from the plugin's own config, drawn by the app like any dashboard card; with `as: "row"`
+/// an entities-card row (entity id, `{entity, …}` or `{type, …}` incl. `custom:` rows), drawn like in an entities card.
 private struct PluginChildCard: View {
     let node: PluginNode
     @Environment(\.pluginContext) private var ctx
 
     var body: some View {
-        if let path = node.props["configPath"]?.string, let c = PluginConfigPath.card(ctx.config, path: path) {
-            CardView(config: c)
+        if let path = node.props["configPath"]?.string {
+            if node.props["as"]?.string == "row" {
+                if let r = PluginConfigPath.row(ctx.config, path: path) { EntitiesCardRow(row: r) }
+            } else if let c = PluginConfigPath.card(ctx.config, path: path) {
+                CardView(config: c)
+            }
         }
     }
 }
 
-/// `ChildCard.configPath` (`cards[2]`, `card`, `sections[0].cards[1]`) into the card's config; same grammar as
-/// `resolveConfigPath` in @homatic/testing. Only an object with a string `type` is a card.
+/// `ChildCard.configPath` / `useTemplate` / `useUserMatch` paths (`cards[2]`, `card`, `sections[0].cards[1]`,
+/// `states["Not home"]`, `["title-card"]`) into the card's config; same grammar as `CONFIG_PATH_PATTERN` and
+/// `resolveConfigPath` in the SDK. Only an object with a string `type` is a card.
 enum PluginConfigPath {
-    static let pattern = PrimitiveSchema.Pattern("^[A-Za-z_][A-Za-z0-9_]{0,63}(\\.[A-Za-z_][A-Za-z0-9_]{0,63}|\\[[0-9]{1,3}\\])*$")
+    static let pattern = PrimitiveSchema.Pattern(#"^([A-Za-z_][A-Za-z0-9_]{0,63}|\["[^"\\]{1,64}"\])(\.[A-Za-z_][A-Za-z0-9_]{0,63}|\[[0-9]{1,3}\]|\["[^"\\]{1,64}"\])*$"#)
+    static let maxLength = 256
     static let forbidden: Set<String> = ["__proto__", "constructor", "prototype"]
 
     static func resolve(_ config: JSON, path: String) -> JSON? {
-        guard pattern.matches(path) else { return nil }
+        guard path.utf16.count <= maxLength, pattern.matches(path) else { return nil }
         var cur = config
         var i = path.startIndex
         while i < path.endIndex {
             let c = path[i]
             if c == "." { i = path.index(after: i); continue }
+            let key: String
             if c == "[" {
-                guard let close = path[i...].firstIndex(of: "]"), let n = Int(path[path.index(after: i)..<close]),
-                      case .array(let a) = cur, a.indices.contains(n) else { return nil }
-                cur = a[n]
-                i = path.index(after: close)
+                let next = path.index(after: i)
+                if path[next] == "\"" {
+                    // `["…"]`: the pattern guarantees a closing `"]` and no quote or backslash inside.
+                    guard let q = path[path.index(after: next)...].firstIndex(of: "\"") else { return nil }
+                    key = String(path[path.index(after: next)..<q])
+                    i = path.index(q, offsetBy: 2)
+                } else {
+                    guard let close = path[i...].firstIndex(of: "]"), let n = Int(path[next..<close]),
+                          case .array(let a) = cur, a.indices.contains(n) else { return nil }
+                    cur = a[n]
+                    i = path.index(after: close)
+                    continue
+                }
             } else {
                 let end = path[i...].firstIndex { $0 == "." || $0 == "[" } ?? path.endIndex
-                let key = String(path[i..<end])
-                guard !forbidden.contains(key), case .object(let o) = cur, let v = o[key] else { return nil }
-                cur = v
+                key = String(path[i..<end])
                 i = end
             }
+            guard !forbidden.contains(key), case .object(let o) = cur, let v = o[key] else { return nil }
+            cur = v
         }
         return cur
     }
@@ -382,5 +399,18 @@ enum PluginConfigPath {
     static func card(_ config: JSON, path: String) -> JSON? {
         guard let c = resolve(config, path: path), case .object(let o) = c, case .string = o["type"] else { return nil }
         return c
+    }
+
+    /// An entities-card row: an entity id string, or an object with a string `entity` or `type`
+    /// (`childRowConfig` in @homatic/testing).
+    static func row(_ config: JSON, path: String) -> JSON? {
+        switch resolve(config, path: path) {
+        case .string(let s)? where s.range(of: "^[a-z_][a-z0-9_]*\\.[a-z0-9_]+$", options: .regularExpression) != nil:
+            return .string(s)
+        case .object(let o)? where o["entity"]?.isString == true || o["type"]?.isString == true:
+            return .object(o)
+        default:
+            return nil
+        }
     }
 }

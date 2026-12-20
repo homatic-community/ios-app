@@ -136,6 +136,8 @@ enum PluginPermissions {
         case network(String)
         /// `permissions.history`.
         case history
+        /// `permissions.templates`.
+        case templates
         /// `entities.domains`: domain, optional device class.
         case domain(String, String?)
     }
@@ -146,14 +148,15 @@ enum PluginPermissions {
         var out: [Item] = []
         let e = p["entities"]
         if e?["fromConfig"]?.bool == true {
-            out.append(.entitiesFromConfig(keys: e?["configKeys"]?.array?.compactMap(\.string) ?? PluginCapabilities.defaultConfigKeys))
+            out.append(.entitiesFromConfig(keys: PluginCapabilities.configKeys(p)))
         }
         out += (e?["extra"]?.array ?? []).compactMap(\.string).map(Item.entity)
         out += (e?["sensitiveDomains"]?.array ?? []).compactMap(\.string).map(Item.sensitiveDomain)
         out += PluginCapabilities.DomainGrant.parse(p).map { Item.domain($0.domain, $0.deviceClass) }
         if p["history"]?.bool == true { out.append(.history) }
+        if p["templates"]?.bool == true { out.append(.templates) }
         out += (p["services"]?.array ?? []).compactMap(\.string).map(Item.service)
-        out += (p["servicesFromConfig"]?["keys"]?.array ?? []).compactMap(\.string).map(Item.servicesFromConfig)
+        out += PluginCapabilities.serviceConfigKeys(p).map(Item.servicesFromConfig)
         if let s = p["storage"]?.int, s > 0 { out.append(.storage(s)) }
         out += integrations(p).map(Item.integration)
         out += (p["network"]?["domains"]?.array ?? []).compactMap { $0["host"]?.string }.map(Item.network)

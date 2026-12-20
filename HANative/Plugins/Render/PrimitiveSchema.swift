@@ -75,6 +75,8 @@ struct PrimitiveSchema: Sendable {
         var maxLogbookEntries = 500
         var maxCalendarDays = 62
         var maxCalendarEvents = 500
+        var maxTemplateLength = 4096
+        var maxTemplateResult = 4096
         var maxChartPoints = 2000
         var maxChartSeries = 8
         var maxChartBytes = 98_304
@@ -133,6 +135,7 @@ struct PrimitiveSchema: Sendable {
         l.maxPathBytes = v("maxPathBytes", l.maxPathBytes); l.maxPickerOptions = v("maxPickerOptions", l.maxPickerOptions)
         l.maxImageBytes = v("maxImageBytes", l.maxImageBytes); l.minNowIntervalMs = v("minNowIntervalMs", l.minNowIntervalMs)
         l.watchdogMs = v("watchdogMs", l.watchdogMs)
+        l.maxTemplateLength = v("maxTemplateLength", l.maxTemplateLength); l.maxTemplateResult = v("maxTemplateResult", l.maxTemplateResult)
         limits = l
     }
 

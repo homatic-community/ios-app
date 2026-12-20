@@ -1,11 +1,12 @@
 import Foundation
 
-/// SDK 0.2 data requests: history, statistics, logbook, forecast, calendar, action, areas. Payloads and errors as in
+/// SDK 0.2 data requests: history, statistics, logbook, forecast, calendar, action, areas (0.2.1: template, user.match
+/// in `PluginRoot+SDK021.swift`). Payloads and errors as in
 /// homatic-sdk `bridge.ts` / docs/hooks.md, and the same rules as the `@homatic/testing` mock host: every entity must
 /// be readable by this card, windows are capped, results are downsampled / cut on the host. The session's
 /// `allowRequest()` rate limit has already been applied to each request.
 extension PluginRoot {
-    private var limits: PrimitiveSchema.Limits { PrimitiveSchema.bundled.limits }
+    var limits: PrimitiveSchema.Limits { PrimitiveSchema.bundled.limits }
 
     static let statisticsPeriods: [String: Double] = ["5minute": 300, "hour": 3600, "day": 86400, "week": 604_800, "month": 2_592_000]
     static let statisticsTypes = ["mean", "min", "max", "sum", "state", "change"]
@@ -21,6 +22,8 @@ extension PluginRoot {
             case "calendar": return .success(try await calendar(p, store: store, session: session))
             case "action": return .success(try action(p, store: store, session: session))
             case "areas": return .success(try await areas(store: store))
+            case "template": return .success(try template(p))
+            case "user.match": return .success(try await userMatch(p, store: store))
             default: return .failure(.invalid("kind \(kind)"))
             }
         } catch let e as PluginError {
@@ -237,16 +240,32 @@ extension PluginRoot {
         subscriptions[sid]?.connectionID = cid
     }
 
-    /// One forecast entry: known keys only, numbers as numbers.
+    static let forecastNumbers: Set<String> = ["temperature", "templow", "precipitation", "precipitation_probability", "humidity",
+                                               "wind_speed", "wind_bearing", "cloud_coverage", "uv_index", "apparent_temperature",
+                                               "dew_point", "pressure", "wind_gust_speed", "ozone"]
+
+    /// One forecast entry: the known keys typed (numbers as numbers), and up to 16 other scalar fields the weather
+    /// integration adds passed through (SDK 0.2.1), strings sanitized and short.
     static func forecastItem(_ j: JSON) -> JSON {
         var o: [String: JSON] = [:]
         if let d = j["datetime"]?.string { o["datetime"] = .string(PluginText.sanitize(d, max: 40, keepNewlines: false)) }
         if let c = j["condition"]?.string { o["condition"] = .string(PluginText.sanitize(c, max: 40, keepNewlines: false)) }
-        for k in ["temperature", "templow", "precipitation", "precipitation_probability", "humidity", "wind_speed",
-                  "wind_bearing", "cloud_coverage", "uv_index"] {
+        for k in forecastNumbers {
             if let v = numeric(j[k]) { o[k] = .number(v) }
         }
         if let b = j["is_daytime"]?.bool, case .bool = j["is_daytime"] { o["is_daytime"] = .bool(b) }
+        var extra = 0
+        for (k, v) in (j.object ?? [:]).sorted(by: { $0.key < $1.key }) where extra < 16 {
+            guard o[k] == nil, !forecastNumbers.contains(k), !["datetime", "condition", "is_daytime"].contains(k),
+                  k.range(of: "^[a-z_][a-z0-9_]{0,39}$", options: .regularExpression) != nil else { continue }
+            switch v {
+            case .number(let n) where n.isFinite: o[k] = v
+            case .bool: o[k] = v
+            case .string(let s): o[k] = .string(PluginText.sanitize(s, max: 100, keepNewlines: false))
+            default: continue
+            }
+            extra += 1
+        }
         return .object(o)
     }
 

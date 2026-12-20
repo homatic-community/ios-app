@@ -3,7 +3,7 @@ import Foundation
 /// Plain-language permission lines for consent and Settings. All plugin-provided text is sanitized; entity names
 /// come from the user's own HA.
 struct PermissionLine: Identifiable, Hashable {
-    enum Kind { case entities, sensitive, service, storage, integration, other }
+    enum Kind { case entities, sensitive, service, storage, integration, templates, other }
     let kind: Kind
     let title: String
     let detail: String?
@@ -18,6 +18,7 @@ struct PermissionLine: Identifiable, Hashable {
         case .service: return "hand.tap"
         case .storage: return "internaldrive"
         case .integration: return "point.3.connected.trianglepath.dotted"
+        case .templates: return "curlybraces"
         case .other: return "questionmark.circle"
         }
     }
@@ -66,6 +67,10 @@ enum PluginPermissionText {
             case .history:
                 out.append(PermissionLine(kind: .entities, title: String(localized: "See past values of these entities"),
                                           detail: String(localized: "History, statistics and logbook"), isNew: isNew(i)))
+            case .templates:
+                // HA renders them with the user's access: a template may show any entity named in it.
+                out.append(PermissionLine(kind: .templates, title: String(localized: "Render Home Assistant templates written in this card's configuration"),
+                                          detail: String(localized: "A template can show any entity you name in it"), isNew: isNew(i)))
             case .domain(let d, let dc):
                 let what = dc.map { "\(d) (\($0))" } ?? d
                 out.append(PermissionLine(kind: .entities, title: String(localized: "See every \(what) entity"),

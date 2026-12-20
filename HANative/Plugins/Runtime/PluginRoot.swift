@@ -35,6 +35,11 @@ final class PluginRoot: Identifiable {
     /// The dashboard the card sits on (more-info, navigation, confirmations of `useAction`).
     @ObservationIgnored weak var dashboard: DashboardContext?
     @ObservationIgnored private var mountSignpost: OSSignpostIntervalStateBox?
+    /// `useLayout`: the card's measured content width and the window size, and what JS last got.
+    @ObservationIgnored private var measuredWidth: CGFloat?
+    @ObservationIgnored private var viewport: CGSize?
+    @ObservationIgnored private var lastLayout: JSON?
+    @ObservationIgnored private var layoutPush: DispatchWorkItem?
 
     struct Subscription {
         let profile: String
@@ -42,6 +47,8 @@ final class PluginRoot: Identifiable {
         var connectionID: Int?
         /// `useForecast`: a `weather/subscribe_forecast` instead of an integration event.
         var forecast: (entity: String, type: String)?
+        /// `useTemplate`: a `render_template` of a template from this card's config.
+        var template: (text: String, variables: JSON)?
     }
 
     /// A tile feature's entity, readable for this root whatever the manifest's config keys say.
@@ -84,6 +91,9 @@ final class PluginRoot: Identifiable {
                                      "theme": ["colorScheme": .string(theme == .dark ? "dark" : "light")],
                                      "locale": Self.locale]
         if let store { init_["epoch"] = .number(Double(store.epoch)); lastEpoch = store.epoch }
+        let layout = layoutJSON
+        init_["layout"] = layout
+        lastLayout = layout
         init_["storage"] = .object(session.storage.data)
         session.call("mount", [id, Self.string(.object(init_))], root: id)
         observe()
@@ -115,6 +125,7 @@ final class PluginRoot: Identifiable {
         caps = Self.capabilities(session: session, config: new, mountEntity: mountEntity)
         push(["config": new, "entities": .object(entitySnapshot(all: true))])
         observe()
+        refreshTemplates()
     }
 
     func fail(_ reason: String) {
@@ -207,6 +218,39 @@ final class PluginRoot: Identifiable {
         observe()
     }
 
+    // MARK: - Layout (useLayout)
+
+    /// The view reports the card's content width and the window size; JS gets `{width, viewportWidth, viewportHeight}`
+    /// in whole points, coalesced (0.1 s) and only when it changed (rotation, split view, a wider column).
+    func setLayout(width: CGFloat? = nil, viewport: CGSize? = nil) {
+        if let width, width.isFinite, width > 0 { measuredWidth = width }
+        if let viewport, viewport.width > 0, viewport.height > 0 { self.viewport = viewport }
+        guard mounted else { return }
+        layoutPush?.cancel()
+        let w = DispatchWorkItem { [weak self] in MainActor.assumeIsolated { self?.pushLayout() } }
+        layoutPush = w
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1, execute: w)
+    }
+
+    private func pushLayout() {
+        guard mounted else { return }
+        let l = layoutJSON
+        guard l != lastLayout else { return }
+        lastLayout = l
+        push(["layout": l])
+    }
+
+    /// Before the first measurement: the window, and a card as wide as an iPhone dashboard column in it.
+    var layoutJSON: JSON {
+        let vp = viewport ?? Self.windowSize ?? CGSize(width: 390, height: 844)
+        let w = measuredWidth ?? max(1, vp.width - 32)
+        return ["width": .number(w.rounded()), "viewportWidth": .number(vp.width.rounded()), "viewportHeight": .number(vp.height.rounded())]
+    }
+
+    private static var windowSize: CGSize? {
+        UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first?.bounds.size
+    }
+
     func push(_ patch: [String: JSON]) {
         session?.call("pushState", [id, Self.string(.object(patch))], root: id)
     }
@@ -260,6 +304,7 @@ final class PluginRoot: Identifiable {
             case .failure(let e): return .failure(e)
             case .success(let call):
                 if let e = IntegrationProfiles.checkService("\(call.domain).\(call.service)", data: call.data, allowed: caps.readable) { return .failure(e) }
+                if p["returnResponse"]?.bool == true { return await performWithResponse(call.domain, call.service, call.data, store: store) }
                 return await perform(call.domain, call.service, call.data, store: store, session: session)
             }
         case "storage.set":
@@ -310,7 +355,7 @@ final class PluginRoot: Identifiable {
                 let r = try await HARest.post(store.connection, path: path, body: body)
                 return .success(rule.filter(r, caps.entities))
             } catch { return .failure(.failed("rest")) }
-        case "history", "statistics", "logbook", "forecast", "calendar", "action", "areas":
+        case "history", "statistics", "logbook", "forecast", "calendar", "action", "areas", "template", "user.match":
             return await handleData(kind: kind, payload: p, store: store, session: session)
         default:
             return .failure(.invalid("kind \(kind)"))
@@ -347,6 +392,7 @@ final class PluginRoot: Identifiable {
 
     func connect(_ sid: Int) async {
         if subscriptions[sid]?.forecast != nil { await connectForecast(sid); return }
+        if subscriptions[sid]?.template != nil { await connectTemplate(sid); return }
         guard let s = subscriptions[sid], let store, let profile = IntegrationProfiles.profile(s.profile),
               let filter = profile.events[s.eventType] else { return }
         let allowed = { [weak self] in self?.caps.entities ?? [] }

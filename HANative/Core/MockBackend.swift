@@ -425,6 +425,9 @@ final class MockBackend {
         if domain == "calendar", service == "get_events" {
             return ["context": ["id": "mock"], "response": .object(Dictionary(uniqueKeysWithValues: ids.map { ($0, ["events": .array(Self.events($0))]) }))]
         }
+        if domain == "todo", service == "get_items", msg["return_response"]?.bool == true {
+            return ["context": ["id": "mock"], "response": .object(Dictionary(uniqueKeysWithValues: ids.map { ($0, ["items": .array(todoList($0))]) }))]
+        }
         if domain == "todo", let id = ids.first {
             var list = todoList(id)
             if service == "add_item", let text = data["item"]?.string {

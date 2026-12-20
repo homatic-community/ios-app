@@ -75,11 +75,53 @@ struct PluginRootView: View {
                 .environment(\.pluginContext, PluginContext(caps: root.caps, config: root.config, recentInteraction: { [weak root] in root?.hadRecentInteraction ?? false }))
                 .frame(maxWidth: .infinity, minHeight: root.tree.isEmpty ? root.reservedHeight - 24 : nil, alignment: .topLeading)
                 .clipped()
+                // useLayout: the card's content width and the window it's in.
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { root.setLayout(width: $0) }
+                .background(WindowSizeReader { root.setLayout(viewport: $0) })
                 .modifier(PluginChrome(on: chrome))
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { h in
                     if !root.tree.isEmpty { root.reservedHeight = h }
                 }
                 .transaction { $0.animation = nil } // cached → live without a visible change
+        }
+    }
+}
+
+/// Reports the window's size when the view lands in a window and whenever the window scene's geometry changes
+/// (rotation, split view, Stage Manager resizing), even if the card's own width stays the same.
+private struct WindowSizeReader: UIViewRepresentable {
+    let onChange: (CGSize) -> Void
+
+    func makeUIView(context: Context) -> ReaderView {
+        let v = ReaderView()
+        v.isUserInteractionEnabled = false
+        v.onChange = onChange
+        return v
+    }
+
+    func updateUIView(_ v: ReaderView, context: Context) { v.onChange = onChange }
+
+    final class ReaderView: UIView {
+        var onChange: ((CGSize) -> Void)?
+        private var observation: NSKeyValueObservation?
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            observation = nil
+            guard let scene = window?.windowScene else { return }
+            report()
+            observation = scene.observe(\.effectiveGeometry, options: [.new]) { [weak self] _, _ in
+                DispatchQueue.main.async { MainActor.assumeIsolated { self?.report() } }
+            }
+        }
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            report()
+        }
+
+        private func report() {
+            if let size = window?.bounds.size { onChange?(size) }
         }
     }
 }
