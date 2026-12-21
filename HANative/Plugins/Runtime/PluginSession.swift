@@ -140,6 +140,9 @@ final class PluginSession: PluginHostSink {
         r.commit(ops)
     }
 
+    /// Requests being answered right now, across every session (screenshot stories wait until it's 0).
+    static var inFlight = 0
+
     func jsRequest(rootID: Int, requestID: Int, kind: String, payload: String) {
         guard let r = roots[rootID] else {
             if requestID > 0 { resolve(requestID, .failure(.denied("foreign root"))) }
@@ -148,9 +151,11 @@ final class PluginSession: PluginHostSink {
         guard let p = try? JSON.from(data: Data(payload.utf8)) else { resolve(requestID, .failure(.invalid("payload"))); return }
         if kind == "error" { r.fail(PluginText.sanitize(p["message"]?.string ?? "error", max: 300)); return }
         guard r.allowRequest() else { resolve(requestID, .failure(.limit("rate"))); return }
+        Self.inFlight += 1
         Task { @MainActor in
             let result = await r.handle(kind: kind, payload: p)
             resolve(requestID, result)
+            Self.inFlight -= 1
         }
     }
 

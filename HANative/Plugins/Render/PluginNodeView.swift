@@ -1,4 +1,5 @@
 import SwiftUI
+import CoreText
 
 /// Sends a callback (`{"$cb": n}`) back to the plugin. Nil: callbacks are off (cached first paint, error state).
 struct PluginDispatch {
@@ -51,7 +52,9 @@ struct PluginNodeView: View {
         if node.type == "Modal" {
             PluginModal(node: node, tree: tree, dispatch: dispatch)
         } else {
-            styled(content)
+            // A Spacer only gets what its siblings leave (like the web renderer's fitRows): otherwise SwiftUI splits
+            // a row between it and a wrapping Text, which then breaks or cuts at half the width.
+            styled(content).layoutPriority(node.type == "Spacer" ? -1 : 0)
         }
     }
 
@@ -73,8 +76,9 @@ struct PluginNodeView: View {
                 .foregroundStyle(PluginColors.color(node.props["color"]?.string) ?? .primary)
                 .lineLimit(node.props["lineLimit"]?.int)
         case "Icon":
-            Image(systemName: PluginColors.symbol(node.props["name"]?.string))
-                .font(.system(size: cg("size") ?? 17))
+            let size = cg("size") ?? 17
+            Image(uiImage: MDIIcons.image(node.props["name"]?.string, size: size))
+                .frame(width: size, height: size)
                 .foregroundStyle(PluginColors.color(node.props["color"]?.string) ?? .primary)
                 .accessibilityHidden(true)
         case "Button":
@@ -159,6 +163,17 @@ struct PluginNodeView: View {
         }
     }
 
+    /// Where content sits in a fixed `width` / `height`, as in the web renderer: a stack's content centred along its
+    /// axis and placed by `align` across it, a ZStack by `align`, a Text by `alignment`; anything else centred.
+    private var fixedFrameAlignment: Alignment {
+        switch node.type {
+        case "Text", "ZStack": return frameAlignment
+        case "VStack": return Alignment(horizontal: hAlign, vertical: .center)
+        case "HStack": return Alignment(horizontal: .center, vertical: vAlign)
+        default: return .center
+        }
+    }
+
     private var font: Font {
         if let size = node.props["size"]?.double {
             // A fixed size that still follows Dynamic Type, like the text styles.
@@ -192,7 +207,7 @@ struct PluginNodeView: View {
         let radius = cg("cornerRadius") ?? 0
         let frameAlign = frameAlignment
         v.padding(cg("padding") ?? 0)
-            .frame(width: cg("width"), height: cg("height"))
+            .frame(width: cg("width"), height: cg("height"), alignment: fixedFrameAlignment)
             .frame(maxWidth: p["fillWidth"]?.bool == true ? .infinity : nil, maxHeight: p["fillHeight"]?.bool == true ? .infinity : nil,
                    alignment: frameAlign)
             .background {
@@ -254,15 +269,45 @@ enum PluginColors {
 
     /// Default series / segment colours, in order.
     static let palette: [Color] = [Theme.accent, .orange, .green, .purple, .pink, .teal, .yellow, .red]
+}
 
-    /// `prefix:name` → SF Symbol. `mdi:` through the app's mapping; other sets (`phu:`, `hue:`, `fapro:`…) by their
-    /// name's closest MDI equivalent, else a neutral glyph.
-    static func symbol(_ name: String?) -> String {
-        guard let name, let colon = name.firstIndex(of: ":") else { return Icons.symbol(mdi: name, entity: nil) }
-        let prefix = name[..<colon], rest = name[name.index(after: colon)...]
-        if prefix == "mdi" { return Icons.symbol(mdi: name, entity: nil) }
-        let s = Icons.symbol(mdi: "mdi:" + rest, entity: nil)
-        return s == "square.grid.2x2" ? "questionmark.square.dashed" : s
+/// Material Design Icons 7.4.47 (Pictogrammers; font under Apache 2.0, `Resources/mdi-LICENSE.txt`): the set the SDK's
+/// storybook draws, so a plugin's `mdi:*` icons look the same in the app as on the web. `Resources/mdi-codepoints.json`
+/// is name → codepoint from `@mdi/font`'s CSS (same version as the storybook's `@mdi/js`).
+enum MDIIcons {
+    static let fontName = "MaterialDesignIcons"
+
+    private static let codepoints: [String: UInt32] = {
+        if let url = Bundle.main.url(forResource: "materialdesignicons-webfont", withExtension: "ttf") {
+            CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
+        }
+        guard let url = Bundle.main.url(forResource: "mdi-codepoints", withExtension: "json"),
+              let data = try? Data(contentsOf: url) else { return [:] }
+        return (try? JSONDecoder().decode([String: UInt32].self, from: data)) ?? [:]
+    }()
+
+    /// `mdi:name` → its glyph. Other sets (`phu:`, `hue:`, `fapro:`…) by their MDI namesake; unknown names get
+    /// `help-circle-outline`, like the web.
+    static func glyph(_ name: String?) -> String {
+        let key = name.map { n in n.firstIndex(of: ":").map { String(n[n.index(after: $0)...]) } ?? n } ?? ""
+        let cp = codepoints[key] ?? codepoints["help-circle-outline"] ?? 0xF02D7
+        return UnicodeScalar(cp).map { String(Character($0)) } ?? ""
+    }
+
+    private static let cache = NSCache<NSString, UIImage>()
+
+    /// The glyph as a size × size template image (the web's 24-unit viewBox at `size` points), tinted by the
+    /// foreground style. An image, not a Text: SwiftUI text falls back to another font for these private-use characters.
+    static func image(_ name: String?, size: CGFloat = 17) -> UIImage {
+        let key = "\(name ?? "")@\(size)" as NSString
+        if let img = cache.object(forKey: key) { return img }
+        _ = codepoints
+        let font = UIFont(name: fontName, size: size) ?? .systemFont(ofSize: size)
+        let text = NSAttributedString(string: glyph(name), attributes: [.font: font, .foregroundColor: UIColor.black])
+        let img = UIGraphicsImageRenderer(size: CGSize(width: size, height: size)).image { _ in text.draw(at: .zero) }
+            .withRenderingMode(.alwaysTemplate)
+        cache.setObject(img, forKey: key)
+        return img
     }
 }
 

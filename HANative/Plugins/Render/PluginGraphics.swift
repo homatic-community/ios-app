@@ -70,14 +70,22 @@ struct PluginPathView: View {
         let draw = { (time: Double) in
             Canvas { ctx, size in self.draw(base, vb: vb, in: &ctx, size: size, time: time, speed: speed) }
         }
-        Group {
+        let content = Group {
             if speed != 0 {
                 TimelineView(.animation) { tl in draw(tl.date.timeIntervalSinceReferenceDate) }
             } else {
                 draw(0)
             }
         }
-        .aspectRatio(node.props["width"] == nil && node.props["height"] == nil ? vb.width / max(vb.height, 0.0001) : nil, contentMode: .fit)
+        // Width and height given: that frame (`aspectRatio(nil)` would take the Canvas's square ideal size and shrink a
+        // wide viewBox into a square). Otherwise the viewBox's aspect ratio, like an SVG.
+        Group {
+            if node.props["width"] == nil || node.props["height"] == nil {
+                content.aspectRatio(vb.width / max(vb.height, 0.0001), contentMode: .fit)
+            } else {
+                content
+            }
+        }
         .accessibilityElement()
         .accessibilityLabel(node.a11y.map { Text(verbatim: $0) } ?? Text(verbatim: ""))
         .accessibilityHidden(node.a11y == nil)

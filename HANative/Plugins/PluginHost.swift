@@ -391,6 +391,17 @@ final class PluginHost {
         for id in ids { if let e = registry.best(id) { try? await install(e, silent: false) } }
     }
 
+    /// Fixture runs: the mock's `pluginsPreinstall` (`["all"]`: every plugin of its registry).
+    func preinstallFixturePlugins() async {
+        guard let want = store.connection.mock?.pluginsPreinstall, !want.isEmpty else { return }
+        if want == ["all"] {
+            await registry.refresh()
+            await preinstall(registry.index.map { $0.plugins.keys.sorted() } ?? [])
+        } else {
+            await preinstall(want)
+        }
+    }
+
     func setInstalledForTests(_ p: InstalledPlugin) { installed[p.id] = p; saveState() }
 
     /// Tests: runs an unsigned plugin from source (`manifest` JSON + bundle JS) as if it were installed.

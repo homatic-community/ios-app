@@ -3,7 +3,8 @@ import SwiftUI
 
 /// Debug launch modes (launch environment):
 /// `HA_GALLERY=1` catalog · `HA_STORY=<shot id>` one story full screen (screenshots; `HA_STORY_PAGE=n` scrolls to page n,
-/// `HA_SCHEME=light` light mode) · `HA_STORY=list` prints every shot id with its schemes and quits · `HA_FIXTURE=<name>` the whole app on a fixture snapshot, offline.
+/// `HA_SCHEME=light` light mode) · `HA_STORY=list` prints every shot id with its schemes and quits · `HA_FIXTURE=<name>` the whole app on a fixture snapshot, offline · `HA_FIXTURE_STORIES=<dir or name>` adds the views of
+/// those fixtures (e.g. `plugin-gallery`) as stories, shot in dark and light.
 enum GalleryLaunch {
     case gallery, list, story(String), fixture(String)
 
@@ -44,9 +45,10 @@ struct GalleryLaunchView: View {
             Color.clear.onAppear {
                 // "<shot id> dark light" – whole dashboards are shot in dark only (the pages would double).
                 for s in Stories.all {
-                    let schemes = if case .view = s.kind { "dark" } else { "dark light" }
+                    let schemes = if case .view = s.kind, !RealDashboards.requested.contains(where: { $0.id == s.id }) { "dark" } else { "dark light" }
                     for v in s.variants { GalleryLaunch.emit("\(s.shotID(v)) \(schemes)") }
                 }
+                for s in RealDashboards.requested { GalleryLaunch.emit("FIXTURE_STORY \(s.id)") }
                 GalleryLaunch.emit("STORY_LIST_END")
                 // Give the console pty time to drain – an immediate exit truncates the list.
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1) { exit(0) }
@@ -69,9 +71,17 @@ struct FixtureRootView: View {
         _store = State(initialValue: (try? MockBackend.loadFixture(name)).map { HAStore(mock: MockBackend(fixture: $0)) })
     }
 
+    /// Off until the fixture's plugins are installed (a dashboard drawn earlier would show install placeholders).
+    @State private var ready = false
+
     var body: some View {
         if let store {
-            RootView(store: store) {}
+            if ready || store.connection.mock?.pluginsPreinstall == nil {
+                RootView(store: store) {}
+            } else {
+                ProgressView("Pluginok telepítése…")
+                    .task { await store.plugins.preinstallFixturePlugins(); ready = true }
+            }
         } else {
             ContentUnavailableView("Nincs ilyen fixture", systemImage: "doc.questionmark",
                                    description: Text(MockBackend.fixturesDirectory.appendingPathComponent("\(name).json").path))
@@ -379,10 +389,25 @@ struct StoryShotView: View {
                 store.start()
                 await story.prepare(store)
                 try? await Task.sleep(nanoseconds: 1_500_000_000)
+                // Plugin cards on a whole view keep growing the page: wait until its height holds still.
+                var last = geometry.width, still = 0
+                let settles = if case .view = story.kind { true } else { false }
+                for _ in 0..<(settles ? 20 : 0) where still < 2 {
+                    try? await Task.sleep(nanoseconds: 400_000_000)
+                    still = geometry.width == last ? still + 1 : 0
+                    last = geometry.width
+                }
+                // Plugin data (statistics, history…) still on its way would be shot as empty cards.
+                if settles {
+                    await Self.waitForPlugins()
+                }
                 let page = Int(ProcessInfo.processInfo.environment["HA_STORY_PAGE"] ?? "") ?? 0
                 if page > 0 {
-                    position.scrollTo(y: CGFloat(page) * geometry.height)
+                    // The last page ends at the content's bottom (overscrolling would bounce back elsewhere).
+                    position.scrollTo(y: min(CGFloat(page) * geometry.height, max(0, geometry.width - geometry.height)))
                     try? await Task.sleep(nanoseconds: 500_000_000)
+                    // Lazily built cards that just scrolled in ask for their data now.
+                    if settles { await Self.waitForPlugins() }
                 }
                 let pages = geometry.height > 0 ? max(1, Int(ceil(geometry.width / geometry.height - 0.02))) : 1
                 let window = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first
@@ -393,6 +418,20 @@ struct StoryShotView: View {
             Text("Nincs ilyen story: \(shotID)")
                 .onAppear { GalleryLaunch.emit("STORY_MISSING") }
         }
+    }
+
+    /// Plugin cards: until the JS thread has rendered the answers that came in (at most 10 s; a view of 40 heavy
+    /// cards of one plugin queues up its renders), then a moment for the commits to land. A request the mock never
+    /// answers would hold `inFlight` up forever, so "quiet" is an idle JS thread and no request finishing for 0.6 s.
+    private static func waitForPlugins() async {
+        var quiet = 0, last = PluginSession.inFlight
+        for _ in 0..<50 where quiet < 3 {
+            try? await Task.sleep(nanoseconds: 200_000_000)
+            let now = PluginSession.inFlight
+            quiet = now == last && PluginRuntime.shared.isIdle ? quiet + 1 : 0
+            last = now
+        }
+        try? await Task.sleep(nanoseconds: 300_000_000)
     }
 }
 

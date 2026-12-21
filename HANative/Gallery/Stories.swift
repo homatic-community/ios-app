@@ -6,7 +6,7 @@ import SwiftUI
 enum Stories {
     static let all: [Story] = handWritten + MusicMock.stories + SiriMock.stories + ProfileStory.stories + OnboardingStory.stories + WidgetStory.stories
         + MoreInfoStories.all + StrategyStories.all
-        + RealDashboards.stories
+        + RealDashboards.stories + RealDashboards.requested
 
     static var groups: [String] {
         var seen: [String] = []
@@ -375,7 +375,19 @@ enum Stories {
 /// Every view of every dashboard in the fixture snapshots (`ios-app/fixtures/*.json`), one story each.
 @MainActor
 enum RealDashboards {
-    static let stories: [Story] = MockBackend.fixtureNames().flatMap { name -> [Story] in
+    static let stories: [Story] = MockBackend.fixtureNames().flatMap(stories(fixture:))
+
+    /// `HA_FIXTURE_STORIES=<name>`: a fixture outside the top level, or every fixture in a folder but its `all.json`
+    /// (`plugin-gallery`: one per plugin). Only on request – they're not in the catalog or the baseline.
+    static let requested: [Story] = {
+        guard let v = ProcessInfo.processInfo.environment["HA_FIXTURE_STORIES"], !v.isEmpty else { return [] }
+        let dir = MockBackend.fixturesDirectory.appendingPathComponent(v)
+        guard let files = try? FileManager.default.contentsOfDirectory(atPath: dir.path) else { return stories(fixture: v) }
+        return files.filter { $0.hasSuffix(".json") && $0 != "all.json" }.sorted()
+            .flatMap { stories(fixture: "\(v)/\($0.dropLast(5))") }
+    }()
+
+    private static func stories(fixture name: String) -> [Story] {
         guard let f = try? MockBackend.loadFixture(name) else { return [] }
         let dashboards = f["dashboards"]?.object ?? [:]
         let titles = Dictionary((f["dashboard_list"]?.array ?? []).compactMap { d in

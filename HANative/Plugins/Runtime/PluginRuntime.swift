@@ -38,6 +38,9 @@ final class PluginRuntime: @unchecked Sendable {
 
     func isHung(_ owner: String) -> Bool { lock.withLock { hung.contains(owner) } }
 
+    /// The JS thread has nothing to do (screenshot stories wait for it).
+    var isIdle: Bool { lock.withLock { thread }.isIdle }
+
     /// Runs `job` on the JS thread after the jobs queued before it. Dropped if `owner` hung.
     func enqueue(owner: String, _ job: @escaping () -> Void) {
         let t: JSThread? = lock.withLock { hung.contains(owner) || abandonedThreads >= maxAbandonedThreads ? nil : thread }

@@ -361,9 +361,9 @@ struct EntityRow: View {
                             .onTapGesture { store.toggle(e); Actions.haptic() }
                     }
             } else if let attr = config["attribute"]?.string {
-                Text(Format.attributeText(e, attr) ?? "–").font(Typo.rowValue).foregroundStyle(.secondary)
+                Text(Format.attributeText(e, attr) ?? "–").font(Typo.rowValue).foregroundStyle(.secondary).lineLimit(1)
             } else {
-                Text(Format.stateText(e)).font(Typo.rowValue).foregroundStyle(.secondary)
+                Text(Format.stateText(e)).font(Typo.rowValue).foregroundStyle(.secondary).lineLimit(1)
             }
         }
         .padding(.vertical, 6)

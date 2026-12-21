@@ -24,6 +24,7 @@ final class MockBackend {
     var history: [String: [JSON]]
     /// `config/area_registry/list` rows ({area_id, name, picture?}).
     var areas: [JSON]
+    var floors: [JSON] = []
     /// To-do lists: entity_id → items ({uid, summary, status, due?}). Unlisted lists get a few generated items.
     var todoItems: [String: [JSON]] = [:]
     /// Service calls received, oldest first.
@@ -38,6 +39,8 @@ final class MockBackend {
 
     /// A signed plugin registry directory (`fixtures/plugins/registry/<scenario>`) served instead of the network.
     @ObservationIgnored var pluginRegistry: URL?
+    /// Plugins a fixture run installs from `pluginRegistry` before showing its dashboards (`["all"]`: every one).
+    @ObservationIgnored var pluginsPreinstall: [String]?
     /// The fake `homatic_hello` integration: waves so far.
     private(set) var helloCount = 0
     /// The fake Scheduler integration (scheduler-component v3), as its `scheduler` command returns it. Set it with
@@ -103,6 +106,10 @@ final class MockBackend {
 
     /// Timestamps move by (now − captured_at), so the snapshot looks as fresh as when it was taken.
     convenience init(fixture: JSON) {
+        // A fixture on its own clock (plugin gallery: the stories' `now`) pins it, like HA_NOW.
+        let iso = ISO8601DateFormatter()
+        iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        if let now = fixture["now"]?.string.flatMap({ iso.date(from: $0) ?? ISO8601DateFormatter().date(from: $0) }) { Date.pinnedNow = now }
         let shift = Date.current.timeIntervalSince1970 - (fixture["captured_at"]?.double ?? Date.current.timeIntervalSince1970)
         func moved(_ j: JSON?) -> JSON? { j?.double.map { .number(($0 + shift).rounded()) } }
         var states: [String: JSON] = [:]
@@ -128,6 +135,10 @@ final class MockBackend {
                   dashboardList: fixture["dashboard_list"]?.array, sidebar: fixture["sidebar"],
                   registry: fixture["registry"]?.array ?? [], templates: fixture["templates"]?.object ?? [:],
                   history: history, areas: fixture["areas"]?.array ?? [])
+        floors = fixture["floors"]?.array ?? []
+        // Plugin gallery (homatic-plugins registry/app-gallery.mjs): a registry next to the fixture, preinstalled.
+        if let dir = fixture["plugin_registry"]?.string { pluginRegistry = Self.fixturesDirectory.appendingPathComponent(dir) }
+        pluginsPreinstall = fixture["plugins_preinstall"]?.string.map { [$0] } ?? fixture["plugins_preinstall"]?.array?.compactMap(\.string)
     }
 
     /// A gradient picture written once to tmp – stands in for camera stills and entity pictures.
@@ -263,7 +274,7 @@ final class MockBackend {
         case "config/area_registry/list": return .array(areas)
         case "auth/current_user": return ["id": "mock", "name": "Demo", "is_admin": true]
         case "config/device_registry/list": return []
-        case "config/floor_registry/list": return []
+        case "config/floor_registry/list": return .array(floors)
         case "homatic_hello/greeting":
             calls.append("homatic_hello/greeting")
             return ["text": "Hello from Homatic", "count": .number(Double(helloCount))]

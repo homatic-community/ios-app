@@ -73,7 +73,9 @@ struct PluginRootView: View {
             PluginTreeView(tree: root.tree)
                 .environment(\.pluginDispatch, root.showingCache ? nil : PluginDispatch { cb, payload in root.dispatch(cb, payload) })
                 .environment(\.pluginContext, PluginContext(caps: root.caps, config: root.config, recentInteraction: { [weak root] in root?.hadRecentInteraction ?? false }))
-                .frame(maxWidth: .infinity, minHeight: root.tree.isEmpty ? root.reservedHeight - 24 : nil, alignment: .topLeading)
+                // minWidth 0: content that can't shrink (a row of compact date pickers) is clipped to the card instead
+                // of widening the card – and with it the whole dashboard column.
+                .frame(minWidth: 0, maxWidth: .infinity, minHeight: root.tree.isEmpty ? root.reservedHeight - 24 : nil, alignment: .topLeading)
                 .clipped()
                 // useLayout: the card's content width and the window it's in.
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { root.setLayout(width: $0) }

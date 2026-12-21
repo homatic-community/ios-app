@@ -117,8 +117,12 @@ extension Story {
     /// Single-variant story.
     /// Runs a plugin story's setup on its connected store (installs, registry swaps, consent requests).
     @MainActor func prepare(_ store: HAStore) async {
-        guard case .plugin(let p) = kind, let mock = store.connection.mock else { return }
-        await p.prepare(mock, store)
+        guard let mock = store.connection.mock else { return }
+        switch kind {
+        case .plugin(let p): await p.prepare(mock, store)
+        case .view where mock.pluginsPreinstall != nil: await store.plugins.preinstallFixturePlugins()
+        default: break
+        }
     }
 
     init(_ group: String, _ title: String, _ config: JSON, states: [String: JSON], widths: [CGFloat] = [390],

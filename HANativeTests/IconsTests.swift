@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 import Testing
 @testable import HANative
 
@@ -11,6 +12,17 @@ import Testing
         #expect(Icons.symbol(mdi: "mdi:snowman", entity: nil) == "snowflake")
         #expect(Icons.symbol(mdi: "mdi:zzz-unknown", entity: nil) == "square.grid.2x2")
         #expect(Icons.symbol(mdi: nil, entity: nil) == "square.grid.2x2")
+    }
+
+    /// Plugin icons: the bundled MDI 7.4 font, codepoints as in `@mdi/font`'s CSS (the storybook's set).
+    @Test func pluginMDIGlyphs() {
+        #expect(MDIIcons.glyph("mdi:account").unicodeScalars.first?.value == 0xF0004)
+        #expect(MDIIcons.glyph("mdi:shield-off-outline").unicodeScalars.first?.value == 0xF099C)
+        // other sets by their MDI namesake; unknown → help-circle-outline, like the web
+        #expect(MDIIcons.glyph("hass:account") == MDIIcons.glyph("mdi:account"))
+        #expect(MDIIcons.glyph("mdi:zzz-unknown") == MDIIcons.glyph("mdi:help-circle-outline"))
+        #expect(MDIIcons.image("mdi:account", size: 20).size == CGSize(width: 20, height: 20))
+        #expect(UIFont(name: MDIIcons.fontName, size: 17) != nil) // registered on first use
     }
 
     @Test func entityIconThenDomainFallback() {

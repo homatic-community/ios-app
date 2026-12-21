@@ -419,7 +419,7 @@
       }
     },
     "Icon": {
-      "description": "An icon by `prefix:name`. `mdi:*` uses the app's SF Symbol mapping; other sets (`phu:`, `fapro:`, …) draw from the host's icon sets, with a fallback glyph when unknown.",
+      "description": "An icon by `prefix:name`. `mdi:*` draws Material Design Icons 7.4 (the same glyphs in the app and the storybook); other sets (`phu:`, `fapro:`, …) draw from the host's icon sets, with a fallback glyph when unknown.",
       "x-status": "stable",
       "x-since": "0.1",
       "x-children": "none",

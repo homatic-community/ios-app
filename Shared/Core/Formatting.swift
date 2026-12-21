@@ -11,7 +11,8 @@ extension Date {
     }
 
     #if DEBUG
-    static let pinnedNow: Date? = ProcessInfo.processInfo.environment["HA_NOW"].flatMap { ISO8601DateFormatter().date(from: $0) }
+    /// A fixture with its own `now` (the plugin gallery) moves it when loaded, before any store runs.
+    nonisolated(unsafe) static var pinnedNow: Date? = ProcessInfo.processInfo.environment["HA_NOW"].flatMap { ISO8601DateFormatter().date(from: $0) }
     #endif
 }
 

@@ -272,7 +272,7 @@ struct PluginPicker: View {
         let picker = Picker(selection: binding) {
             ForEach(opts, id: \.value) { o in
                 if let icon = o.icon {
-                    Label { Text(verbatim: o.label) } icon: { Image(systemName: PluginColors.symbol(icon)) }.tag(o.value)
+                    Label { Text(verbatim: o.label) } icon: { Image(uiImage: MDIIcons.image(icon)) }.tag(o.value)
                 } else {
                     Text(verbatim: o.label).tag(o.value)
                 }
@@ -291,7 +291,8 @@ struct PluginPicker: View {
         switch node.props["style"]?.string {
         case "segmented": picker.pickerStyle(.segmented)
         case "wheel": picker.pickerStyle(.wheel).frame(maxHeight: 150)
-        default: picker.pickerStyle(.menu).labelsHidden().tint(Theme.accent)
+        // Its own width, like a web <select>: squeezed beside a label, the menu button wraps its value mid-word.
+        default: picker.pickerStyle(.menu).labelsHidden().tint(Theme.accent).fixedSize(horizontal: true, vertical: false)
         }
     }
 }
@@ -327,7 +328,8 @@ struct PluginDatePicker: View {
         switch node.props["style"]?.string {
         case "wheel": picker.datePickerStyle(.wheel)
         case "graphical": picker.datePickerStyle(.graphical)
-        default: picker.datePickerStyle(.compact)
+        // A compact picker can't shrink: in a row too narrow for it, it's cut to its share (like the web's input).
+        default: picker.datePickerStyle(.compact).frame(minWidth: 0, alignment: .leading).clipped()
         }
     }
 

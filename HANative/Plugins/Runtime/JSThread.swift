@@ -38,6 +38,12 @@ final class JSThread: @unchecked Sendable {
         return (r.owner, Double(DispatchTime.now().uptimeNanoseconds - r.started) / 1e6)
     }
 
+    /// Nothing running and nothing queued.
+    var isIdle: Bool {
+        cond.lock(); defer { cond.unlock() }
+        return running == nil && queue.isEmpty
+    }
+
     var isCurrent: Bool { Thread.current === thread }
 
     /// Gives up on this thread (its job is stuck): it never runs another job. Returns the jobs still queued.
