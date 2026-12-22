@@ -45,10 +45,11 @@ enum HARoute: Equatable {
         return await looksLikeHA(local) ? (local, .local) : (remote, .remote)
     }
 
-    /// The token only goes to a local address that answers `GET /api/` with 401 – an HA server – within 2.5 s (a cold .local lookup can take ~1.6 s).
-    /// Keeps it off random hosts on other networks, and decides local vs remote fast.
+    /// The token only goes to a local address that answers `GET /auth/providers` with HA's provider list within 2.5 s
+    /// (a cold .local lookup can take ~1.6 s). Keeps it off random hosts on other networks, and decides local vs remote fast.
+    /// Not `GET /api/` → 401: HA counts that as a failed login (log warning, "Login attempt failed", IP-ban counter).
     static func looksLikeHA(_ base: URL, timeout: TimeInterval = 2.5) async -> Bool {
-        var req = URLRequest(url: base.appendingPathComponent("api/"))
+        var req = URLRequest(url: base.appendingPathComponent("auth/providers"))
         req.timeoutInterval = timeout
         let config = URLSessionConfiguration.ephemeral
         config.timeoutIntervalForRequest = timeout
@@ -56,7 +57,9 @@ enum HARoute: Equatable {
         config.waitsForConnectivity = false
         let session = URLSession(configuration: config)
         defer { session.finishTasksAndInvalidate() }
-        guard let (_, resp) = try? await session.data(for: req), let http = resp as? HTTPURLResponse else { return false }
-        return http.statusCode == 401
+        guard let (data, resp) = try? await session.data(for: req), let http = resp as? HTTPURLResponse,
+              http.statusCode == 200,
+              let body = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return false }
+        return body["providers"] is [Any]
     }
 }
