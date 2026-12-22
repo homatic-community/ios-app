@@ -13,10 +13,11 @@ struct CardBackground: ViewModifier {
     var padding: CGFloat = 12
     var interactive = false
     var tint: Color? = nil
+    private let scale = UIScale()
 
     func body(content: Content) -> some View {
         content
-            .padding(padding)
+            .padding(padding * scale.value)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             .glassBackground(RoundedRectangle(cornerRadius: 20, style: .continuous), interactive: interactive, tint: tint)
     }

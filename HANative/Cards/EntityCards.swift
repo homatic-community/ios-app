@@ -41,6 +41,7 @@ struct TileCard: View {
     @State private var holdStart: Double?
     @State private var holdMoved = false
     @State private var suppressTapUntil = Date.distantPast
+    private let scale = UIScale()
 
     private var source: String { Actions.sourceKey(config, entityID: config["entity"]?.string) }
 
@@ -170,7 +171,7 @@ struct TileCard: View {
             }
             if !vertical { Spacer(minLength: 0) }
         }
-        .frame(maxWidth: .infinity, minHeight: 40)
+        .frame(maxWidth: .infinity, minHeight: 40 * scale.value)
     }
 
     private func secondary(_ e: EntityModel) -> String {

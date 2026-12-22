@@ -17,8 +17,11 @@ struct ProfileStory {
     var height: CGFloat = 844
 
     static let stories: [Story] = [
-        Story(group: "Profil", title: "Főoldal", config: [:], variants: [Story.Variant(name: "alap", states: [:])],
-              kind: .profile(ProfileStory(screen: .main))),
+        Story(group: "Profil", title: "Főoldal", config: [:], variants: [Story.Variant(name: "alap", states: me)],
+              kind: .profile(ProfileStory(screen: .main, height: 1240))),
+        Story(group: "Profil", title: "Főoldal – kép nélkül", config: [:],
+              variants: [Story.Variant(name: "alap", states: ["person.demo": ["s": "home", "a": ["user_id": "mock"]]])],
+              kind: .profile(ProfileStory(screen: .main, height: 1240))),
         Story(group: "Profil", title: "Megjelenés", config: [:], variants: [Story.Variant(name: "alap", states: [:])],
               kind: .profile(ProfileStory(screen: .appearance, height: 400))),
         Story(group: "Profil", title: "Alsó sáv", config: [:], variants: [Story.Variant(name: "alap", states: [:])],
@@ -83,6 +86,12 @@ struct ProfileStory {
                                  summary: "0.1.1 · foreground exits: 1 abnormal, 0 memory, 0 watchdog"),
         ]
     }()
+
+    /// The signed-in user's person, with a picture (the mock's `auth/current_user` picks it).
+    static let me: [String: JSON] = [
+        "person.demo": ["s": "home", "a": ["friendly_name": "Demo", "user_id": "mock",
+                                           "entity_picture": "/api/image/serve/demo/512x512"]],
+    ]
 
     static let registration = PushRegistration(webhookID: "x", pushToken: nil, service: "mobile_app_istis_iphone_homatic")
 

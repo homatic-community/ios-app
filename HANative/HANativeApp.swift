@@ -8,6 +8,7 @@ struct HANativeApp: App {
     /// The store the onboarding signed in and loaded with; `RootView` takes it over.
     @State private var handoff: HAStore?
     @AppStorage(Appearance.key) private var appearance = Appearance.dark.rawValue
+    @AppStorage(TextSize.key) private var textSize = TextSize.system.rawValue
     @AppStorage(Onboarding.doneKey) private var onboardingDone = false
 
     init() {
@@ -38,6 +39,7 @@ struct HANativeApp: App {
                 #endif
             }
             .fontDesign(.rounded)
+            .textSize(TextSize(rawValue: textSize) ?? .system)
             .preferredColorScheme(launchScheme ?? Appearance(rawValue: appearance)?.colorScheme ?? .dark)
         }
     }
@@ -101,6 +103,40 @@ enum Appearance: String, CaseIterable, Identifiable {
         case .light: return .light
         case .system: return nil
         }
+    }
+}
+
+/// In-app text size (like the web app's page zoom): the iOS setting by default, or a fixed Dynamic Type size.
+/// Cards scale their icons and padding with it (`UIScale`), so a smaller size fits more on a row.
+enum TextSize: String, CaseIterable, Identifiable {
+    case system = "", xSmall, small, medium, large, xLarge
+    static let key = "text_size"
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .system: return String(localized: "System")
+        case .xSmall: return String(localized: "Extra small")
+        case .small: return String(localized: "Small")
+        case .medium: return String(localized: "Default")
+        case .large: return String(localized: "Large")
+        case .xLarge: return String(localized: "Extra large")
+        }
+    }
+    var dynamicTypeSize: DynamicTypeSize? {
+        switch self {
+        case .system: return nil
+        case .xSmall: return .xSmall
+        case .small: return .small
+        case .medium: return .large
+        case .large: return .xLarge
+        case .xLarge: return .xxLarge
+        }
+    }
+}
+
+extension View {
+    @ViewBuilder func textSize(_ size: TextSize) -> some View {
+        if let d = size.dynamicTypeSize { self.dynamicTypeSize(d) } else { self }
     }
 }
 
@@ -209,7 +245,7 @@ struct RootView: View {
                             }
                         }
                     }
-                    Tab("Profile", systemImage: "person.crop.circle", value: Self.profileTab) {
+                    Tab(value: Self.profileTab) {
                         NavigationStack(path: $profilePath) {
                             ProfileView(others: otherDashboards, onSignOut: signOut)
                                 .scrollContentBackground(.hidden)
@@ -222,9 +258,20 @@ struct RootView: View {
                                     }
                                 }
                         }
+                    } label: {
+                        Label {
+                            Text("Profile")
+                        } icon: {
+                            if let icon = store.avatar.tabIcon {
+                                Image(uiImage: icon).renderingMode(.original)
+                            } else {
+                                Image(systemName: "person.crop.circle")
+                            }
+                        }
                     }
                 }
                 .themedTabBar(minimize: minimizeTabBar)
+                .task(id: store.avatarKey) { await store.refreshAvatar() }
                 // Under the navigation bar, the same one on every tab and pushed screen.
                 .overlay(alignment: .top) { ConnectionIndicator().padding(.top, 52) }
             }
@@ -295,6 +342,7 @@ struct RootView: View {
         Credentials.clear()
         EntityCatalog.clear()
         WidgetSync.clear()
+        UserAvatar.clear()
         store.plugins.endAllSessions()
         PluginHost.wipeAll()
         onSignOut()
@@ -317,6 +365,16 @@ struct ProfileView: View {
 
     var body: some View {
         List {
+            Section {
+                HStack(spacing: 14) {
+                    AvatarView(size: 56)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(store.avatar.name).font(.headline)
+                        Text(store.avatar.role).font(.subheadline).foregroundStyle(.secondary)
+                    }
+                }
+                .padding(.vertical, 2)
+            }
             if !others.isEmpty {
                 Section("More dashboards") {
                     ForEach(others) { d in
@@ -326,7 +384,7 @@ struct ProfileView: View {
                     }
                 }
             }
-            Section("Settings") {
+            Section("Server") {
                 NavigationLink { ServerSettingsView() } label: {
                     LabeledContent {
                         Text(store.connection.shortStatus)
@@ -340,6 +398,8 @@ struct ProfileView: View {
                         Label("Home Assistant settings", systemImage: "gearshape.2")
                     }
                 }
+            }
+            Section("On this iPhone") {
                 NavigationLink { NotificationSettingsView() } label: {
                     LabeledContent {
                         Text(PushManager.shared.isOn ? "On" : "Off")
@@ -354,6 +414,11 @@ struct ProfileView: View {
                         Label("Location", systemImage: "location")
                     }
                 }
+                NavigationLink { SiriSettingsScreen() } label: {
+                    Label("Siri, Widgets & Shortcuts", systemImage: "waveform")
+                }
+            }
+            Section("App") {
                 NavigationLink { AppearanceSettingsView() } label: {
                     LabeledContent {
                         Text((Appearance(rawValue: appearance) ?? .dark).title)
@@ -371,9 +436,6 @@ struct ProfileView: View {
                 NavigationLink { DashboardOrderView() } label: {
                     Label("Tab bar", systemImage: "dock.rectangle")
                 }
-                NavigationLink { SiriSettingsScreen() } label: {
-                    Label("Siri, Widgets & Shortcuts", systemImage: "waveform")
-                }
                 NavigationLink { CommunityExtensionsView() } label: {
                     LabeledContent {
                         let n = store.plugins.installed.count
@@ -382,6 +444,8 @@ struct ProfileView: View {
                         Label("Community extensions", systemImage: "puzzlepiece.extension")
                     }
                 }
+            }
+            Section {
                 NavigationLink { DiagnosticsView() } label: {
                     Label("Diagnostics", systemImage: "stethoscope")
                 }
@@ -391,6 +455,7 @@ struct ProfileView: View {
             }
         }
         .navigationTitle("Profile")
+        .task(id: store.avatarKey) { await store.refreshAvatar() }
     }
 }
 

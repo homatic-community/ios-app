@@ -300,6 +300,7 @@ struct StoryCanvas: View {
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .environment(\.screenWidth, width)
         .environment(\.colorScheme, scheme)
+        .textSize(story.textSize)
     }
 }
 

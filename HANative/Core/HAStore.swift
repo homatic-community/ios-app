@@ -97,6 +97,12 @@ final class HAStore {
     var hasMusic: Bool { musicEntryID != nil && !musicPlayers.isEmpty }
     /// The signed-in HA user is an admin: the HA settings (web) are offered.
     var isAdmin = false
+    /// The signed-in HA user (`auth/current_user`); nil until connected.
+    var userID: String?
+    var userName = ""
+    var isOwner = false
+    /// Avatar, name and role for the Profile tab: cached on disk, so they show before connecting.
+    let avatar: UserAvatar
     @ObservationIgnored private(set) var music: MusicModel!
     /// Live camera streams, shared by every view of the same camera.
     @ObservationIgnored private(set) var cameras: CameraStreams!
@@ -120,6 +126,7 @@ final class HAStore {
 
     init(credentials: Credentials) {
         connection = HAConnection(credentials: credentials)
+        avatar = UserAvatar()
         Telemetry.setServer(credentials)
         music = MusicModel(store: self)
         cameras = CameraStreams(store: self)
@@ -133,6 +140,7 @@ final class HAStore {
         self.init(credentials: Credentials(localURL: URL(string: "http://mock.local"), auth: .longLived("mock")))
         connection.mock = mock
         widgetSync = nil
+        avatar.detach() // offline run: neither shows nor overwrites the real user's cached avatar
     }
     #endif
 
@@ -244,6 +252,31 @@ final class HAStore {
     private func loadCurrentUser() async {
         guard let u = try? await connection.command(["type": "auth/current_user"]) else { return }
         isAdmin = u["is_admin"]?.bool ?? false
+        isOwner = u["is_owner"]?.bool ?? false
+        userName = u["name"]?.string ?? ""
+        userID = u["id"]?.string
+    }
+
+    /// The user's picture: `entity_picture` of the person linked to them.
+    var userPicture: URL? {
+        guard let userID else { return nil }
+        let person = entityIDs.lazy.filter { $0.hasPrefix("person.") }.map { self.entity($0) }
+            .first { $0.attributes["user_id"]?.string == userID }
+        return person?.attributes["entity_picture"]?.string.flatMap { connection.absolute($0) }
+    }
+
+    var userRole: String {
+        isOwner ? String(localized: "Owner") : isAdmin ? String(localized: "Administrator") : String(localized: "User")
+    }
+
+    /// Changes when the avatar's name, role or picture does (nil until the user is known).
+    var avatarKey: String? {
+        userID.map { [$0, userName, userRole, userPicture?.absoluteString ?? ""].joined(separator: "|") }
+    }
+
+    func refreshAvatar() async {
+        guard userID != nil else { return }
+        await avatar.update(name: userName, role: userRole, picture: userPicture)
     }
 
     private func loadDisplayPrecision() async {

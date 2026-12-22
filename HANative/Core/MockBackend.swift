@@ -272,7 +272,11 @@ final class MockBackend {
         case "todo/item/list":
             return ["items": .array(todoList(msg["entity_id"]?.string ?? ""))]
         case "config/area_registry/list": return .array(areas)
-        case "auth/current_user": return ["id": "mock", "name": "Demo", "is_admin": true]
+        case "auth/current_user":
+            // The user behind the first person with a picture (Profile avatar), else a bare "mock".
+            let me = states.keys.sorted().filter { $0.hasPrefix("person.") }.compactMap { states[$0]?["a"] }
+                .first { $0["entity_picture"] != nil }?["user_id"]?.string ?? "mock"
+            return ["id": .string(me), "name": "Demo", "is_admin": true, "is_owner": true]
         case "config/device_registry/list": return []
         case "config/floor_registry/list": return .array(floors)
         case "homatic_hello/greeting":

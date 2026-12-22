@@ -31,6 +31,13 @@ extension View {
     }
 }
 
+/// Icon / padding factor for smaller text sizes: 1 at the iOS default and above (bigger text keeps today's
+/// icons, so a row doesn't get tighter), down to 0.8 at extra small.
+struct UIScale: DynamicProperty {
+    @ScaledMetric(relativeTo: .subheadline) private var raw: CGFloat = 1
+    var value: CGFloat { min(max(raw, 0.8), 1) }
+}
+
 /// Type scale – SF Pro Rounded on Dynamic Type styles, tabular digits for values.
 enum Typo {
     static let sectionTitle = Font.system(.title3, design: .rounded, weight: .bold)

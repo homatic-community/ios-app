@@ -7191,6 +7191,16 @@
         }
       }
     },
+    "A smaller size fits more on the dashboard. System follows the iOS text size." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kisebb mérettel több fér el a dashboardon. A Rendszer az iOS szövegméretét követi."
+          }
+        }
+      }
+    },
     "Read the alarm's arm modes and code settings, and arm or disarm it with the code you type." : {
       "localizations" : {
         "hu" : {
@@ -7237,6 +7247,106 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Egy sablon bármelyik benne megnevezett entitást megjelenítheti"
+          }
+        }
+      }
+    },
+    "Administrator" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adminisztrátor"
+          }
+        }
+      }
+    },
+    "App" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alkalmazás"
+          }
+        }
+      }
+    },
+    "Default" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alapértelmezett"
+          }
+        }
+      }
+    },
+    "Extra large" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nagyon nagy"
+          }
+        }
+      }
+    },
+    "Extra small" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nagyon kicsi"
+          }
+        }
+      }
+    },
+    "Large" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nagy"
+          }
+        }
+      }
+    },
+    "On this iPhone" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ezen az iPhone-on"
+          }
+        }
+      }
+    },
+    "Owner" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tulajdonos"
+          }
+        }
+      }
+    },
+    "Small" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kicsi"
+          }
+        }
+      }
+    },
+    "Text size" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szövegméret"
           }
         }
       }

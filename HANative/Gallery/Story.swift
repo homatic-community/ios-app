@@ -54,6 +54,8 @@ struct Story: Identifiable {
     var toast: ActionError?
     /// Cameras streaming a mock live frame (`MockBackend.liveCameras`).
     var liveCameras: Set<String> = []
+    /// Profile → Appearance → Text size, as if picked in the app.
+    var textSize: TextSize = .system
 
     var id: String { Self.slug(group) + "-" + Self.slug(title) }
 
@@ -80,7 +82,9 @@ struct Story: Identifiable {
         case .music:
             m = MockBackend(states: v.states, registry: MusicMock.registry)
             m.musicAssistant = MusicMock.api
-        case .siri, .profile, .loading, .onboarding, .connection:
+        case .profile:
+            m = MockBackend(states: v.states)
+        case .siri, .loading, .onboarding, .connection:
             m = MockBackend()
         }
         m.serviceBehavior = serviceBehavior

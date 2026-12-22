@@ -8,6 +8,7 @@ struct TemplateTileCard: View {
     @State private var secondary = TemplateResult()
     @State private var icon = TemplateResult()
     @State private var color = TemplateResult()
+    private let scale = UIScale()
 
     var body: some View {
         let id = config["entity"]?.string
@@ -28,7 +29,7 @@ struct TemplateTileCard: View {
             if !vertical { Spacer(minLength: 0) }
         }
         .frame(maxWidth: .infinity, maxHeight: vertical ? .infinity : nil)
-        .frame(minHeight: 40)
+        .frame(minHeight: 40 * scale.value)
         .card(padding: 10, interactive: true, tint: tint == .secondary ? nil : tint)
         .lovelaceActions(config, entityID: id)
         .task(id: store.epoch) {

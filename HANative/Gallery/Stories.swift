@@ -276,7 +276,18 @@ enum Stories {
                 ["type": "tile", "entity": "light.nappali"], ["type": "tile", "entity": "climate.nappali"],
                 ["type": "tile", "entity": "lock.bejarat"], ["type": "tile", "entity": "sensor.nappali_homerseklet"]]],
         ]], states: home),
-    ]
+    ] + TextSize.allCases.filter { [.xSmall, .medium, .xLarge].contains($0) }.map(textSizeStory)
+
+    /// Three tiles a row as on a phone dashboard: the in-app text size decides how much of the names fits.
+    static func textSizeStory(_ size: TextSize) -> Story {
+        var s = Story("Elrendezés", "Szövegméret – \(size.rawValue)", ["type": "grid", "columns": 3, "square": false, "cards": [
+            ["type": "tile", "entity": "light.nappali"], ["type": "tile", "entity": "light.konyha"],
+            ["type": "tile", "entity": "climate.nappali"], ["type": "tile", "entity": "lock.bejarat"],
+            ["type": "tile", "entity": "sensor.nappali_homerseklet"], ["type": "tile", "entity": "switch.kavefozo"],
+        ]], states: home)
+        s.textSize = size
+        return s
+    }
 
     static let visibility: [Story] = [
         Story("Láthatóság", "Conditional", ["type": "conditional",

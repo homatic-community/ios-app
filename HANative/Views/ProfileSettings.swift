@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// Profile → Appearance: dark / light / system as a checkmark list.
+/// Profile → Appearance: dark / light / system as a checkmark list, then the in-app text size.
 struct AppearanceSettingsView: View {
     @AppStorage(Appearance.key) private var appearance = Appearance.dark.rawValue
+    @AppStorage(TextSize.key) private var textSize = TextSize.system.rawValue
 
     var body: some View {
         Form {
@@ -12,6 +13,14 @@ struct AppearanceSettingsView: View {
             .pickerStyle(.inline)
             .labelsHidden()
             .onChange(of: appearance) { _, a in Telemetry.signal("Settings.appearance", ["value": a]) }
+            Section {
+                Picker("Text size", selection: $textSize) {
+                    ForEach(TextSize.allCases) { Text($0.title).tag($0.rawValue) }
+                }
+                .onChange(of: textSize) { _, t in Telemetry.signal("Settings.textSize", ["value": t.isEmpty ? "system" : t]) }
+            } footer: {
+                Text("A smaller size fits more on the dashboard. System follows the iOS text size.")
+            }
         }
         .scrollContentBackground(.hidden)
         .background(AppBackground())
