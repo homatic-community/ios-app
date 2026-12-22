@@ -64,6 +64,8 @@ struct MAItem: Identifiable, Hashable {
     var path: String?
     /// Other providers' ids of the same item (library items): (provider instance, item id).
     var mappings: [(String, String)] = []
+    /// The performers of a track / album (MA API and HA services), to open their page.
+    var artists: [MAItem] = []
 
     static func == (a: MAItem, b: MAItem) -> Bool { a.uri == b.uri && a.name == b.name }
     func hash(into h: inout Hasher) { h.combine(uri) }
@@ -106,7 +108,8 @@ struct MAItem: Identifiable, Hashable {
         let version = j["version"]?.string ?? ""
         let name = j["name"]?.string ?? uri
         self.name = version.isEmpty ? name : "\(name) (\(version))"
-        let artists = (j["artists"]?.array ?? []).compactMap { $0["name"]?.string }.joined(separator: ", ")
+        let artistList = j["artists"]?.array ?? []
+        let artists = artistList.compactMap { $0["name"]?.string }.joined(separator: ", ")
         switch type {
         case "track": subtitle = [artists, j["album"]?["name"]?.string ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")
         case "album": subtitle = artists.isEmpty ? nil : artists
@@ -116,6 +119,7 @@ struct MAItem: Identifiable, Hashable {
         imageURL = image(Self.imagePath(j) ?? j["album"].flatMap(Self.imagePath))
         favorite = j["favorite"]?.bool ?? false
         duration = j["duration"]?.double
+        self.artists = type == "artist" ? [] : artistList.compactMap { MAItem(ma: $0, image: image) }
         let maps = j["provider_mappings"]?.array ?? []
         quality = maps.filter { $0["available"]?.bool != false }.compactMap { MAQuality($0["audio_format"]) }.max()
         mappings = maps.compactMap { m in

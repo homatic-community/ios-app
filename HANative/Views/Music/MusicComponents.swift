@@ -271,6 +271,9 @@ struct MiniPlayer: View {
     @Environment(HAStore.self) private var store
     @State private var showNowPlaying = false
     @State private var detent = PresentationDetent.medium
+    /// Artist picked in the sheet: opened in the music stack once the sheet is gone.
+    @State private var pendingArtist: MAItem?
+    @State private var openArtist: MAItem?
 
     var body: some View {
         if let p = store.music.player {
@@ -303,12 +306,15 @@ struct MiniPlayer: View {
             #if DEBUG
             .onAppear { if ProcessInfo.processInfo.environment["HA_MUSIC_NOWPLAYING"] != nil { showNowPlaying = true } }
             #endif
-            .sheet(isPresented: $showNowPlaying) {
+            .sheet(isPresented: $showNowPlaying, onDismiss: {
+                if let a = pendingArtist { pendingArtist = nil; openArtist = a }
+            }) {
                 // Like the other sheets (more-info, pop-ups): system glass, half height first.
-                NowPlayingSheet(expanded: detent == .large)
+                NowPlayingSheet(expanded: detent == .large) { pendingArtist = $0; showNowPlaying = false }
                     .presentationDetents([.medium, .large], selection: $detent)
                     .presentationDragIndicator(.visible)
             }
+            .navigationDestination(item: $openArtist) { MusicDetail(item: $0) }
         }
     }
 }

@@ -7,6 +7,8 @@ struct NowPlayingSheet: View {
     var expanded = true
     /// Group volume opened up per speaker (catalog shots).
     var volumeExpanded = false
+    /// Tapping the artist: the host closes the sheet and opens the artist page.
+    var openArtist: ((MAItem) -> Void)? = nil
     @Environment(HAStore.self) private var store
     @State private var queue = MAQueue()
     @State private var seekValue: Double?
@@ -60,7 +62,7 @@ struct NowPlayingSheet: View {
             }
             VStack(alignment: .leading, spacing: 3) {
                 Text(p.attributes["media_title"]?.string ?? String(localized: "Nothing playing")).font(.title3.weight(.bold)).lineLimit(2)
-                if let a = p.attributes["media_artist"]?.string { Text(a).font(.body).foregroundStyle(Theme.accent).lineLimit(1) }
+                if let a = p.attributes["media_artist"]?.string { artistLine(a) }
                 if let al = p.attributes["media_album_name"]?.string { Text(al).font(Typo.caption).foregroundStyle(.secondary).lineLimit(1) }
                 if let q = queue.streamQuality, p.hasMedia { QualityBadge(quality: q).padding(.top, 2) }
             }
@@ -72,6 +74,19 @@ struct NowPlayingSheet: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("Add to favorites")
             }
+        }
+    }
+
+    /// The playing track's artist(s) from the queue; one opens straight away, several from a menu.
+    @ViewBuilder private func artistLine(_ name: String) -> some View {
+        let artists = queue.currentIndex.flatMap { queue.items.indices.contains($0) ? queue.items[$0].item?.artists : nil } ?? []
+        let label = Text(name).font(.body).foregroundStyle(Theme.accent).lineLimit(1)
+        if let open = openArtist, artists.count == 1 {
+            Button { open(artists[0]) } label: { label }.buttonStyle(.plain)
+        } else if let open = openArtist, artists.count > 1 {
+            Menu { ForEach(artists) { a in Button(a.name) { open(a) } } } label: { label }
+        } else {
+            label
         }
     }
 

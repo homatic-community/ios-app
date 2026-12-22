@@ -271,7 +271,6 @@ private struct MusicSearchResults: View {
     let query: String
     @Environment(HAStore.self) private var store
     @State private var filter: MAMediaType?
-    @AppStorage("music_library_only") private var libraryOnly = false
     @State private var results: [MAMediaType: [MAItem]] = [:]
     @State private var loading = false
     @State private var error: String?
@@ -304,7 +303,7 @@ private struct MusicSearchResults: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .musicSearchScroll()
-        .task(id: "\(query)|\(filter?.rawValue ?? "")|\(libraryOnly)") { await search() }
+        .task(id: "\(query)|\(filter?.rawValue ?? "")") { await search() }
         // Opening a result (or leaving the search) keeps the query among the recent ones.
         .onDisappear { store.music.rememberSearch(query) }
         .onChange(of: query) { old, new in if new.isEmpty { store.music.rememberSearch(old) } }
@@ -315,24 +314,19 @@ private struct MusicSearchResults: View {
             HStack(spacing: 8) {
                 chip(String(localized: "All"), selected: filter == nil) { filter = nil }
                 ForEach(Self.types) { t in chip(t.chip, selected: filter == t) { filter = t } }
-                Divider().frame(height: 20)
-                chip(String(localized: "Library only"), systemImage: "books.vertical", selected: libraryOnly) { libraryOnly.toggle() }
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 4)
         }
     }
 
-    private func chip(_ title: String, systemImage: String? = nil, selected: Bool, action: @escaping () -> Void) -> some View {
+    private func chip(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(spacing: 4) {
-                if let systemImage { Image(systemName: systemImage) }
-                Text(title)
-            }
-            .font(Typo.header)
-            .padding(.horizontal, 12).padding(.vertical, 7)
-            .foregroundStyle(selected ? Color.white : Color.primary)
-            .background(Capsule().fill(selected ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(.secondary.opacity(0.15))))
+            Text(title)
+                .font(Typo.header)
+                .padding(.horizontal, 12).padding(.vertical, 7)
+                .foregroundStyle(selected ? Color.white : Color.primary)
+                .background(Capsule().fill(selected ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(.secondary.opacity(0.15))))
         }
         .buttonStyle(.plain)
     }
@@ -364,7 +358,7 @@ private struct MusicSearchResults: View {
         defer { if !Task.isCancelled { loading = false } }
         let types = filter.map { [$0] } ?? Self.types
         do {
-            let r = try await store.music.search(query, types: types, libraryOnly: libraryOnly, limit: filter == nil ? 10 : 50)
+            let r = try await store.music.search(query, types: types, libraryOnly: false, limit: filter == nil ? 10 : 50)
             guard !Task.isCancelled else { return }
             results = r
             error = nil

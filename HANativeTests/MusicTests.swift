@@ -40,6 +40,14 @@ import Testing
         #expect(MAItem(ma: ["name": "x"], image: noImage) == nil)
     }
 
+    @Test func artistsToOpen() {
+        let t = MAItem(ma: ["uri": "tidal://track/1", "media_type": "track", "name": "Looped",
+                            "artists": [["uri": "tidal://artist/7", "media_type": "artist", "name": "Kiasmos"], ["name": "No uri"]]],
+                       image: noImage)!
+        #expect(t.artists.map(\.uri) == ["tidal://artist/7"])
+        #expect(t.artists.first?.canExpand == true)
+    }
+
     @Test func foldersAndAlbums() {
         let folder = MAItem(ma: ["uri": "tidal://folder/mixes", "media_type": "folder", "name": "Mixek", "path": "tidal://recommendations/mixes"],
                             image: noImage)!
