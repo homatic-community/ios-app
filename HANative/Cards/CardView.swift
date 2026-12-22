@@ -42,6 +42,7 @@ extension View {
 }
 
 /// Card types with a native implementation – exactly the cases of `CardView.content`; update the two together.
+/// The `custom:` ones are also listed on plugins.homatic.app (homatic-plugins/registry/native-cards.json).
 enum CardSupport {
     static let nativeTypes: Set<String> = [
         "tile", "custom:mushroom-light-card", "custom:mushroom-climate-card", "custom:mushroom-entity-card",
