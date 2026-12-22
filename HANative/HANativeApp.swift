@@ -139,6 +139,7 @@ struct RootView: View {
     @State private var linkedEntity: String?
     @AppStorage("last_dashboard") private var lastDashboard = ""
     @AppStorage(DashboardOrder.key) private var dashboardOrder = ""
+    @AppStorage(TabBarSettings.minimizeKey) private var minimizeTabBar = true
     @Environment(\.scenePhase) private var scenePhase
 
     /// Bottom bar: up to 4 sidebar dashboards + Profil (max 5 items).
@@ -223,7 +224,7 @@ struct RootView: View {
                         }
                     }
                 }
-                .themedTabBar()
+                .themedTabBar(minimize: minimizeTabBar)
                 // Under the navigation bar, the same one on every tab and pushed screen.
                 .overlay(alignment: .top) { ConnectionIndicator().padding(.top, 52) }
             }
@@ -368,7 +369,7 @@ struct ProfileView: View {
                     }
                 }
                 NavigationLink { DashboardOrderView() } label: {
-                    Label("Dashboard order", systemImage: "arrow.up.arrow.down")
+                    Label("Tab bar", systemImage: "dock.rectangle")
                 }
                 NavigationLink { SiriSettingsScreen() } label: {
                     Label("Siri, Widgets & Shortcuts", systemImage: "waveform")

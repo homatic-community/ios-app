@@ -1034,6 +1034,16 @@
         }
       }
     },
+    "Shrink while scrolling" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Összecsukás görgetéskor"
+          }
+        }
+      }
+    },
     "Signed in" : {
       "localizations" : {
         "hu" : {

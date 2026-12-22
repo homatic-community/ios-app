@@ -22,15 +22,28 @@ enum DashboardOrder {
     }
 }
 
+enum TabBarSettings {
+    /// iOS 26+: the tab bar shrinks while scrolling down (on by default).
+    static let minimizeKey = "tab_bar_minimize"
+}
+
+/// Profile → Tab bar: shrinking while scrolling, and the dashboard order.
 struct DashboardOrderView: View {
     @Environment(HAStore.self) private var store
     @AppStorage(DashboardOrder.key) private var raw = ""
+    @AppStorage(TabBarSettings.minimizeKey) private var minimize = true
     @State private var reports: [String: DashboardCompatibility.Report]?
 
     var body: some View {
         let ordered = DashboardOrder.apply(store.dashboards, raw: raw)
         let tabIDs = Set(DashboardOrder.tabs(ordered).map(\.id))
         List {
+            if #available(iOS 26.0, *) {
+                Section {
+                    Toggle("Shrink while scrolling", isOn: $minimize)
+                        .onChange(of: minimize) { _, on in Telemetry.signal("Settings.tabBarMinimize", ["on": on ? "true" : "false"]) }
+                }
+            }
             Section {
                 ForEach(ordered) { d in
                     DashboardOrderRow(dashboard: d, inTabs: tabIDs.contains(d.id), reports: reports)
@@ -41,6 +54,8 @@ struct DashboardOrderView: View {
                     raw = ids.joined(separator: "\n")
                     Telemetry.signal("Settings.dashboardOrder", ["action": "move"])
                 }
+            } header: {
+                Text("Dashboard order")
             } footer: {
                 Text("The first \(RootView.maxDashboardTabs) dashboards (shown in the HA sidebar) go to the tab bar, the rest under Profile. The order is stored only on this device; nothing changes in HA.")
             }
@@ -56,7 +71,7 @@ struct DashboardOrderView: View {
         .environment(\.editMode, .constant(.active))
         .scrollContentBackground(.hidden)
         .background(AppBackground())
-        .navigationTitle("Dashboard order")
+        .navigationTitle("Tab bar")
         .navigationBarTitleDisplayMode(.inline)
         .task(id: store.epoch) { reports = await DashboardCompatibility.load(store) }
     }

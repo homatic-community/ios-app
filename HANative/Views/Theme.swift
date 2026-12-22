@@ -19,10 +19,10 @@ struct AppBackground: View {
 }
 
 extension View {
-    /// Tab bar in the app's colours; on iOS 26+ it also shrinks while scrolling down.
-    @ViewBuilder func themedTabBar() -> some View {
+    /// Tab bar in the app's colours; on iOS 26+ it can also shrink while scrolling down (`TabBarSettings.minimizeKey`).
+    @ViewBuilder func themedTabBar(minimize: Bool = true) -> some View {
         if #available(iOS 26.0, *) {
-            self.tint(Theme.accent).tabBarMinimizeBehavior(.onScrollDown)
+            self.tint(Theme.accent).tabBarMinimizeBehavior(minimize ? .onScrollDown : .never)
         } else {
             self.tint(Theme.accent)
                 .toolbarBackground(.ultraThinMaterial, for: .tabBar)

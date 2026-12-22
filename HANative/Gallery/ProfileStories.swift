@@ -5,7 +5,7 @@ import UserNotifications
 /// The Profile tab or one of its pages as a catalog case. Appearance / language read the app's own settings.
 struct ProfileStory {
     enum Screen {
-        case main, appearance, language, server, serverVPN, notifications, diagnostics, haSettings
+        case main, appearance, language, server, serverVPN, notifications, diagnostics, haSettings, tabBar
         /// Kept in the Keychain from before a reinstall, iOS not asked yet: not "on".
         case notificationsWithoutPermission
         case location, locationOn
@@ -21,6 +21,8 @@ struct ProfileStory {
               kind: .profile(ProfileStory(screen: .main))),
         Story(group: "Profil", title: "Megjelenés", config: [:], variants: [Story.Variant(name: "alap", states: [:])],
               kind: .profile(ProfileStory(screen: .appearance, height: 400))),
+        Story(group: "Profil", title: "Alsó sáv", config: [:], variants: [Story.Variant(name: "alap", states: [:])],
+              kind: .profile(ProfileStory(screen: .tabBar, height: 600))),
         Story(group: "Profil", title: "Nyelv", config: [:], variants: [Story.Variant(name: "alap", states: [:])],
               kind: .profile(ProfileStory(screen: .language, height: 400))),
         Story(group: "Profil", title: "Szerver", config: [:], variants: [Story.Variant(name: "alap", states: [:])],
@@ -102,6 +104,7 @@ struct ProfileStoryScreen: View {
                     .background(AppBackground())
             case .appearance: AppearanceSettingsView()
             case .language: LanguageSettingsView()
+            case .tabBar: DashboardOrderView()
             case .server: ServerSettingsView()
             case .serverVPN:
                 ServerSettingsView(preset: Credentials(localURL: URL(string: "http://192.168.1.10:8123"), viaVPN: true,
