@@ -36,6 +36,14 @@ final class PushManager {
     /// app – after a reinstall it is there while iOS hasn't been asked yet, and nothing would be shown.
     var isOn: Bool { Self.isOn(registered: registration?.pushToken != nil, permission: permission) }
 
+    /// Debug builds leave push alone: their sandbox token would replace the TestFlight build's one in HA, and the
+    /// registration would flip between the two with every install.
+    #if DEBUG
+    static let available = false
+    #else
+    static let available = true
+    #endif
+
     nonisolated static func isOn(registered: Bool, permission: UNAuthorizationStatus) -> Bool {
         registered && [.authorized, .provisional, .ephemeral].contains(permission)
     }
@@ -48,12 +56,16 @@ final class PushManager {
     /// actually on. iOS hands the token back at once; `didRegister` tells HA only if HA has a different one.
     func syncToken() async {
         await refreshPermission()
-        if isOn { UIApplication.shared.registerForRemoteNotifications() }
+        if isOn, Self.available { UIApplication.shared.registerForRemoteNotifications() }
     }
 
     /// Permission → APNs token → registration in HA, named after the HA user (`userName`). A registration kept from
     /// before a reinstall is reused (new token only), so the `notify` service automations call stays the same.
     func enable(userName: String) async {
+        guard Self.available else {
+            error = String(localized: "Notifications don't work in Debug builds – install the TestFlight build.")
+            return
+        }
         error = nil
         busy = true; defer { busy = false }
         do {
@@ -91,6 +103,7 @@ final class PushManager {
     /// Forgets the registration here; the device stays in HA until it is deleted there. While location tracking
     /// uses it, only the push token goes (HA is told, so it stops sending).
     func disable() {
+        guard Self.available else { return }
         Telemetry.signal("Push.disable")
         UIApplication.shared.unregisterForRemoteNotifications()
         guard LocationTracker.shared.isEnabled, var r = registration else { return forget() }
@@ -171,7 +184,7 @@ final class PushManager {
         // TestFlight: sandbox → prod). Right after launch HA may not be reachable yet, so a few retries here, and
         // `syncToken` tries again on every return to the foreground.
         let t = PushRegistration.token(token)
-        guard let current = registration?.pushToken, current != t, !updatingToken else { return }
+        guard Self.available, let current = registration?.pushToken, current != t, !updatingToken else { return }
         updatingToken = true
         Task {
             defer { updatingToken = false }

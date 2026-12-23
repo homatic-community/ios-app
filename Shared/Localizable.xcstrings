@@ -6754,6 +6754,16 @@
         }
       }
     },
+    "Notifications don't work in Debug builds – install the TestFlight build." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Debug buildben nincsenek értesítések – telepítsd a TestFlight buildet."
+          }
+        }
+      }
+    },
     "Notifications are turned off for Homatic in iOS Settings." : {
       "localizations" : {
         "hu" : {

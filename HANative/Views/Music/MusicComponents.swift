@@ -7,23 +7,37 @@ struct Artwork: View {
     var size: CGFloat? = 48
     var round = false
     var corner: CGFloat = 8
+    @Environment(HAStore.self) private var store: HAStore?
+    @Environment(\.displayScale) private var scale
+    @State private var loaded: UIImage?
+
+    /// Decoded size: the drawn one, or big enough for the full-width now-playing cover.
+    private var pixels: Int { Int((size ?? 400) * scale) }
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: round ? 1000 : corner, style: .continuous)
+        // A cached cover is drawn in the first frame: no placeholder blink while scrolling back.
+        let image = url.flatMap { ArtworkCache.cached($0, pixels: pixels) } ?? loaded
         ZStack {
             shape.fill(.secondary.opacity(0.15))
-            Image(systemName: symbol)
-                .font(.system(size: (size ?? 120) * 0.36))
-                .foregroundStyle(.secondary)
-            if let url {
-                HAAsyncImage(url: url, transaction: .init(animation: .easeInOut(duration: 0.2))) { phase in
-                    if let img = phase.image { img.resizable().scaledToFill() }
-                }
+            if let image {
+                Image(uiImage: image).resizable().scaledToFill()
+            } else {
+                Image(systemName: symbol)
+                    .font(.system(size: (size ?? 120) * 0.36))
+                    .foregroundStyle(.secondary)
             }
         }
         .frame(width: size, height: size)
         .aspectRatio(1, contentMode: .fit)
         .clipShape(shape)
+        .task(id: url) {
+            guard let url else { loaded = nil; return }
+            if ArtworkCache.cached(url, pixels: pixels) != nil { return }
+            let img = await ArtworkCache.load(url, pixels: pixels, session: store?.connection.session(for: url) ?? .shared)
+            guard !Task.isCancelled else { return }
+            withAnimation(.easeInOut(duration: 0.2)) { loaded = img }
+        }
     }
 }
 
@@ -271,28 +285,31 @@ struct MAItemShelf: View {
         if !items.isEmpty {
             VStack(alignment: .leading, spacing: style == .hero ? 10 : 8) {
                 MusicSectionHeader(title: title).padding(.horizontal, 16)
-                ScrollView(.horizontal, showsIndicators: false) {
-                    LazyHStack(alignment: .top, spacing: style == .hero ? 14 : 12) {
-                        if style == .rows {
-                            let columns = stride(from: 0, to: items.count, by: Self.rowsPerColumn)
-                                .map { Array(items[$0..<min($0 + Self.rowsPerColumn, items.count)]) }
-                            ForEach(Array(columns.enumerated()), id: \.offset) { _, column in
-                                VStack(spacing: 0) {
-                                    ForEach(column) { MAItemRow(item: $0) }
-                                }
-                                // The next column peeks in.
-                                .containerRelativeFrame(.horizontal) { w, _ in columns.count > 1 ? w - 56 : w - 32 }
-                            }
-                        } else {
-                            ForEach(items) { MAItemTile(item: $0, size: style.tileSize, prominent: style == .hero) }
-                        }
-                    }
-                    .scrollTargetLayout()
-                    .padding(.horizontal, 16)
-                }
-                .scrollTargetBehavior(.viewAligned)
+                // Columns of rows page one by one; covers glide with the flick (past several) and stop on a cover's edge.
+                ScrollView(.horizontal, showsIndicators: false) { row }
+                    .scrollTargetBehavior(.viewAligned(limitBehavior: style == .rows ? .always : .never))
             }
         }
+    }
+
+    private var row: some View {
+        LazyHStack(alignment: .top, spacing: style == .hero ? 14 : 12) {
+            if style == .rows {
+                let columns = stride(from: 0, to: items.count, by: Self.rowsPerColumn)
+                    .map { Array(items[$0..<min($0 + Self.rowsPerColumn, items.count)]) }
+                ForEach(Array(columns.enumerated()), id: \.offset) { _, column in
+                    VStack(spacing: 0) {
+                        ForEach(column) { MAItemRow(item: $0) }
+                    }
+                    // The next column peeks in.
+                    .containerRelativeFrame(.horizontal) { w, _ in columns.count > 1 ? w - 56 : w - 32 }
+                }
+            } else {
+                ForEach(items) { MAItemTile(item: $0, size: style.tileSize, prominent: style == .hero) }
+            }
+        }
+        .scrollTargetLayout()
+        .padding(.horizontal, 16)
     }
 }
 
