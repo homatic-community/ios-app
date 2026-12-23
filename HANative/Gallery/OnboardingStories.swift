@@ -51,7 +51,9 @@ struct OnboardingStory {
     ]
 
     static let reports: [String: DashboardCompatibility.Report] = [
-        "_default": .init(total: 44, unsupported: ["custom:weather-chart-card": 1, "custom:room-card": 1]),
+        // Mixed: plugin-installable cards count as supported, only room-card is missing.
+        "_default": .init(total: 44, unsupported: ["custom:room-card": 1],
+                          viaPlugin: ["custom:weather-chart-card": 1, "custom:scheduler-card": 2]),
         "energia": .init(total: 18),
         "kamerak": .init(total: 9, unsupported: ["custom:webrtc-camera": 3, "custom:frigate-card": 1]),
         "kert": .init(total: 12, unsupported: ["custom:plant-card": 4]),

@@ -178,8 +178,9 @@ import Testing
         await s.plugins.refresh()
         let dash: JSON = ["views": [["cards": [["type": "tile", "entity": "light.a"], ["type": "custom:homatic-hello-card"], ["type": "custom:nope"]]]]]
         var r = DashboardCompatibility.report(config: dash, plugins: s.plugins.status(forCardType:))
-        #expect(r.available == ["custom:homatic-hello-card"])
-        #expect(r.unsupported.count == 2)
+        #expect(r.viaPlugin == ["custom:homatic-hello-card": 1])
+        #expect(r.unsupported == ["custom:nope": 1])
+        #expect(r.percent == 66)
         await s.plugins.preinstall(["hello"])
         r = DashboardCompatibility.report(config: dash, plugins: s.plugins.status(forCardType:))
         #expect(r.plugins == ["custom:homatic-hello-card": 1])

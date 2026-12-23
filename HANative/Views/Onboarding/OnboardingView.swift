@@ -92,7 +92,9 @@ struct OnboardingView: View {
             guard let r else { return }
             let total = r.values.reduce(0) { $0 + $1.total }, supported = r.values.reduce(0) { $0 + $1.supported }
             let percent = total == 0 ? 100 : supported * 100 / total
-            Telemetry.signal("Onboarding.compatibility", ["coverage": String(percent / 10 * 10), "cards": Telemetry.bucket(total)],
+            let viaPlugin = r.values.reduce(0) { $0 + $1.viaPlugin.values.reduce(0, +) }
+            Telemetry.signal("Onboarding.compatibility", ["coverage": String(percent / 10 * 10), "cards": Telemetry.bucket(total),
+                                                          "viaPlugin": Telemetry.bucket(viaPlugin)],
                              value: Double(percent))
         }
         .onChange(of: store?.epoch) {

@@ -6,13 +6,14 @@ import Foundation
 enum DashboardCompatibility {
     struct Report: Equatable {
         var total = 0
-        /// Card type → how many of them have no native implementation (and no installed plugin).
+        /// Card type → how many of them have no native implementation, no installed plugin and none to install.
         var unsupported: [String: Int] = [:]
         /// Card types rendered by an installed community plugin, and how many.
         var plugins: [String: Int] = [:]
-        /// Of `unsupported`: types a community plugin offers (install from the dashboard), and types the registry
-        /// knows but not for this app version.
-        var available: Set<String> = []
+        /// Card types a community plugin offers (installed on the dashboard's first open, with consent), and how
+        /// many. Counted as supported.
+        var viaPlugin: [String: Int] = [:]
+        /// Of `unsupported`: types the registry knows, but not for this app version.
         var incompatible: Set<String> = []
 
         var supported: Int { total - unsupported.values.reduce(0, +) }
@@ -20,8 +21,11 @@ enum DashboardCompatibility {
         var percent: Int { total == 0 ? 100 : supported * 100 / total }
 
         /// "button-card ×2, foo-card" – most frequent first, without the `custom:` prefix.
-        var unsupportedText: String {
-            unsupported.sorted { ($1.value, $0.key) < ($0.value, $1.key) }
+        var unsupportedText: String { Self.text(unsupported) }
+        var viaPluginText: String { Self.text(viaPlugin) }
+
+        private static func text(_ types: [String: Int]) -> String {
+            types.sorted { ($1.value, $0.key) < ($0.value, $1.key) }
                 .map { t, n in
                     let name = t.hasPrefix("custom:") ? String(t.dropFirst(7)) : t
                     return n > 1 ? "\(name) ×\(n)" : name
@@ -44,9 +48,7 @@ enum DashboardCompatibility {
             if CardSupport.nativeTypes.contains(type) { return }
             switch plugins?(type) {
             case .installed: r.plugins[type, default: 0] += 1
-            case .available:
-                r.unsupported[type, default: 0] += 1
-                r.available.insert(type)
+            case .available: r.viaPlugin[type, default: 0] += 1
             case .incompatible:
                 r.unsupported[type, default: 0] += 1
                 r.incompatible.insert(type)
@@ -81,7 +83,10 @@ enum DashboardCompatibility {
     /// Every Lovelace dashboard's report, keyed by `DashboardInfo.id`; configs load in parallel. Failed loads are left out.
     @MainActor
     static func load(_ store: HAStore) async -> [String: Report] {
-        await withTaskGroup(of: (String, Report?).self) { group in
+        // Onboarding runs before the launch refresh may have finished: without the index, plugin cards would
+        // count as unsupported. Unreachable registry → as before.
+        await store.plugins.refresh()
+        return await withTaskGroup(of: (String, Report?).self) { group in
             for d in store.dashboards where d.kind == .lovelace {
                 group.addTask { @MainActor in
                     (d.id, (try? await store.dashboardConfig(d.urlPath)).map { report(config: $0, plugins: store.plugins.status(forCardType:)) })

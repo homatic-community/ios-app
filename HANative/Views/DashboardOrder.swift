@@ -123,6 +123,12 @@ struct DashboardOrderRow: View {
                 Text("Compatibility: \(r.supported) / \(r.total) cards (\(r.percent)%)")
                     .font(Typo.caption).foregroundStyle(.secondary)
             }
+            if !r.viaPlugin.isEmpty {
+                Label { Text("With plugin: \(r.viaPluginText)") } icon: { Image(systemName: "puzzlepiece.extension") }
+                    .font(Typo.caption)
+                    .foregroundStyle(.secondary)
+                    .labelStyle(.titleAndIcon)
+            }
             if !r.unsupported.isEmpty {
                 Label { Text("Not supported: \(r.unsupportedText)") } icon: { Image(systemName: "exclamationmark.triangle.fill") }
                     .font(Typo.caption)

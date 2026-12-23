@@ -6144,6 +6144,16 @@
         }
       }
     },
+    "With plugin: %@" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pluginnal: %@"
+          }
+        }
+      }
+    },
     "%lld groups" : {
       "localizations" : {
         "en" : {
