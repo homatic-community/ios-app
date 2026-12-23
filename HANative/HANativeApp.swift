@@ -21,6 +21,7 @@ struct HANativeApp: App {
         if Self.isUnitTestHost || Self.isEnvironmentSession { return } // never persist the flag from a test / env run
         #endif
         Onboarding.migrate(signedIn: c != nil)
+        FeedbackSchedule.launch(onboarded: UserDefaults.standard.bool(forKey: Onboarding.doneKey))
     }
 
     var body: some Scene {
@@ -73,6 +74,7 @@ struct HANativeApp: App {
                 handoff = nil
                 self.credentials = nil
                 onboardingDone = false
+                FeedbackSchedule.reset()
             }
             .id(credentials.auth.id)
         } else {
@@ -80,6 +82,7 @@ struct HANativeApp: App {
                 handoff = store
                 self.credentials = c
                 onboardingDone = true
+                FeedbackSchedule.setupFinished()
             }
         }
     }
@@ -173,6 +176,9 @@ struct RootView: View {
     @State private var showServerSettings = false
     /// Opened from a widget / Live Activity (`homatic://entity/<id>`).
     @State private var linkedEntity: String?
+    /// The top feedback offer (`FeedbackSchedule`) and the survey it opens.
+    @State private var feedbackBanner: FeedbackSchedule.Trigger?
+    @State private var feedbackSheet: FeedbackSchedule.Trigger?
     @AppStorage("last_dashboard") private var lastDashboard = ""
     @AppStorage(DashboardOrder.key) private var dashboardOrder = ""
     @AppStorage(TabBarSettings.minimizeKey) private var minimizeTabBar = true
@@ -274,6 +280,35 @@ struct RootView: View {
                 .task(id: store.avatarKey) { await store.refreshAvatar() }
                 // Under the navigation bar, the same one on every tab and pushed screen.
                 .overlay(alignment: .top) { ConnectionIndicator().padding(.top, 52) }
+                .overlay(alignment: .top) {
+                    if let t = feedbackBanner {
+                        FeedbackBanner {
+                            FeedbackSchedule.answered()
+                            Telemetry.signal("Feedback.bannerTapped", ["trigger": t.rawValue])
+                            feedbackBanner = nil
+                            feedbackSheet = t
+                        } onDismiss: { byUser in
+                            if byUser {
+                                FeedbackSchedule.answered()
+                                Telemetry.signal("Feedback.dismissed", ["trigger": t.rawValue])
+                            }
+                            feedbackBanner = nil
+                        }
+                        .padding(.horizontal, 16).padding(.top, 4)
+                        .transition(.move(edge: .top).combined(with: .opacity))
+                    }
+                }
+                .animation(.spring(duration: 0.35), value: feedbackBanner)
+                .task(id: scenePhase) { await offerFeedback() }
+                .sheet(item: $feedbackSheet) { t in
+                    NavigationStack {
+                        FeedbackView(trigger: t)
+                            .toolbar {
+                                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { feedbackSheet = nil } }
+                            }
+                    }
+                    .environment(store)
+                }
             }
         }
         .environment(store)
@@ -319,6 +354,16 @@ struct RootView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { store.connection.appBecameActive() }
         }
+    }
+
+    /// A few seconds after coming to the foreground, if it's due and nothing else is up.
+    private func offerFeedback() async {
+        guard scenePhase == .active, feedbackBanner == nil else { return }
+        try? await Task.sleep(nanoseconds: 3_000_000_000)
+        guard !Task.isCancelled, linkedEntity == nil, feedbackSheet == nil, let t = FeedbackSchedule.due() else { return }
+        FeedbackSchedule.shown()
+        Telemetry.signal("Feedback.shown", ["trigger": t.rawValue])
+        feedbackBanner = t
     }
 
     /// Tab dashboards switch tab; the rest open under Profil.
@@ -448,6 +493,9 @@ struct ProfileView: View {
             Section {
                 NavigationLink { DiagnosticsView() } label: {
                     Label("Diagnostics", systemImage: "stethoscope")
+                }
+                NavigationLink { FeedbackView(trigger: .profile) } label: {
+                    Label("Feedback", systemImage: "bubble.left.and.text.bubble.right")
                 }
             }
             Section {

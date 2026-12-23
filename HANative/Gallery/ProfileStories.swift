@@ -11,6 +11,24 @@ struct ProfileStory {
         case location, locationOn
         /// Tracking on, but iOS only allows it while the app is open.
         case locationWhenInUse
+        case feedback(Feedback)
+    }
+
+    enum Feedback {
+        case empty, filled, sending, failed, sent, banner
+
+        var preset: FeedbackView.Preset {
+            let filled = FeedbackView.Preset(rating: 4, liked: "Gyors, és a kamerák végre azonnal betöltenek.",
+                                             disliked: "Hiányzik a naptár kártya.", nps: 8, email: "teszt@example.com",
+                                             attachLog: true)
+            switch self {
+            case .empty, .banner: return .init()
+            case .filled: return filled
+            case .sending: var p = filled; p.phase = .sending; return p
+            case .failed: var p = filled; p.phase = .failed("The Internet connection appears to be offline."); return p
+            case .sent: var p = filled; p.phase = .sent; return p
+            }
+        }
     }
 
     let screen: Screen
@@ -18,10 +36,10 @@ struct ProfileStory {
 
     static let stories: [Story] = [
         Story(group: "Profil", title: "Főoldal", config: [:], variants: [Story.Variant(name: "alap", states: me)],
-              kind: .profile(ProfileStory(screen: .main, height: 1240))),
+              kind: .profile(ProfileStory(screen: .main, height: 1290))),
         Story(group: "Profil", title: "Főoldal – kép nélkül", config: [:],
               variants: [Story.Variant(name: "alap", states: ["person.demo": ["s": "home", "a": ["user_id": "mock"]]])],
-              kind: .profile(ProfileStory(screen: .main, height: 1240))),
+              kind: .profile(ProfileStory(screen: .main, height: 1290))),
         Story(group: "Profil", title: "Megjelenés", config: [:], variants: [Story.Variant(name: "alap", states: [:])],
               kind: .profile(ProfileStory(screen: .appearance, height: 400))),
         Story(group: "Profil", title: "Alsó sáv", config: [:], variants: [Story.Variant(name: "alap", states: [:])],
@@ -46,6 +64,18 @@ struct ProfileStory {
               kind: .profile(ProfileStory(screen: .locationWhenInUse, height: 560))),
         Story(group: "Profil", title: "Diagnosztika", config: [:], variants: [Story.Variant(name: "alap", states: [:])],
               kind: .profile(ProfileStory(screen: .diagnostics))),
+        Story(group: "Profil", title: "Visszajelzés – üres", config: [:], variants: [Story.Variant(name: "alap", states: [:])],
+              kind: .profile(ProfileStory(screen: .feedback(.empty), height: 1000))),
+        Story(group: "Profil", title: "Visszajelzés – kitöltve", config: [:], variants: [Story.Variant(name: "alap", states: [:])],
+              kind: .profile(ProfileStory(screen: .feedback(.filled), height: 1000))),
+        Story(group: "Profil", title: "Visszajelzés – küldés", config: [:], variants: [Story.Variant(name: "alap", states: [:])],
+              kind: .profile(ProfileStory(screen: .feedback(.sending), height: 1000))),
+        Story(group: "Profil", title: "Visszajelzés – hiba", config: [:], variants: [Story.Variant(name: "alap", states: [:])],
+              kind: .profile(ProfileStory(screen: .feedback(.failed), height: 1080))),
+        Story(group: "Profil", title: "Visszajelzés – elküldve", config: [:], variants: [Story.Variant(name: "alap", states: [:])],
+              kind: .profile(ProfileStory(screen: .feedback(.sent), height: 300))),
+        Story(group: "Profil", title: "Visszajelzés – banner", config: [:], variants: [Story.Variant(name: "alap", states: [:])],
+              kind: .profile(ProfileStory(screen: .feedback(.banner), height: 160))),
         Story(group: "Profil", title: "HA beállítások – betöltés", config: [:],
               variants: [Story.Variant(name: "alap", states: [:])],
               kind: .profile(ProfileStory(screen: .haSettings, height: 400))),
@@ -130,6 +160,12 @@ struct ProfileStoryScreen: View {
             case .locationWhenInUse:
                 LocationSettingsView(preset: .init(enabled: true, authorization: .authorizedWhenInUse,
                                                    registration: ProfileStory.registration, zones: 4))
+            case .feedback(.banner):
+                FeedbackBanner(onOpen: {}, onDismiss: { _ in }, autoHide: false)
+                    .padding(16)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                    .background(AppBackground())
+            case .feedback(let f): FeedbackView(trigger: .profile, preset: f.preset)
             case .notificationsWithoutPermission:
                 NotificationSettingsView(preset: .init(
                     registration: PushRegistration(webhookID: "x", pushToken: "sandbox:00",

@@ -7350,6 +7350,186 @@
           }
         }
       }
+    },
+    "%lld stars" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld csillag"
+          }
+        }
+      }
+    },
+    "1 minute of feedback" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 perces visszajelzés"
+          }
+        }
+      }
+    },
+    "Attach diagnostic log" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diagnosztikai napló csatolása"
+          }
+        }
+      }
+    },
+    "Couldn't send: %@" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nem sikerült elküldeni: %@"
+          }
+        }
+      }
+    },
+    "Email" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Email"
+          }
+        }
+      }
+    },
+    "Email only if we may write back. Sent along: app and iOS version, device model, language, Home Assistant version – nothing that names your home." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emailt csak akkor adj meg, ha visszaírhatunk. Mellé megy: app- és iOS-verzió, eszköztípus, nyelv, Home Assistant verzió – semmi, ami az otthonodra utal."
+          }
+        }
+      }
+    },
+    "Feedback" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visszajelzés"
+          }
+        }
+      }
+    },
+    "How do you like Homatic?" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hogy tetszik a Homatic?"
+          }
+        }
+      }
+    },
+    "How happy are you with Homatic?" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mennyire vagy elégedett a Homatic-kal?"
+          }
+        }
+      }
+    },
+    "How likely are you to recommend it to a friend?" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mennyire ajánlanád egy ismerősödnek?"
+          }
+        }
+      }
+    },
+    "Not at all" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Egyáltalán nem"
+          }
+        }
+      }
+    },
+    "Optional" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nem kötelező"
+          }
+        }
+      }
+    },
+    "Send" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Küldés"
+          }
+        }
+      }
+    },
+    "Thanks for the feedback!" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Köszönjük a visszajelzést!"
+          }
+        }
+      }
+    },
+    "Very likely" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nagyon"
+          }
+        }
+      }
+    },
+    "What bothers you, what's missing?" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mi zavar, mi hiányzik?"
+          }
+        }
+      }
+    },
+    "What do you like?" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mi tetszik?"
+          }
+        }
+      }
+    },
+    "server error (%lld)" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "szerverhiba (%lld)"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

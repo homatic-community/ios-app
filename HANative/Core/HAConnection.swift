@@ -22,6 +22,8 @@ final class HAConnection {
     private(set) var credentials: Credentials
     /// Route / base URL of the current (or last) connection.
     private(set) var route: Route?
+    /// From `auth_ok` (e.g. "2026.12.1"), for the feedback form's metadata.
+    private(set) var haVersion: String?
     private(set) var baseURL: URL?
     /// The refresh token was revoked: stopped until the user signs in again.
     private(set) var needsLogin = false
@@ -356,6 +358,7 @@ final class HAConnection {
                 }
             }
         case "auth_ok":
+            haVersion = msg["ha_version"]?.string
             authContinuation?.resume(); authContinuation = nil
         case "auth_invalid":
             let m = msg["message"]?.string ?? "invalid token"
