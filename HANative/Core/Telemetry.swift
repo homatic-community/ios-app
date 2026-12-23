@@ -89,8 +89,27 @@ enum Telemetry {
             }
         case let e as ASWebAuthenticationSessionError: return "webAuth.\(e.code.rawValue)"
         case is DashboardStrategy.Unsupported: return "unsupportedStrategy"
-        default: return String(describing: type(of: error))
+        default:
+            // Bridged system errors (the web socket's mostly) arrive as plain NSErrors: domain + code, from a fixed
+            // list so no unexpected string leaves the app.
+            let e = error as NSError
+            switch e.domain {
+            case NSPOSIXErrorDomain: return "posix.\(e.code)"
+            case NSURLErrorDomain: return "url.\(e.code)"
+            case NSOSStatusErrorDomain: return "os.\(e.code)"
+            case NSCocoaErrorDomain: return "cocoa.\(e.code)"
+            // The app's own Swift errors bridge with a "HANative.<Type>" domain: their type name, as before.
+            default: return e.domain.hasPrefix("HANative.") ? String(describing: type(of: error)) : "other.\(e.code)"
+            }
         }
+    }
+
+    /// A card type to report: core types and public community cards (HACS, homatic-plugins) as they are; any other
+    /// `custom:` type – maybe a card written for one home – as `custom:(other)`; none as `(missing)`.
+    nonisolated static func cardType(_ type: String) -> String {
+        guard !type.isEmpty else { return "(missing)" }
+        guard type.hasPrefix("custom:") else { return type }
+        return KnownCardTypes.names.contains(String(type.dropFirst(7)).lowercased()) ? type : "custom:(other)"
     }
 
     /// 0, 1–9, 10–99, 100–499, 500–999, 1000+: counts that don't fingerprint a home.

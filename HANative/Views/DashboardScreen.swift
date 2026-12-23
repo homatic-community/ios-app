@@ -183,11 +183,11 @@ struct DashboardScreen: View {
             AppLog.dashboard.notice("""
                 \(path, privacy: .public): \(views.count) view(s)\(strategy, privacy: .public) in \(Int(Date().timeIntervalSince(started) * 1000)) ms
                 """)
-            reportUsage(c, strategy: raw["strategy"]?["type"]?.string)
             // Community plugins: refresh the signed index (at most every 6 h), then offer plugins for this
             // dashboard's unknown card types – matched on the device, never sent anywhere. Off the load path.
-            let plugins = store.plugins
-            Task { await plugins.refresh(); plugins.detect(config: c) }
+            // Usage goes after the refresh, so plugin cards aren't reported as unsupported.
+            let plugins = store.plugins, strategyType = raw["strategy"]?["type"]?.string
+            Task { await plugins.refresh(); reportUsage(c, strategy: strategyType); plugins.detect(config: c) }
             if views.isEmpty {
                 AppLog.dashboard.error("\(path, privacy: .public): no views in the config")
                 error = String(localized: "This dashboard has no views.")
@@ -205,13 +205,19 @@ struct DashboardScreen: View {
     /// The dashboard's own path / title stays here – the id is a random per-dashboard key.
     private func reportUsage(_ c: JSON, strategy: String?) {
         let views = c["views"]?.array ?? []
-        let r = DashboardCompatibility.report(config: c)
+        let status = store.plugins.status(forCardType:)
+        let r = DashboardCompatibility.report(config: c, plugins: status)
         let layouts = Set(views.map { $0["type"]?.string ?? "masonry" }).sorted().joined(separator: ",")
         Telemetry.once("Dashboard.loaded", key: "dashboard.\(dashboard.id)",
                        ["views": String(views.count), "layouts": layouts, "strategy": strategy ?? "none",
-                        "cards": Telemetry.bucket(r.total), "coverage": String(r.percent / 10 * 10)], value: Double(r.percent))
+                        "cards": Telemetry.bucket(r.total), "coverage": String(r.percent / 10 * 10),
+                        "plugins": String(r.plugins.values.reduce(0, +)), "viaPlugin": String(r.viaPlugin.values.reduce(0, +))],
+                       value: Double(r.percent))
+        // Only cards nothing can render: no native view, no installed plugin, none to install.
         for (type, n) in r.unsupported {
-            Telemetry.once("Dashboard.unsupportedCard", key: "card.\(type)", ["cardType": type], value: Double(n))
+            Telemetry.once("Dashboard.unsupportedCard", key: "card.\(type)",
+                           ["cardType": Telemetry.cardType(type), "status": r.incompatible.contains(type) ? "incompatible" : "none"],
+                           value: Double(n))
         }
     }
 

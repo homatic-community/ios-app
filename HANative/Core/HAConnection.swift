@@ -1,6 +1,7 @@
 import Foundation
 import Network
 import Observation
+import UIKit
 
 /// Home Assistant WebSocket API client: commands, subscriptions, automatic reconnect,
 /// and local ↔ remote (Nabu Casa) switching when the network changes.
@@ -407,8 +408,14 @@ final class HAConnection {
         busy = nil
         guard !stopped else { return }
         note("dropped (\(wasRoute.map { "\($0)" } ?? "?")): \(error.localizedDescription)")
-        Telemetry.once("Connection.dropped", key: "dropped.\(Telemetry.kind(error))",
-                       ["route": wasRoute.map { "\($0)" } ?? "-", "kind": Telemetry.kind(error)])
+        // phase: drops while in the background are mostly iOS closing the socket, the active ones are the real problems.
+        let phase = switch UIApplication.shared.applicationState {
+        case .active: "active"
+        case .background: "background"
+        default: "inactive"
+        }
+        Telemetry.once("Connection.dropped", key: "dropped.\(Telemetry.kind(error)).\(phase)",
+                       ["route": wasRoute.map { "\($0)" } ?? "-", "kind": Telemetry.kind(error), "phase": phase])
         status = .failed(error.localizedDescription)
         // Local didn't work: go remote immediately instead of backing off.
         if wasRoute == .local, credentials.remoteURL != nil {
