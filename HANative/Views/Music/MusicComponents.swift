@@ -40,6 +40,12 @@ struct MAItemRow: View {
     var showSource = false
     /// Tap action instead of the default (e.g. play the album from this track).
     var onPlay: (() -> Void)?
+    /// The speaker is on this track: true playing, false paused.
+    var current: Bool?
+    /// Album / playlist pages: provider logos instead of the source name.
+    var sourceIcons = false
+    /// Provider domain the current track streams from.
+    var playingFrom: String?
     @Environment(HAStore.self) private var store
 
     var body: some View {
@@ -57,17 +63,26 @@ struct MAItemRow: View {
     private var content: some View {
         HStack(spacing: 12) {
             if let index {
-                Text(verbatim: "\(index)").font(Typo.rowValue).foregroundStyle(.secondary).frame(minWidth: 22)
+                if let current { NowPlayingBars(playing: current).frame(minWidth: 22) }
+                else { Text(verbatim: "\(index)").font(Typo.rowValue).foregroundStyle(.secondary).frame(minWidth: 22) }
             } else {
                 Artwork(url: item.imageURL, symbol: item.symbol, size: 48, round: item.isArtist)
+                    .overlay {
+                        if let current {
+                            RoundedRectangle(cornerRadius: 8, style: .continuous).fill(.black.opacity(0.55))
+                            NowPlayingBars(playing: current, color: .white)
+                        }
+                    }
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.name).font(Typo.tileName).lineLimit(1)
+                    .foregroundStyle(current != nil ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(.primary))
                 HStack(spacing: 5) {
                     if let s = item.subtitle, !s.isEmpty {
                         Text(s).font(Typo.caption).foregroundStyle(.secondary).lineLimit(1)
                     }
                     if let q = item.quality { QualityBadge(quality: q) }
+                    if sourceIcons { SourceIcons(item: item, playingFrom: current != nil ? playingFrom : nil) }
                     if showSource, let src = store.music.sourceLabel(item) { SourceLabel(text: src) }
                 }
             }
@@ -84,6 +99,21 @@ struct MAItemRow: View {
         }
         .padding(.vertical, 6)
         .contentShape(Rectangle())
+        .accessibilityValue(current == nil ? Text(verbatim: "") : Text("Now playing"))
+    }
+}
+
+/// The track that's on: moving bars while it plays, still while paused.
+struct NowPlayingBars: View {
+    let playing: Bool
+    var color = Theme.accent
+
+    var body: some View {
+        Image(systemName: "waveform")
+            .font(.body.weight(.semibold))
+            .foregroundStyle(color)
+            .symbolEffect(.variableColor.iterative.dimInactiveLayers, options: .repeating, isActive: playing)
+            .accessibilityHidden(true)
     }
 }
 
@@ -126,6 +156,8 @@ struct MAItemTile: View {
     let item: MAItem
     var size: CGFloat? = 140
     var showSource = false
+    /// Hero shelf: bigger title, the cover lifted off the page.
+    var prominent = false
     @Environment(HAStore.self) private var store
 
     var body: some View {
@@ -142,8 +174,10 @@ struct MAItemTile: View {
 
     private var content: some View {
         VStack(alignment: item.isArtist ? .center : .leading, spacing: 4) {
-            Artwork(url: item.imageURL, symbol: item.symbol, size: size, round: item.isArtist, corner: 12)
-            Text(item.name).font(Typo.tileName).lineLimit(1)
+            Artwork(url: item.imageURL, symbol: item.symbol, size: size, round: item.isArtist, corner: prominent ? 16 : 12)
+                .shadow(color: .black.opacity(prominent ? 0.22 : 0), radius: 12, y: 6)
+                .padding(.bottom, prominent ? 4 : 0)
+            Text(item.name).font(prominent ? Font.system(.headline, design: .rounded, weight: .bold) : Typo.tileName).lineLimit(1)
             if let s = item.subtitle, !s.isEmpty {
                 Text(s).font(Typo.caption).foregroundStyle(.secondary).lineLimit(1)
             }
@@ -200,23 +234,105 @@ extension MusicSectionHeader where Trailing == EmptyView {
     init(title: String) { self.init(title: title) { EmptyView() } }
 }
 
-/// Horizontal cover row.
+/// How a home shelf is drawn: the first ones bigger, track lists as rows.
+enum MAShelfStyle {
+    case hero, large, regular, rows
+
+    var tileSize: CGFloat {
+        switch self {
+        case .hero: 220
+        case .large: 168
+        case .regular, .rows: 140
+        }
+    }
+
+    /// Mostly tracks → rows; of the cover shelves the first is the hero, the second large – only full ones
+    /// (one or two big covers look empty).
+    static func styles(for shelves: [[MAItem]]) -> [MAShelfStyle] {
+        var big = 0
+        return shelves.map { items in
+            if items.filter({ $0.type == "track" }).count * 2 > items.count { return .rows }
+            guard items.count >= 3, big < 2 else { return .regular }
+            defer { big += 1 }
+            return big == 0 ? .hero : .large
+        }
+    }
+}
+
+/// Horizontal cover row (or paged columns of rows for tracks).
 struct MAItemShelf: View {
     let title: String
     let items: [MAItem]
+    var style = MAShelfStyle.regular
+
+    private static let rowsPerColumn = 4
 
     var body: some View {
         if !items.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: style == .hero ? 10 : 8) {
                 MusicSectionHeader(title: title).padding(.horizontal, 16)
                 ScrollView(.horizontal, showsIndicators: false) {
-                    LazyHStack(alignment: .top, spacing: 12) {
-                        ForEach(items) { MAItemTile(item: $0) }
+                    LazyHStack(alignment: .top, spacing: style == .hero ? 14 : 12) {
+                        if style == .rows {
+                            let columns = stride(from: 0, to: items.count, by: Self.rowsPerColumn)
+                                .map { Array(items[$0..<min($0 + Self.rowsPerColumn, items.count)]) }
+                            ForEach(Array(columns.enumerated()), id: \.offset) { _, column in
+                                VStack(spacing: 0) {
+                                    ForEach(column) { MAItemRow(item: $0) }
+                                }
+                                // The next column peeks in.
+                                .containerRelativeFrame(.horizontal) { w, _ in columns.count > 1 ? w - 56 : w - 32 }
+                            }
+                        } else {
+                            ForEach(items) { MAItemTile(item: $0, size: style.tileSize, prominent: style == .hero) }
+                        }
                     }
+                    .scrollTargetLayout()
                     .padding(.horizontal, 16)
                 }
+                .scrollTargetBehavior(.viewAligned)
             }
         }
+    }
+}
+
+/// Top of the music home: recently played albums / playlists as a two-column grid of compact tiles.
+struct MAQuickPicks: View {
+    let items: [MAItem]
+
+    var body: some View {
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+            ForEach(items) { MAQuickPick(item: $0) }
+        }
+    }
+}
+
+private struct MAQuickPick: View {
+    let item: MAItem
+    @Environment(HAStore.self) private var store
+
+    var body: some View {
+        Group {
+            if item.canExpand {
+                NavigationLink(value: item) { content }
+            } else {
+                Button { store.music.play(item) } label: { content }
+            }
+        }
+        .buttonStyle(.plain)
+        .contextMenu { MAItemActions(item: item) }
+    }
+
+    private var content: some View {
+        HStack(spacing: 10) {
+            Artwork(url: item.imageURL, symbol: item.symbol, size: 56, round: item.isArtist, corner: 0)
+            Text(item.name).font(Typo.tileName).lineLimit(2).multilineTextAlignment(.leading)
+            Spacer(minLength: 4)
+        }
+        .frame(height: 56)
+        .background(.secondary.opacity(0.13))
+        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 }
 

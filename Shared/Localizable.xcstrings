@@ -2861,6 +2861,16 @@
         }
       }
     },
+    "Now playing" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Most szól"
+          }
+        }
+      }
+    },
     "Off" : {
       "localizations" : {
         "hu" : {

@@ -248,6 +248,9 @@ final class MusicModel {
     /// MA players by player id (`players/all`), and HA entity → MA player id (registry unique id).
     private(set) var maPlayers: [String: JSON] = [:]
     @ObservationIgnored private var playerIDs: [String: String] = [:]
+    /// Provider logos by domain (`providers/icon`); asked once per domain.
+    private(set) var providerIcons: [String: MAProviderIcon] = [:]
+    @ObservationIgnored private var iconsAsked: Set<String> = []
     @ObservationIgnored private var apiFailedAt: Date?
     @ObservationIgnored private var persist = true
 
@@ -329,6 +332,29 @@ final class MusicModel {
         if let p = store.existingEntity(selectedID), !p.isUnavailable, store.musicPlayers.contains(p.id) { return leader(of: p) }
         let list = players
         return list.first { $0.state == "playing" } ?? list.first
+    }
+
+    /// Where the selected speaker is in a track list (album / playlist page): `media_content_id` is the MA uri of the
+    /// playing track – matched by uri or provider mapping, else by title (+ artist; Spotify Connect, HA-only players).
+    /// nil when it isn't playing / paused or the track isn't in the list.
+    func current(in tracks: [MAItem]) -> (id: String, playing: Bool, source: String?)? {
+        guard let p = player, p.state == "playing" || p.state == "paused" else { return nil }
+        let cid = p.attributes["media_content_id"]?.string ?? ""
+        let ref = MAItem(uri: cid, type: "track", name: "", subtitle: nil, imageURL: nil).ref
+        var hit = tracks.first { t in
+            t.uri == cid || ref.map { r in t.ref.map { $0 == r } == true || t.mappings.contains { $0 == r } } == true
+        }
+        if hit == nil, let title = p.attributes["media_title"]?.string, !title.isEmpty {
+            let artist = (p.attributes["media_artist"]?.string ?? "").split(separator: "/").first.map(String.init) ?? ""
+            hit = tracks.first { t in
+                t.name.caseInsensitiveCompare(title) == .orderedSame
+                    && (artist.isEmpty || (t.subtitle ?? "").localizedCaseInsensitiveContains(artist))
+            }
+        }
+        // MA uris name the provider instance; Spotify Connect & co. say "spotify:track:…".
+        let source = ref.map { domain(of: $0.provider) }
+            ?? (cid.contains(":") ? String(cid.prefix { $0 != ":" }).replacingOccurrences(of: "x-sonos-", with: "") : nil)
+        return hit.map { ($0.id, p.state == "playing", source.flatMap { $0 == "library" ? nil : $0 }) }
     }
 
     /// MA's player list + which HA entity is which player; MA's providers.
@@ -451,6 +477,30 @@ final class MusicModel {
             if !names.contains(n) { names.append(n) }
         }
         return names.isEmpty ? nil : names.joined(separator: " · ")
+    }
+
+    /// "tidal--NjVUDYUZ" → "tidal".
+    func domain(of instance: String) -> String {
+        providers.first { $0.id == instance }?.domain ?? (instance.components(separatedBy: "--").first ?? instance)
+    }
+
+    /// Provider domains a track / album can be played from, in mapping order (the library itself left out).
+    func sourceDomains(_ item: MAItem) -> [String] {
+        guard let provider = item.ref?.provider else { return [] }
+        let ids = provider == "library" ? item.mappings.map(\.0) : [provider]
+        var out: [String] = []
+        for d in ids.map(domain(of:)) where d != "library" && !out.contains(d) { out.append(d) }
+        return out
+    }
+
+    func loadProviderIcons(_ domains: [String]) async {
+        for d in domains where !iconsAsked.contains(d) {
+            iconsAsked.insert(d)
+            for variant in ["monochrome", "default"] {
+                let r = await viaAPI { try await api.command("providers/icon", ["provider": .string(d), "variant": .string(variant)]) }
+                if let s = r?.string, let icon = MAProviderIcon(dataURI: s) { providerIcons[d] = icon; break }
+            }
+        }
     }
 
     /// A provider instance (or a bare domain, as some URIs carry) that isn't switched off.

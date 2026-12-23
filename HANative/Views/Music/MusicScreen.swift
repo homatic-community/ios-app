@@ -177,6 +177,8 @@ private struct MusicContent: View {
 private struct MusicLibraryHome: View {
     @Environment(HAStore.self) private var store
     @State private var shelves: [(title: String, items: [MAItem], isRecent: Bool)] = []
+    /// Recently played albums / playlists on top; the recent shelves go on with the rest of them.
+    @State private var quickPicks: [MAItem] = []
     @State private var loaded = false
     /// Sources the shelves were loaded for – switching one off in the settings reloads.
     @State private var loadedSources: Set<String>?
@@ -186,9 +188,11 @@ private struct MusicLibraryHome: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                ForEach(Array(shelves.enumerated()), id: \.offset) { _, shelf in
-                    MAItemShelf(title: shelf.title, items: shelf.items)
+            VStack(alignment: .leading, spacing: 22) {
+                if !quickPicks.isEmpty { MAQuickPicks(items: quickPicks).padding(.horizontal, 16).padding(.top, 6) }
+                let styles = MAShelfStyle.styles(for: shelves.map(\.items))
+                ForEach(Array(shelves.enumerated()), id: \.offset) { i, shelf in
+                    MAItemShelf(title: shelf.title, items: shelf.items, style: styles[i])
                 }
                 if !loaded {
                     ProgressView().frame(maxWidth: .infinity).padding(.vertical, 24)
@@ -239,12 +243,27 @@ private struct MusicLibraryHome: View {
                        (String(localized: "Favorite albums"), favAlbums, false),
                        (String(localized: "Favorite radio"), favRadio, false),
                        (String(localized: "Favorite artists"), favArtists, false)]
-        let own = r.compactMap { t, items, isRecent in items.flatMap { $0.isEmpty ? nil : (title: t, items: $0, isRecent: isRecent) } }
+        // Albums and playlists in turns, an even count so the grid has no hole.
+        let recentAlbums = r[0].1 ?? [], recentLists = r[1].1 ?? []
+        var picks: [MAItem] = []
+        for i in 0..<max(recentAlbums.count, recentLists.count) {
+            for list in [recentAlbums, recentLists] where i < list.count && !picks.contains(where: { $0.id == list[i].id }) {
+                picks.append(list[i])
+            }
+        }
+        picks = Array(picks.prefix(6))
+        if picks.count < 4 { picks = [] } else if picks.count % 2 == 1 { picks.removeLast() }
+        quickPicks = picks
+        let picked = Set(picks.map(\.id))
+        let own = r.compactMap { t, items, isRecent -> (title: String, items: [MAItem], isRecent: Bool)? in
+            let rest = (items ?? []).filter { !isRecent || !picked.contains($0.id) }
+            return rest.isEmpty ? nil : (title: t, items: rest, isRecent: isRecent)
+        }
         shelves = own
         error = r.allSatisfy({ $0.1 == nil }) ? String(localized: "The Music Assistant library is unavailable.") : nil
         loaded = true
-        // Streaming recommendations (Tidal mixes etc.) and MA's library shelves – slower; mixes go after the
-        // recently played rows, MA's shelves last.
+        // Streaming recommendations (Tidal mixes etc.) and MA's library shelves – slower; mixes take the hero spot
+        // under the quick picks, MA's shelves go last.
         async let recsLoad = m.recommendations()
         async let maLoad = m.libraryShelves()
         let (recs, ma) = await (recsLoad, maLoad)
@@ -252,8 +271,7 @@ private struct MusicLibraryHome: View {
         let recShelves = recs.map { (title: $0.title, items: $0.items, isRecent: false) }
         let mixes = recShelves.filter { $0.title.localizedCaseInsensitiveContains("mix") }
         let rest = recShelves.filter { !$0.title.localizedCaseInsensitiveContains("mix") }
-        let recentCount = own.prefix { $0.isRecent }.count
-        shelves = Array(own.prefix(recentCount)) + mixes + Array(own.dropFirst(recentCount)) + rest
+        shelves = mixes + own + rest
             + ma.map { (title: $0.title, items: $0.items, isRecent: false) }
     }
 }

@@ -87,10 +87,11 @@ struct MusicDetail: View {
                 .padding(.bottom, 8)
             }
             let numbered = item.type == "album"
+            let current = store.music.current(in: tracks)
             ForEach(Array(tracks.enumerated()), id: \.element.id) { i, t in
-                MAItemRow(item: t, index: numbered ? i + 1 : nil) {
+                MAItemRow(item: t, index: numbered ? i + 1 : nil, onPlay: {
                     if item.mediaType != nil, item.canPlay { store.music.play(item, startItem: t.uri) } else { store.music.play(t) }
-                }
+                }, current: current?.id == t.id ? current?.playing : nil, sourceIcons: true, playingFrom: current?.source)
                 Divider().padding(.leading, numbered ? 34 : 60)
             }
             if tracks.isEmpty && folders.isEmpty {
@@ -105,7 +106,9 @@ struct MusicDetail: View {
             if !topTracks.isEmpty {
                 VStack(alignment: .leading, spacing: 0) {
                     MusicSectionHeader(title: String(localized: "Tracks"))
-                    ForEach(topTracks.prefix(10)) { MAItemRow(item: $0) }
+                    let current = store.music.current(in: Array(topTracks.prefix(10)))
+                    ForEach(topTracks.prefix(10)) { MAItemRow(item: $0, current: current?.id == $0.id ? current?.playing : nil,
+                                                                sourceIcons: true, playingFrom: current?.source) }
                 }
                 .padding(.horizontal, 16)
             }

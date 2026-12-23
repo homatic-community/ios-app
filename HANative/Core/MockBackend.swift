@@ -556,6 +556,8 @@ final class MockBackend {
         var recommendations: [JSON] = []
         /// Album / playlist tracks by item id.
         var tracks: [String: [JSON]] = [:]
+        /// `providers/icon` data URIs by provider domain.
+        var icons: [String: String] = [:]
         /// `music/browse` by path.
         var browse: [String: [JSON]] = [:]
         var search: JSON = [:]
@@ -572,6 +574,7 @@ final class MockBackend {
             let list = ma.browse["recommendations://\(args["item_id"]?.string ?? "")"] ?? []
             return .array(Self.inProviders(list, args["providers"]))
         case "music/search": return ma.search
+        case "providers/icon": return ma.icons[args["provider"]?.string ?? ""].map { .string($0) } ?? .null
         case "music/albums/album_tracks", "music/playlists/playlist_tracks": return .array(ma.tracks[args["item_id"]?.string ?? ""] ?? [])
         default:
             guard command.hasPrefix("music/"), command.hasSuffix("/library_items") else { return .array([]) }

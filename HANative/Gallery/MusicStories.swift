@@ -9,6 +9,8 @@ struct MusicStory {
         case sources
         case grouping
         case nowPlaying(volumeExpanded: Bool)
+        /// Album / playlist page.
+        case detail(MAItem)
     }
 
     let screen: Screen
@@ -30,6 +32,7 @@ struct MusicStoryScreen: View {
         case .sources: NavigationStack { MusicSourcesView() }.task { await store.music?.refreshPlayers() }
         case .grouping: NavigationStack { MusicGroupingView() }
         case .nowPlaying(let volumeExpanded): NowPlayingSheet(expanded: true, volumeExpanded: volumeExpanded)
+        case .detail(let item): NavigationStack { MusicDetail(item: item) }
         }
     }
 }
@@ -50,7 +53,7 @@ enum MusicMock {
     // MARK: States
 
     /// `groups`: leader first; `playing`: the one with music on.
-    static func states(groups: [[String]] = [], playing: String = "media_player.nappali") -> [String: JSON] {
+    static func states(groups: [[String]] = [], playing: String = "media_player.nappali", paused: Bool = false) -> [String: JSON] {
         let volumes: [String: Double] = ["media_player.nappali": 0.32, "media_player.konyha": 0.24, "media_player.terasz": 0.45,
                                          "media_player.szauna": 0.18, "media_player.furdo": 0.3, "media_player.hifi": 0.4]
         var out: [String: JSON] = [:]
@@ -61,6 +64,7 @@ enum MusicMock {
                                      "supported_features": id == hifi.entity ? 7_796_287 : 8_322_623,
                                      "group_members": .array(group.map { .string($0) })]
             if on {
+                a["media_content_id"] = "tidal--bence://track/tidal--bence-lucky"
                 a["media_title"] = "Get Lucky"
                 a["media_artist"] = "Daft Punk"
                 a["media_album_name"] = "Random Access Memories"
@@ -69,7 +73,7 @@ enum MusicMock {
                 a["shuffle"] = false
                 a["repeat"] = "off"
             }
-            out[id] = st(on ? "playing" : "idle", a)
+            out[id] = st(on ? (paused ? "paused" : "playing") : "idle", a)
         }
         return out
     }
@@ -147,19 +151,38 @@ enum MusicMock {
         item("track", "sowhat", "So What", artist: "Miles Davis", album: "Kind of Blue", in: ["tidal--bence"]),
     ]
 
+    /// Random Access Memories, Get Lucky (what's on in the stories) eighth.
+    static let ramTracks: [JSON] = ["Give Life Back to Music", "The Game of Love", "Giorgio by Moroder", "Within", "Instant Crush",
+                                    "Lose Yourself to Dance", "Touch"].map {
+        item("track", $0.lowercased().replacingOccurrences(of: " ", with: "-"), $0, artist: "Daft Punk", album: "Random Access Memories",
+             in: ["tidal--bence"])
+    } + [tracks[0]] + ["Beyond", "Motherboard"].map {
+        item("track", $0.lowercased(), $0, artist: "Daft Punk", album: "Random Access Memories", in: ["tidal--bence"])
+    }
+
+    /// MA's monochrome provider logos (Inkscape SVGs, as `providers/icon` sends them).
+    static let tidalIcon = "data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiIHN0YW5kYWxvbmU9Im5vIj8+PHN2ZyAgIHZpZXdCb3g9IjAgMCA1MS4yIDUxLjIiICAgZmlsbD0ibm9uZSIgICB2ZXJzaW9uPSIxLjEiICAgaWQ9InN2ZzQiICAgc29kaXBvZGk6ZG9jbmFtZT0iaWNvbl9tb25vY2hyb21lLnN2ZyIgICB3aWR0aD0iNTEyIiAgIGhlaWdodD0iNTEyIiAgIGlua3NjYXBlOnZlcnNpb249IjEuMy4yICgwOTFlMjBlLCAyMDIzLTExLTI1LCBjdXN0b20pIiAgIHhtbG5zOmlua3NjYXBlPSJodHRwOi8vd3d3Lmlua3NjYXBlLm9yZy9uYW1lc3BhY2VzL2lua3NjYXBlIiAgIHhtbG5zOnNvZGlwb2RpPSJodHRwOi8vc29kaXBvZGkuc291cmNlZm9yZ2UubmV0L0RURC9zb2RpcG9kaS0wLmR0ZCIgICB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciICAgeG1sbnM6c3ZnPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+ICA8ZGVmcyAgICAgaWQ9ImRlZnM0IiAvPiAgPHNvZGlwb2RpOm5hbWVkdmlldyAgICAgaWQ9Im5hbWVkdmlldzQiICAgICBwYWdlY29sb3I9IiNmZmZmZmYiICAgICBib3JkZXJjb2xvcj0iIzAwMDAwMCIgICAgIGJvcmRlcm9wYWNpdHk9IjAuMjUiICAgICBpbmtzY2FwZTpzaG93cGFnZXNoYWRvdz0iMiIgICAgIGlua3NjYXBlOnBhZ2VvcGFjaXR5PSIwLjAiICAgICBpbmtzY2FwZTpwYWdlY2hlY2tlcmJvYXJkPSIwIiAgICAgaW5rc2NhcGU6ZGVza2NvbG9yPSIjZDFkMWQxIiAgICAgaW5rc2NhcGU6em9vbT0iMS43MzI0MjE5IiAgICAgaW5rc2NhcGU6Y3g9IjI1NiIgICAgIGlua3NjYXBlOmN5PSIyNTYiICAgICBpbmtzY2FwZTp3aW5kb3ctd2lkdGg9IjE5MjAiICAgICBpbmtzY2FwZTp3aW5kb3ctaGVpZ2h0PSIxMTI5IiAgICAgaW5rc2NhcGU6d2luZG93LXg9Ii04IiAgICAgaW5rc2NhcGU6d2luZG93LXk9Ii04IiAgICAgaW5rc2NhcGU6d2luZG93LW1heGltaXplZD0iMSIgICAgIGlua3NjYXBlOmN1cnJlbnQtbGF5ZXI9InN2ZzQiIC8+ICA8ZyAgICAgaWQ9Imc0IiAgICAgdHJhbnNmb3JtPSJtYXRyaXgoMi41NjEzOTgsMCwwLDIuNTYxMzk4LC01LjEyMjc5NTksLTcuNjQ5MDg3KSI+ICAgIDxwYXRoICAgICAgIGQ9Ik0gMiw5Ljc1IDUuMzMzMzMsNi41IDguNjY2NjcsOS43NSA1LjMzMzMzLDEzIFoiICAgICAgIGZpbGw9IiNmZmZmZmYiICAgICAgIGlkPSJwYXRoMSIgLz4gICAgPHBhdGggICAgICAgZD0iTSA4LjY2NjY3LDkuNzUgMTIsNi41IDE1LjMzMzMsOS43NSAxMiwxMyBaIiAgICAgICBmaWxsPSIjZmZmZmZmIiAgICAgICBpZD0icGF0aDIiIC8+ICAgIDxwYXRoICAgICAgIGQ9Ik0gMTUuMzMzMyw5Ljc1IDE4LjY2NjcsNi41IDIyLDkuNzUgMTguNjY2NywxMyBaIiAgICAgICBmaWxsPSIjZmZmZmZmIiAgICAgICBpZD0icGF0aDMiIC8+ICAgIDxwYXRoICAgICAgIGQ9Ik0gOC42NjY2NywxNi4yNSAxMiwxMyAxNS4zMzMzLDE2LjI1IDEyLDE5LjUgWiIgICAgICAgZmlsbD0iI2ZmZmZmZiIgICAgICAgaWQ9InBhdGg0IiAvPiAgPC9nPjwvc3ZnPg=="
+    static let spotifyIcon = "data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiIHN0YW5kYWxvbmU9Im5vIj8+PHN2ZyAgIHZpZXdCb3g9IjAgMCA1MTIuMDAwMDIgNTExLjk5OTk4IiAgIHNoYXBlLXJlbmRlcmluZz0iZ2VvbWV0cmljUHJlY2lzaW9uIiAgIHRleHQtcmVuZGVyaW5nPSJnZW9tZXRyaWNQcmVjaXNpb24iICAgaW1hZ2UtcmVuZGVyaW5nPSJvcHRpbWl6ZVF1YWxpdHkiICAgZmlsbC1ydWxlPSJldmVub2RkIiAgIGNsaXAtcnVsZT0iZXZlbm9kZCIgICB2ZXJzaW9uPSIxLjEiICAgaWQ9InN2ZzEiICAgc29kaXBvZGk6ZG9jbmFtZT0iaWNvbl9tb25vY2hyb21lLnN2ZyIgICBpbmtzY2FwZTp2ZXJzaW9uPSIxLjMuMiAoMDkxZTIwZSwgMjAyMy0xMS0yNSwgY3VzdG9tKSIgICB3aWR0aD0iNTEyIiAgIGhlaWdodD0iNTEyIiAgIHhtbG5zOmlua3NjYXBlPSJodHRwOi8vd3d3Lmlua3NjYXBlLm9yZy9uYW1lc3BhY2VzL2lua3NjYXBlIiAgIHhtbG5zOnNvZGlwb2RpPSJodHRwOi8vc29kaXBvZGkuc291cmNlZm9yZ2UubmV0L0RURC9zb2RpcG9kaS0wLmR0ZCIgICB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciICAgeG1sbnM6c3ZnPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+ICA8ZGVmcyAgICAgaWQ9ImRlZnMxIiAvPiAgPHNvZGlwb2RpOm5hbWVkdmlldyAgICAgaWQ9Im5hbWVkdmlldzEiICAgICBwYWdlY29sb3I9IiNmZmZmZmYiICAgICBib3JkZXJjb2xvcj0iIzAwMDAwMCIgICAgIGJvcmRlcm9wYWNpdHk9IjAuMjUiICAgICBpbmtzY2FwZTpzaG93cGFnZXNoYWRvdz0iMiIgICAgIGlua3NjYXBlOnBhZ2VvcGFjaXR5PSIwLjAiICAgICBpbmtzY2FwZTpwYWdlY2hlY2tlcmJvYXJkPSIwIiAgICAgaW5rc2NhcGU6ZGVza2NvbG9yPSIjZDFkMWQxIiAgICAgaW5rc2NhcGU6em9vbT0iMS43MzI0MjE5IiAgICAgaW5rc2NhcGU6Y3g9IjI1NiIgICAgIGlua3NjYXBlOmN5PSIyNTYiICAgICBpbmtzY2FwZTp3aW5kb3ctd2lkdGg9IjE5MjAiICAgICBpbmtzY2FwZTp3aW5kb3ctaGVpZ2h0PSIxMTI5IiAgICAgaW5rc2NhcGU6d2luZG93LXg9Ii04IiAgICAgaW5rc2NhcGU6d2luZG93LXk9Ii04IiAgICAgaW5rc2NhcGU6d2luZG93LW1heGltaXplZD0iMSIgICAgIGlua3NjYXBlOmN1cnJlbnQtbGF5ZXI9InN2ZzEiIC8+ICA8cGF0aCAgICAgZD0iTSAyNTYuMjMxOTYsLTAuMDA2MTU2NDggQyAxMTQuNzIxMzIsLTAuMDA2MTU2NDggMCwxMTQuNzExMzIgMCwyNTYuMjIxOTYgYyAwLDE0MS41MTQ0OCAxMTQuNzIxMzIsMjU2LjIyODExIDI1Ni4yMzE5NiwyNTYuMjI4MTEgMTQxLjUyNjAxLDAgMjU2LjIzNTc5LC0xMTQuNzA5NzkgMjU2LjIzNTc5LC0yNTYuMjI4MTEgQyA1MTIuNDY3NzUsMTE0LjcxOSAzOTcuNzU3OTcsMC4wMDUzNzQwNyAyNTYuMjI4MTEsMC4wMDUzNzQwNyBMIDI1Ni4yMzE5NiwtMC4wMSBaIE0gMzczLjczOTgyLDM2OS41NTE5MiBjIC00LjU4OTE1LDcuNTI1NjEgLTE0LjQ0MDA5LDkuOTE2MjggLTIxLjk2OTU0LDUuMjkyNTMgLTYwLjE1ODc0LC0zNi43NDc4OCAtMTM1Ljg5NTI2LC00NS4wNjkwOSAtMjI1LjA4Nzk0LC0yNC42OTA3NyAtOC41OTQxLDEuOTU2MzYgLTE3LjE2MTMxLC0zLjQyODQxIC0xOS4xMjE1LC0xMi4wMjYzNiAtMS45Njc4OCwtOC41OTc5NSAzLjM5NzY3LC0xNy4xNjUxNSAxMi4wMTQ4NCwtMTkuMTIxNSA5Ny42MDYxMywtMjIuMzAwMDkgMTgxLjMyOTQ5LC0xMi42OTg5OCAyNDguODcxNjIsMjguNTc2NTUgNy41Mjk0NSw0LjYxOTkxIDkuOTE2MjgsMTQuNDQwMSA1LjI5MjUyLDIxLjk2OTU1IHogbSAzMS4zNjMxMSwtNjkuNzY3NTQgYyAtNS43ODQ1LDkuMzk3NDEgLTE4LjA4Mzc1LDEyLjM2NDYxIC0yNy40NzczMSw2LjU4Mzk1IEMgMzA4Ljc0OTc5LDI2NC4wMzE5OCAyMDMuNzY0MSwyNTEuNzcxMTYgMTIyLjI5NjksMjc2LjUwNDIgYyAtMTAuNTY1ODQsMy4xOTAxMiAtMjEuNzIzNTcsLTIuNzYzNDkgLTI0LjkyOTA2NSwtMTMuMzEwMSAtMy4xODI0MzEsLTEwLjU2NTgzIDIuNzc1MDI1LC0yMS43MDA1IDEzLjMyMTYyNSwtMjQuOTEzNjkgOTMuMDU1NDIsLTI4LjIzNDQ4IDIwOC43NDE0NiwtMTQuNTU5MjQgMjg3LjgzNzIyLDM0LjA0NTg4IDkuMzkzNTUsNS43ODQ1IDEyLjM2MDc1LDE4LjA4Mzc2IDYuNTgwMDksMjcuNDY1NzkgdiAtMC4wMDQgeiBtIDIuNjk0MzEsLTcyLjY1MDE2IGMgLTgyLjU4NTY3LC00OS4wNTA5OCAtMjE4LjgzNDUzLC01My41NTk0MyAtMjk3LjY4MDQ2LC0yOS42Mjk2OCAtMTIuNjYwNTQ0LDMuODM5NjcgLTI2LjA1MTM2LC0zLjMwNTQzIC0yOS44ODcxOSwtMTUuOTY5ODIgLTMuODM1ODMxLC0xMi42NjgyNCAzLjMwNTQyNSwtMjYuMDQ3NTMgMTUuOTczNjYsLTI5Ljg5NDg4IDkwLjUxMSwtMjcuNDc3MzEgMjQwLjk3MzE5LC0yMi4xNjk0MiAzMzYuMDU0MTMsMzQuMjc2NDkgMTEuNDExNDEsNi43NjA3NSAxNS4xNDczMSwyMS40NjYwNSA4LjM4MjcxLDMyLjgzOTAxIC02LjczMzg0LDExLjM4ODM1IC0yMS40ODE0MiwxNS4xNDM0NyAtMzIuODMxMzIsOC4zNzg4OCB6IiAgICAgZmlsbD0iIzFlZDc2MCIgICAgIGZpbGwtcnVsZT0ibm9uemVybyIgICAgIGlkPSJwYXRoMSIgICAgIHN0eWxlPSJmaWxsOiNmZmZmZmY7ZmlsbC1vcGFjaXR5OjE7c3Ryb2tlLXdpZHRoOjAuMzg0MzUyIiAvPjwvc3ZnPg=="
+
     static var api: MockBackend.MusicAssistantMock {
         var ma = MockBackend.MusicAssistantMock()
         ma.providers = providers
         ma.players = players
         ma.entityPlayerIDs = Dictionary(uniqueKeysWithValues: (speakers.map { ($0.entity, $0.player) }) + [(hifi.entity, hifi.player)])
         ma.library = ["albums": albums, "playlists": playlists, "artists": artists, "tracks": tracks]
+        ma.icons = ["tidal": tidalIcon, "spotify": spotifyIcon]
+        ma.tracks = ["ram": ramTracks, "esti": [tracks[1], tracks[3], tracks[0], tracks[2]]]
         ma.recommendations = [["provider": "tidal--bence", "name": "Custom mixes", "media_type": "folder"],
                               ["provider": "recommendations", "name": "Random albums", "media_type": "folder"]]
         ma.browse = [
             "tidal--bence://recommendations": [["uri": "tidal--bence://folder/mixes", "media_type": "folder", "name": "Custom mixes",
                                                "path": "tidal--bence://recommendations/mixes"]],
             "tidal--bence://recommendations/mixes": [providerItem("playlist", "tidal--bence", "mix1", "My Mix 1"),
-                                                    providerItem("playlist", "tidal--bence", "mix2", "My Daily Discovery")],
+                                                    providerItem("playlist", "tidal--bence", "mix2", "My Daily Discovery"),
+                                                    providerItem("playlist", "tidal--bence", "mix3", "My Mix 2"),
+                                                    providerItem("playlist", "tidal--bence", "mix4", "My New Arrivals")],
+            "recommendations://recent_tracks": tracks + [providerItem("track", "tidal--bence", "otmt", "One More Time", artist: "Daft Punk"),
+                                                        providerItem("track", "spotify--anna", "gold", "Gold", artist: "Chet Faker")],
             "recommendations://random_albums": [albums[4], albums[3], albums[1]],
             "recommendations://most_played_tracks": tracks,
         ]
@@ -176,6 +199,8 @@ enum MusicMock {
 
     // MARK: Stories
 
+    private static func detailItem(_ j: JSON) -> MAItem { MAItem(ma: j, image: { _ in nil })! }
+
     static let pair = [["media_player.nappali", "media_player.konyha"]]
     static let four = [["media_player.nappali", "media_player.konyha", "media_player.terasz", "media_player.szauna"]]
 
@@ -186,6 +211,12 @@ enum MusicMock {
         Story(group: "Zene", title: "Főoldal – csak Anna Spotify", config: [:],
               variants: [.init(name: "alap", states: states())],
               kind: .music(MusicStory(screen: .home(), hidden: ["spotify--bence", "tidal--bence"], height: 1700))),
+        Story(group: "Zene", title: "Album – most szól", config: [:],
+              variants: [.init(name: "szól", states: states()), .init(name: "szünet", states: states(paused: true))],
+              kind: .music(MusicStory(screen: .detail(detailItem(albums[0])), height: 1300))),
+        Story(group: "Zene", title: "Lejátszási lista – most szól", config: [:],
+              variants: [.init(name: "szól", states: states())],
+              kind: .music(MusicStory(screen: .detail(detailItem(playlists[2]))))),
         Story(group: "Zene", title: "Keresés – fióknevek", config: [:],
               variants: [.init(name: "alap", states: states())],
               kind: .music(MusicStory(screen: .home(query: "Daft Punk")))),
