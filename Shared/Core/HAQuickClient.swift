@@ -161,7 +161,7 @@ enum HAQuickClient {
         if body != nil { req.setValue("application/json", forHTTPHeaderField: "Content-Type") }
         let config = URLSessionConfiguration.ephemeral
         config.waitsForConnectivity = false
-        let session = URLSession(configuration: config)
+        let session = URLSession.ha(config)
         defer { session.finishTasksAndInvalidate() }
         let data: Data, resp: URLResponse
         do { (data, resp) = try await session.data(for: req) }

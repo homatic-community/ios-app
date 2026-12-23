@@ -6,6 +6,8 @@ struct ServerSettingsView: View {
     @Environment(\.dismiss) private var dismiss
     /// Catalog: shown instead of the store's credentials.
     var preset: Credentials?
+    /// Catalog: shown instead of the Keychain's client certificate.
+    var certificatePreset: ClientCertificate.Info?
     @State private var local = ""
     @State private var remote = ""
     @State private var vpn = false
@@ -39,6 +41,11 @@ struct ServerSettingsView: View {
                 }
             }
             if !vpn { remoteAndWiFi }
+            Section {
+                ClientCertificateRow(preset: certificatePreset) { store.connection.restart() }
+            } header: { Text("Client certificate (mTLS)") } footer: {
+                Text("Only if your server or its reverse proxy asks for one. Sent only to your Home Assistant, only when it asks; kept in the Keychain on this device.")
+            }
             if let error { Section { Text(error).foregroundStyle(.red) } }
             if !store.connection.log.isEmpty {
                 Section("Connection log") {

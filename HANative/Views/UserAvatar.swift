@@ -44,7 +44,7 @@ final class UserAvatar {
     /// Sign out: the next user mustn't see this one's picture.
     static func clear() { try? FileManager.default.removeItem(at: file) }
 
-    func update(name: String, role: String, picture: URL?) async {
+    func update(name: String, role: String, picture: URL?, session: URLSession = .shared) async {
         // By path: the same picture over the local or the remote route isn't a new one.
         let pictureChanged = picture?.path() != self.picture?.path() || (picture != nil && image == nil)
         guard name != self.name || role != self.role || pictureChanged else { return }
@@ -54,7 +54,7 @@ final class UserAvatar {
         if pictureChanged {
             self.picture = picture
             if let picture {
-                data = try? await URLSession.shared.data(from: picture).0
+                data = try? await session.data(from: picture).0
                 guard self.picture == picture else { return } // a newer update took over
                 let img = data.flatMap(UIImage.init(data:))
                 if img == nil { data = nil }

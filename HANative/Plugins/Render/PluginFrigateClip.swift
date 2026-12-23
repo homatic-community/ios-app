@@ -9,6 +9,8 @@ struct FrigateClipPlayer: View {
     let eventID: String
     @Environment(HAStore.self) private var store
     @State private var player: AVPlayer?
+    /// With a client certificate: loads the clip for AVPlayer (which doesn't hold on to it).
+    @State private var loader: CertificateAssetLoader?
     @State private var failed = false
 
     var body: some View {
@@ -31,7 +33,9 @@ struct FrigateClipPlayer: View {
                 failed = true
                 return
             }
-            let p = AVPlayer(url: url)
+            let (asset, loader) = CertificateAssetLoader.asset(url)
+            self.loader = loader
+            let p = AVPlayer(playerItem: AVPlayerItem(asset: asset))
             p.isMuted = true
             player = p
             p.play()

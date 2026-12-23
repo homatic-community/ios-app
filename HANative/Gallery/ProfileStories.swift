@@ -6,6 +6,8 @@ import UserNotifications
 struct ProfileStory {
     enum Screen {
         case main, appearance, language, server, serverVPN, notifications, diagnostics, haSettings, tabBar
+        /// An imported client certificate (mTLS); `expired`: past its date.
+        case serverCertificate(expired: Bool)
         /// Kept in the Keychain from before a reinstall, iOS not asked yet: not "on".
         case notificationsWithoutPermission
         case location, locationOn
@@ -50,6 +52,11 @@ struct ProfileStory {
               kind: .profile(ProfileStory(screen: .server))),
         Story(group: "Profil", title: "Szerver – VPN", config: [:], variants: [Story.Variant(name: "alap", states: [:])],
               kind: .profile(ProfileStory(screen: .serverVPN))),
+        Story(group: "Profil", title: "Szerver – kliens-tanúsítvány", config: [:], variants: [Story.Variant(name: "alap", states: [:])],
+              kind: .profile(ProfileStory(screen: .serverCertificate(expired: false), height: 1300))),
+        Story(group: "Profil", title: "Szerver – lejárt kliens-tanúsítvány", config: [:],
+              variants: [Story.Variant(name: "alap", states: [:])],
+              kind: .profile(ProfileStory(screen: .serverCertificate(expired: true), height: 1300))),
         Story(group: "Profil", title: "Értesítések", config: [:], variants: [Story.Variant(name: "alap", states: [:])],
               kind: .profile(ProfileStory(screen: .notifications, height: 400))),
         Story(group: "Profil", title: "Értesítések – újratelepítés után", config: [:],
@@ -148,6 +155,9 @@ struct ProfileStoryScreen: View {
             case .serverVPN:
                 ServerSettingsView(preset: Credentials(localURL: URL(string: "http://192.168.1.10:8123"), viaVPN: true,
                                                        auth: .longLived("mock")))
+            case .serverCertificate(let expired):
+                ServerSettingsView(certificatePreset: ClientCertificate.Info(
+                    name: "homatic-iphone", expires: Date(timeIntervalSince1970: expired ? 1_764_547_200 : 1_830_297_600)))
             case .notifications: NotificationSettingsView()
             case .haSettings: HASettingsView(preview: true)
             case .diagnostics: DiagnosticsView(preset: ProfileStory.logLines, presetReports: ProfileStory.reports)

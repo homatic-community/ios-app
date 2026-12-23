@@ -383,7 +383,12 @@ struct RootView: View {
         Telemetry.signal("Settings.signOut")
         Telemetry.setServer(nil)
         let connection = store.connection
-        Task { await connection.signOut() } // stops now, revokes the refresh token in the background
+        // Stops now, revokes the refresh token in the background – with the client certificate (mTLS), deleted after.
+        let certificate = ClientCertificate.info
+        Task {
+            await connection.signOut()
+            if let certificate { ClientCertificate.remove(unlessReplaced: certificate) }
+        }
         Credentials.clear()
         EntityCatalog.clear()
         WidgetSync.clear()
@@ -519,8 +524,10 @@ enum LoginFlow {
         let auth: Credentials.Auth
         do {
             auth = try await HAAuth.login(base: base) { url in
-                try await webAuth.authenticate(using: url, callback: .customScheme("homatic"),
-                                               preferredBrowserSession: .ephemeral, additionalHeaderFields: [:])
+                // mTLS: the browser sheet can't present the client certificate.
+                if ClientCertificate.isSet { return try await InAppLogin.authenticate(url) }
+                return try await webAuth.authenticate(using: url, callback: .customScheme("homatic"),
+                                                      preferredBrowserSession: .ephemeral, additionalHeaderFields: [:])
             }
         } catch let e as ASWebAuthenticationSessionError where e.code == .canceledLogin {
             return nil
@@ -565,6 +572,6 @@ struct ReloginView: View {
         error = nil
         signingIn = true; defer { signingIn = false }
         do { if let c = try await LoginFlow.run(credentials, webAuth: webAuth) { onSignIn(c) } }
-        catch { self.error = error.localizedDescription }
+        catch { self.error = ClientCertificate.explain(error) ?? error.localizedDescription }
     }
 }

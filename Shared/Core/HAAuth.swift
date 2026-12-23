@@ -177,7 +177,7 @@ final class HAAuth {
         req.httpBody = c.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B").data(using: .utf8)
         let config = URLSessionConfiguration.ephemeral
         config.waitsForConnectivity = false
-        let session = URLSession(configuration: config)
+        let session = URLSession.ha(config)
         defer { session.finishTasksAndInvalidate() }
         let (data, resp) = try await session.data(for: req)
         let status = (resp as? HTTPURLResponse)?.statusCode ?? 0

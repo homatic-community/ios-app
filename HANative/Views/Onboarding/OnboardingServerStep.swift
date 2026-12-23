@@ -20,6 +20,9 @@ struct OnboardingServerStep: View {
     @State private var vpn = false
     @State private var token = ""
     @State private var showToken = false
+    @State private var showCertificate = ClientCertificate.isSet
+    /// Catalog: shown instead of the Keychain's client certificate.
+    private let certificatePreset: ClientCertificate.Info?
     @State private var signingIn = false
     @State private var testing = false
     @State private var demoSigningIn = false
@@ -27,10 +30,12 @@ struct OnboardingServerStep: View {
 
     /// `vpn` / `local`: catalog presets.
     init(nav: OnboardingNav, status: Status?, error: String? = nil, vpn: Bool = false, local: String? = nil,
-         onSignedIn: @escaping (Credentials) -> Void) {
+         certificate: ClientCertificate.Info? = nil, onSignedIn: @escaping (Credentials) -> Void) {
         self.nav = nav
         self.status = status
         self.onSignedIn = onSignedIn
+        certificatePreset = certificate
+        if certificate != nil { _showCertificate = State(initialValue: true) }
         _error = State(initialValue: error)
         _vpn = State(initialValue: vpn)
         if let local { _local = State(initialValue: local) }
@@ -100,6 +105,19 @@ struct OnboardingServerStep: View {
                 .buttonStyle(.bordered)
                 .disabled(token.isEmpty || testing || signingIn || demoSigningIn)
             }
+            .padding(.top, 10)
+        }
+        .font(Typo.header)
+        .tint(.secondary)
+        DisclosureGroup("Client certificate (mTLS)", isExpanded: $showCertificate) {
+            VStack(alignment: .leading, spacing: 10) {
+                ClientCertificateRow(preset: certificatePreset)
+                    .font(Typo.rowName)
+                    .tint(.accentColor)
+                Text("Only if your server or its reverse proxy asks for one (.p12 / .pfx). Sent only to your Home Assistant; then the sign-in page opens in the app.")
+                    .font(Typo.caption).foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, 10)
         }
         .font(Typo.header)
@@ -186,7 +204,7 @@ struct OnboardingServerStep: View {
                 Telemetry.signal("Onboarding.signIn", ["method": "login", "result": "cancelled"])
             }
         } catch {
-            self.error = error.localizedDescription
+            self.error = ClientCertificate.explain(error) ?? error.localizedDescription
             Telemetry.signal("Onboarding.signIn", ["method": "login", "result": "failed", "kind": Self.failureKind(error)])
         }
     }
@@ -221,7 +239,7 @@ struct OnboardingServerStep: View {
                     Telemetry.signal("Onboarding.signIn", ["method": "demo", "result": "cancelled"])
                 }
             } catch {
-                self.error = error.localizedDescription
+                self.error = ClientCertificate.explain(error) ?? error.localizedDescription
                 Telemetry.signal("Onboarding.signIn", ["method": "demo", "result": "failed", "kind": Telemetry.kind(error)])
             }
         }
@@ -235,7 +253,7 @@ struct OnboardingServerStep: View {
         let c: Credentials
         do { c = try ServerAddress.validate(local: local, remote: remote, auth: .longLived(tok), vpn: vpn) }
         catch {
-            self.error = error.localizedDescription
+            self.error = ClientCertificate.explain(error) ?? error.localizedDescription
             Telemetry.signal("Onboarding.signIn", ["method": "token", "result": "failed", "kind": "invalidAddress"])
             return
         }
@@ -244,7 +262,7 @@ struct OnboardingServerStep: View {
         do {
             try await Self.probe(c.remoteURL ?? c.localURL!, token: tok, timeout: c.remoteURL == nil ? 5 : 10)
         } catch {
-            self.error = error.localizedDescription
+            self.error = ClientCertificate.explain(error) ?? error.localizedDescription
             Telemetry.signal("Onboarding.signIn", ["method": "token", "result": "failed", "kind": Telemetry.kind(error)])
             return
         }
@@ -258,7 +276,9 @@ struct OnboardingServerStep: View {
         var req = URLRequest(url: base.appendingPathComponent("api/"))
         req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         req.timeoutInterval = timeout
-        let (_, resp) = try await URLSession.shared.data(for: req)
+        let session = URLSession.ha()
+        defer { session.finishTasksAndInvalidate() }
+        let (_, resp) = try await session.data(for: req)
         guard let http = resp as? HTTPURLResponse else { throw HAError.notConnected }
         guard http.statusCode == 200 else { throw HAError.authFailed("HTTP \(http.statusCode)") }
     }

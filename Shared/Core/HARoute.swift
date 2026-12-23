@@ -55,7 +55,7 @@ enum HARoute: Equatable {
         config.timeoutIntervalForRequest = timeout
         config.timeoutIntervalForResource = timeout
         config.waitsForConnectivity = false
-        let session = URLSession(configuration: config)
+        let session = URLSession.ha(config)
         defer { session.finishTasksAndInvalidate() }
         guard let (data, resp) = try? await session.data(for: req), let http = resp as? HTTPURLResponse,
               http.statusCode == 200,

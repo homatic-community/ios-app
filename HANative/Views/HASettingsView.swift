@@ -172,6 +172,13 @@ private struct HAFrontendView: UIViewRepresentable {
             parent.loading = false
         }
 
+        /// mTLS: the client certificate goes to HA's own host only.
+        func webView(_ web: WKWebView, respondTo challenge: URLAuthenticationChallenge) async
+            -> (URLSession.AuthChallengeDisposition, URLCredential?) {
+            guard challenge.protectionSpace.host == base.host() else { return (.performDefaultHandling, nil) }
+            return HATLSDelegate.answer(challenge)
+        }
+
         func webView(_ web: WKWebView, didFail nav: WKNavigation!, withError error: Error) { failed(error) }
 
         func webView(_ web: WKWebView, didFailProvisionalNavigation nav: WKNavigation!, withError error: Error) {

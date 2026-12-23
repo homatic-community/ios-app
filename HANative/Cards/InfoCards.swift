@@ -274,7 +274,7 @@ struct RemoteImage<Overlay: View>: View {
 
     var body: some View {
         if let path, let url = store.connection.absolute(path) {
-            AsyncImage(url: url, transaction: .init(animation: .easeInOut)) { phase in
+            HAAsyncImage(url: url, transaction: .init(animation: .easeInOut)) { phase in
                 if let img = phase.image {
                     img.resizable().scaledToFit().overlay { overlay }
                 } else {
@@ -523,12 +523,13 @@ struct StatisticCard: View {
 /// iframe card: a web page in a non-persistent web view (no cookies or storage kept).
 struct IframeCard: View {
     let config: JSON
+    @Environment(HAStore.self) private var store
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             if let t = config["title"]?.string { Text(t).font(Typo.cardTitle).padding(.horizontal, 12).padding(.top, 10) }
             if let s = config["url"]?.string, let url = URL(string: s), ["http", "https"].contains(url.scheme) {
-                WebView(url: url)
+                WebView(url: url, certificateHost: store.connection.baseURL?.host())
                     .aspectRatio(ratio, contentMode: .fit)
             } else {
                 Text("Invalid address").font(Typo.caption).foregroundStyle(.secondary).padding(12)
@@ -549,11 +550,17 @@ struct IframeCard: View {
 
 struct WebView: UIViewRepresentable {
     let url: URL
+    /// The HA server's host: a page there gets the client certificate (mTLS), no other site does.
+    var certificateHost: String?
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
 
     func makeUIView(context: Context) -> WKWebView {
         let cfg = WKWebViewConfiguration()
         cfg.websiteDataStore = .nonPersistent()
         let v = WKWebView(frame: .zero, configuration: cfg)
+        context.coordinator.certificateHost = certificateHost
+        v.navigationDelegate = context.coordinator
         v.isOpaque = false
         v.backgroundColor = .clear
         v.load(URLRequest(url: url))
@@ -561,7 +568,18 @@ struct WebView: UIViewRepresentable {
     }
 
     func updateUIView(_ v: WKWebView, context: Context) {
+        context.coordinator.certificateHost = certificateHost
         if v.url != url, !v.isLoading { v.load(URLRequest(url: url)) }
+    }
+
+    final class Coordinator: NSObject, WKNavigationDelegate {
+        var certificateHost: String?
+
+        func webView(_ web: WKWebView, respondTo challenge: URLAuthenticationChallenge) async
+            -> (URLSession.AuthChallengeDisposition, URLCredential?) {
+            guard let certificateHost, challenge.protectionSpace.host == certificateHost else { return (.performDefaultHandling, nil) }
+            return HATLSDelegate.answer(challenge)
+        }
     }
 }
 

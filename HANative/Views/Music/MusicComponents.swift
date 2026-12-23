@@ -16,7 +16,7 @@ struct Artwork: View {
                 .font(.system(size: (size ?? 120) * 0.36))
                 .foregroundStyle(.secondary)
             if let url {
-                AsyncImage(url: url, transaction: .init(animation: .easeInOut(duration: 0.2))) { phase in
+                HAAsyncImage(url: url, transaction: .init(animation: .easeInOut(duration: 0.2))) { phase in
                     if let img = phase.image { img.resizable().scaledToFill() }
                 }
             }

@@ -276,7 +276,8 @@ final class HAStore {
 
     func refreshAvatar() async {
         guard userID != nil else { return }
-        await avatar.update(name: userName, role: userRole, picture: userPicture)
+        await avatar.update(name: userName, role: userRole, picture: userPicture,
+                            session: userPicture.map { connection.session(for: $0) } ?? .shared)
     }
 
     private func loadDisplayPrecision() async {

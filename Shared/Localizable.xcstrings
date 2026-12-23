@@ -7680,6 +7680,176 @@
           }
         }
       }
+    },
+    "Wrong certificate password" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hibás tanúsítványjelszó"
+          }
+        }
+      }
+    },
+    "The file has no certificate with a private key (.p12 / .pfx)" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A fájlban nincs privát kulccsal együtt tárolt tanúsítvány (.p12 / .pfx)"
+          }
+        }
+      }
+    },
+    "The certificate couldn't be saved (%lld)" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tanúsítványt nem sikerült elmenteni (%lld)"
+          }
+        }
+      }
+    },
+    "The server rejected the client certificate" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A szerver elutasította a kliens-tanúsítványt"
+          }
+        }
+      }
+    },
+    "The server asks for a client certificate (mTLS) – import it under Client certificate." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A szerver kliens-tanúsítványt kér (mTLS) – importáld a Kliens-tanúsítványnál."
+          }
+        }
+      }
+    },
+    "Expired %@" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lejárt: %@"
+          }
+        }
+      }
+    },
+    "Expires %@" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lejár: %@"
+          }
+        }
+      }
+    },
+    "Import certificate…" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tanúsítvány importálása…"
+          }
+        }
+      }
+    },
+    "Certificate password" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tanúsítvány jelszava"
+          }
+        }
+      }
+    },
+    "Password" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jelszó"
+          }
+        }
+      }
+    },
+    "Import" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importálás"
+          }
+        }
+      }
+    },
+    "The password the file was exported with." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A jelszó, amellyel a fájlt exportálták."
+          }
+        }
+      }
+    },
+    "Remove the client certificate?" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eltávolítod a kliens-tanúsítványt?"
+          }
+        }
+      }
+    },
+    "A server that asks for it can't be reached without it." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az a szerver, amelyik kéri, nélküle nem érhető el."
+          }
+        }
+      }
+    },
+    "Client certificate (mTLS)" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kliens-tanúsítvány (mTLS)"
+          }
+        }
+      }
+    },
+    "Only if your server or its reverse proxy asks for one. Sent only to your Home Assistant, only when it asks; kept in the Keychain on this device." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Csak ha a szervered vagy a reverse proxyja kér ilyet. Csak a Home Assistantodnak megy, és csak ha kéri; a Keychainben marad, ezen az eszközön."
+          }
+        }
+      }
+    },
+    "Only if your server or its reverse proxy asks for one (.p12 / .pfx). Sent only to your Home Assistant; then the sign-in page opens in the app." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Csak ha a szervered vagy a reverse proxyja kér ilyet (.p12 / .pfx). Csak a Home Assistantodnak megy; ilyenkor a bejelentkezési oldal az appon belül nyílik meg."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

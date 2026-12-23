@@ -8,6 +8,8 @@ struct OnboardingStory {
         case server(OnboardingServerStep.Status?, error: String? = nil)
         /// VPN on, with the given local address.
         case serverVPN(local: String)
+        /// The client certificate (mTLS) part open, with one imported.
+        case serverCertificate
         case wifi(granted: Bool, current: String?, denied: Bool = false)
         case push(OnboardingPushStep.Permission)
         case music
@@ -28,6 +30,10 @@ struct OnboardingStory {
         story("Szerver – hibával", .server(nil, error: String(localized: "The local address doesn't answer as Home Assistant"))),
         story("Szerver – VPN", .serverVPN(local: "http://192.168.1.10:8123")),
         story("Szerver – VPN .local címmel", .serverVPN(local: "http://homeassistant.local:8123")),
+        Story(group: "Onboarding", title: "Szerver – kliens-tanúsítvány", config: [:],
+              variants: [Story.Variant(name: "alap", states: [:])],
+              kind: .onboarding(OnboardingStory(screen: .serverCertificate, height: 1200))),
+        story("Szerver – tanúsítványt kér", .server(nil, error: String(localized: "The server asks for a client certificate (mTLS) – import it under Client certificate."))),
         story("Szerver – betöltés", .server(.loading)),
         story("Szerver – kész", .server(.ready(entities: 412, dashboards: 6))),
         story("Wi-Fi – kérés előtt", .wifi(granted: false, current: nil)),
@@ -72,6 +78,9 @@ struct OnboardingStoryScreen: View {
             OnboardingServerStep(nav: nav(.server), status: status, error: error) { _ in }
         case .serverVPN(let local):
             OnboardingServerStep(nav: nav(.server), status: nil, vpn: true, local: local) { _ in }
+        case .serverCertificate:
+            OnboardingServerStep(nav: nav(.server), status: nil, certificate: ClientCertificate.Info(
+                name: "homatic-iphone", expires: Date(timeIntervalSince1970: 1_830_297_600))) { _ in }
         case .wifi(let granted, let current, let denied):
             OnboardingWiFiStep(nav: nav(.wifi), saved: current.map { [$0] } ?? [], granted: granted, denied: denied,
                                current: current) { _ in }

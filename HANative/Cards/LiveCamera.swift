@@ -17,7 +17,7 @@ struct CameraFeed: View {
         let live = live && entityID.hasPrefix("camera.") && e.attributes["entity_picture"] != nil
         ZStack {
             if let pic = e.attributes["entity_picture"]?.string, let url = store.connection.absolute(pic + (pic.contains("?") ? "&" : "?") + "t=\(tick)") {
-                AsyncImage(url: url, transaction: .init(animation: .easeInOut)) { phase in
+                HAAsyncImage(url: url, transaction: .init(animation: .easeInOut)) { phase in
                     if let img = phase.image {
                         if contain { img.resizable().scaledToFit() } else { img.resizable().scaledToFill() }
                     }
@@ -145,6 +145,8 @@ final class CameraStream {
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private var base: URL?
     @ObservationIgnored private var frameDate = Date.distantPast
+    /// With a client certificate: loads the HLS stream for AVPlayer (which doesn't hold on to it).
+    @ObservationIgnored private var hlsLoader: CertificateAssetLoader?
 
     init(entityID: String, store: HAStore) {
         self.entityID = entityID
@@ -167,6 +169,7 @@ final class CameraStream {
         task = nil
         if case .hls(let player) = source { player.pause() }
         source = nil
+        hlsLoader = nil
     }
 
     private func run() async {
@@ -204,7 +207,9 @@ final class CameraStream {
     private func playHLS(_ url: URL) async {
         // Muted, and never interrupts the user's music.
         try? AVAudioSession.sharedInstance().setCategory(.ambient, options: .mixWithOthers)
-        let item = AVPlayerItem(url: url)
+        let (asset, loader) = CertificateAssetLoader.asset(url)
+        hlsLoader = loader
+        let item = AVPlayerItem(asset: asset)
         item.preferredForwardBufferDuration = 1
         let player = AVPlayer(playerItem: item)
         player.isMuted = true
@@ -352,4 +357,10 @@ private final class MJPEGReader: NSObject, URLSessionDataDelegate, @unchecked Se
     }
 
     func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) { finish() }
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, didReceive challenge: URLAuthenticationChallenge,
+                    completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void) {
+        let (disposition, credential) = HATLSDelegate.answer(challenge)
+        completionHandler(disposition, credential)
+    }
 }

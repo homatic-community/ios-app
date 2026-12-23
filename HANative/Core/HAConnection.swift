@@ -254,7 +254,7 @@ final class HAConnection {
         pendingToken = tokenTask
         var req = URLRequest(url: Credentials.websocketURL(url))
         req.timeoutInterval = r == .local ? 4 : 12
-        let t = URLSession.shared.webSocketTask(with: req)
+        let t = URLSession.haShared.webSocketTask(with: req)
         t.maximumMessageSize = 64 * 1024 * 1024
         task = t
         nextID = 1
@@ -416,7 +416,7 @@ final class HAConnection {
         }
         Telemetry.once("Connection.dropped", key: "dropped.\(Telemetry.kind(error)).\(phase)",
                        ["route": wasRoute.map { "\($0)" } ?? "-", "kind": Telemetry.kind(error), "phase": phase])
-        status = .failed(error.localizedDescription)
+        status = .failed(ClientCertificate.explain(error) ?? error.localizedDescription)
         // Local didn't work: go remote immediately instead of backing off.
         if wasRoute == .local, credentials.remoteURL != nil {
             localFailedAt = Date()
@@ -465,6 +465,11 @@ final class HAConnection {
         #endif
         guard let baseURL else { return nil }
         return URL(string: path, relativeTo: baseURL)?.absoluteURL
+    }
+
+    /// The session for a picture / file URL: the HA server's (client certificate) for its own host, the plain one elsewhere.
+    func session(for url: URL) -> URLSession {
+        url.host() != nil && url.host() == baseURL?.host() ? .haShared : .shared
     }
 
     /// Access token for the HA frontend in the settings web view (external auth): only the short-lived access token

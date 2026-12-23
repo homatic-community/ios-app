@@ -418,7 +418,7 @@ struct BadgeView: View {
             HStack(spacing: 6) {
                 if config["show_entity_picture"]?.bool == true, let pic = e.attributes["entity_picture"]?.string,
                    let url = store.connection.absolute(pic) {
-                    AsyncImage(url: url) { img in img.resizable().scaledToFill() } placeholder: { Circle().fill(tint.opacity(0.15)) }
+                    HAAsyncImage(url: url) { img in img.resizable().scaledToFill() } placeholder: { Circle().fill(tint.opacity(0.15)) }
                         .frame(width: 28, height: 28)
                         .clipShape(Circle())
                 } else if config["show_icon"]?.bool != false {

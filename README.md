@@ -25,6 +25,18 @@ No external dependencies. iOS 18+, Xcode 27.
   It decides again on network changes (NWPathMonitor) and when coming to the foreground. If the local address rejects the token
   (someone else's HA), it switches to remote.
   There is no SSID-based decision: the free (personal) Apple team doesn't support the "Access WiFi Information" capability.
+- **Client certificate (mTLS)** (`Shared/Core/ClientCertificate.swift`): for a server behind a proxy that asks for one.
+  Profile → Server → Client certificate, or in the onboarding's server step: a `.p12` / `.pfx` + its password, kept in the
+  shared Keychain group (`ThisDeviceOnly`; app, widgets, notifications), deleted on sign-out after the token is revoked.
+  Only the sessions that talk to HA present it (`HATLSDelegate`, `URLSession.ha()` / `.haShared`: socket, auth, route
+  check, REST, Siri / widgets, MJPEG, pictures via `HAAsyncImage` – plain `AsyncImage` can't), and only when the server
+  asks; the web views (iframe card, HA settings) only to the HA host. AVPlayer can't present one at all, so HLS cameras and
+  Frigate clips go through `CertificateAssetLoader` (WebKit's undocumented `AVURLAssetUseClientURLLoadingExclusively` /
+  `…RequiresCustomURLLoadingKey` options hand every request, segments too, to the resource loader – HA's own app does the
+  same). The login runs in an in-app web view then (`InAppLogin`): the browser sheet can't present the certificate.
+  A refused connection says nothing certificate-specific (TLS 1.3: "connection lost"; proxies: 400 / 403), so the error
+  message comes from the challenge: the server asked and none was set.
+  Debug: `HA_CLIENT_CERT=<.p12 path>` + `HA_CLIENT_CERT_PASSWORD` (with `HA_URL` / `HA_TOKEN`), in memory only.
 - **Sliders:** tap on the slider → +/- buttons; drag on the slider; long-press anywhere on the card and drag left/right to adjust
   (released without moving: hold_action). For lights, a tap outside the slider = toggle.
 - **Siri / Shortcuts** (`Intents/`, App Intents – no extension or Siri entitlement needed): switch, on/off, open/unlock,

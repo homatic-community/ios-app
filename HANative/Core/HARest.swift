@@ -54,10 +54,13 @@ enum HARest {
         return URLSession(configuration: c, delegate: NoRedirects.shared, delegateQueue: nil)
     }()
 
-    /// Refuses every redirect (the task then completes with the 3xx response, which `post` rejects).
+    /// Refuses every redirect (the task then completes with the 3xx response, which `post` rejects); presents the client certificate.
     final class NoRedirects: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
         static let shared = NoRedirects()
         func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
                         newRequest request: URLRequest) async -> URLRequest? { nil }
+
+        func urlSession(_ session: URLSession, task: URLSessionTask, didReceive challenge: URLAuthenticationChallenge) async
+            -> (URLSession.AuthChallengeDisposition, URLCredential?) { HATLSDelegate.answer(challenge) }
     }
 }

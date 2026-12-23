@@ -65,7 +65,7 @@ final class MAClient {
         var req = URLRequest(url: url)
         req.setValue("ingress_session=\(cookie)", forHTTPHeaderField: "Cookie")
         req.timeoutInterval = 10
-        let t = URLSession.shared.webSocketTask(with: req)
+        let t = URLSession.haShared.webSocketTask(with: req)
         t.maximumMessageSize = 64 * 1024 * 1024
         task = t
         nextID = 1
