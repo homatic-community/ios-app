@@ -107,6 +107,8 @@ struct PluginNodeView: View {
             PluginChart(node: node, dispatch: dispatch)
         case "Image":
             PluginImage(node: node)
+        case "RadarMap":
+            PluginRadarMap(node: node)
         case "ChildCard":
             PluginChildCard(node: node)
         default:

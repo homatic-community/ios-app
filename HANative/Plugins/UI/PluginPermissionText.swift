@@ -3,7 +3,7 @@ import Foundation
 /// Plain-language permission lines for consent and Settings. All plugin-provided text is sanitized; entity names
 /// come from the user's own HA.
 struct PermissionLine: Identifiable, Hashable {
-    enum Kind { case entities, sensitive, service, storage, integration, templates, other }
+    enum Kind { case entities, sensitive, service, storage, integration, templates, weatherRadar, other }
     let kind: Kind
     let title: String
     let detail: String?
@@ -19,6 +19,7 @@ struct PermissionLine: Identifiable, Hashable {
         case .storage: return "internaldrive"
         case .integration: return "point.3.connected.trianglepath.dotted"
         case .templates: return "curlybraces"
+        case .weatherRadar: return "cloud.rain"
         case .other: return "questionmark.circle"
         }
     }
@@ -71,6 +72,10 @@ enum PluginPermissionText {
                 // HA renders them with the user's access: a template may show any entity named in it.
                 out.append(PermissionLine(kind: .templates, title: String(localized: "Render Home Assistant templates written in this card's configuration"),
                                           detail: String(localized: "A template can show any entity you name in it"), isNew: isNew(i)))
+            case .weatherRadar:
+                // The app loads the tiles; RainViewer sees the map area, the plugin sees nothing.
+                out.append(PermissionLine(kind: .weatherRadar, title: String(localized: "Show a weather radar map"),
+                                          detail: String(localized: "The app loads radar images from RainViewer for the area shown"), isNew: isNew(i)))
             case .domain(let d, let dc):
                 let what = dc.map { "\(d) (\($0))" } ?? d
                 out.append(PermissionLine(kind: .entities, title: String(localized: "See every \(what) entity"),

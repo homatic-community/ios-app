@@ -138,7 +138,7 @@ enum IntegrationProfiles {
         var out: [String: IntegrationProfile] = [:]
         out[hello.name] = hello
         out[scheduler.name] = scheduler
-        for p in [alarmo, z2mNetworkmap, xiaomiMap, dreameMap] { out[p.name] = p }
+        for p in [alarmo, z2mNetworkmap, xiaomiMap, dreameMap, frigate] { out[p.name] = p }
         return out
     }
 

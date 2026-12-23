@@ -39,6 +39,9 @@ import Testing
         ("path command outside the subset", [["op": "create", "id": 1, "type": "Path", "props": ["d": "M0 0 S 1 1"]]]),
         ("config path escape", [["op": "create", "id": 1, "type": "ChildCard", "props": ["configPath": "../secrets"]]]),
         ("image outside /local", [["op": "create", "id": 1, "type": "Image", "props": ["path": "/local/../x"]]]),
+        ("frigate event path escape", [["op": "create", "id": 1, "type": "Image", "props": ["frigateEvent": "frigate/../../x"]]]),
+        ("radar latitude out of range", [["op": "create", "id": 1, "type": "RadarMap", "props": ["latitude": 91]]]),
+        ("radar marker without longitude", [["op": "create", "id": 1, "type": "RadarMap", "props": ["markers": [["latitude": 1]]]]]),
         ("children of Slider", [["op": "create", "id": 1, "type": "Slider", "props": [:]],
                                 ["op": "create", "id": 2, "type": "Icon", "props": [:]],
                                 ["op": "append", "parent": 1, "child": 2]]),
@@ -94,7 +97,7 @@ import Testing
         #expect(s.protocolVersion == 1)
         #expect(Set(s.primitives.keys) == ["VStack", "HStack", "Text", "Icon", "Button", "Toggle", "Spacer", "ZStack", "ScrollView",
                                            "Pressable", "Swipe", "Slider", "Picker", "DatePicker", "TextField", "Progress", "Path",
-                                           "Chart", "Image", "Modal", "ChildCard"])
+                                           "Chart", "Image", "RadarMap", "Modal", "ChildCard"])
         #expect(s.limits.watchdogMs == 250)
         #expect(s.limits.maxChartPoints == 2000 && s.limits.maxPathBytes == 8192 && s.limits.maxImageBytes == 2_097_152)
         #expect(s.colorTokens.contains("accent"))

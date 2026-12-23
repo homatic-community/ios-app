@@ -449,16 +449,38 @@ struct PluginImage: View {
     @Environment(\.pluginContext) private var ctx
     @State private var image: UIImage?
     @State private var failed = false
+    @State private var playing = false
 
-    private var source: (path: String, refresh: Double)? {
+    /// A Frigate event the `frigate` profile returned to this card: `instance/event`, on a readable camera's instance.
+    private var frigate: (instance: String, id: String, media: String)? {
+        guard let ev = node.props["frigateEvent"]?.string, let caps = ctx.caps else { return nil }
+        let parts = ev.split(separator: "/", maxSplits: 1).map(String.init)
+        guard parts.count == 2, caps.grantedIDs["frigate"]?.contains(parts[1]) == true,
+              IntegrationProfiles.frigateInstances(store, readable: caps.readable).contains(parts[0]) else { return nil }
+        return (parts[0], parts[1], node.props["frigateMedia"]?.string ?? "thumbnail")
+    }
+
+    /// `live`: a readable camera's stream over the still (the app's shared camera player).
+    private var liveCamera: String? {
+        guard node.props["live"]?.bool == true, frigate == nil, let id = node.props["entity"]?.string, id.hasPrefix("camera."),
+              ctx.caps?.canRead(id) == true else { return nil }
+        return id
+    }
+
+    private var source: (path: String, refresh: Double, signed: Bool)? {
+        if node.props["frigateEvent"] != nil {
+            guard let f = frigate, f.media != "clip" else { return nil }
+            return ("/api/frigate/\(f.instance)/notifications/\(f.id)/\(f.media == "snapshot" ? "snapshot" : "thumbnail").jpg", 0, true)
+        }
         if let id = node.props["entity"]?.string {
             guard ctx.caps?.canRead(id) == true else { return nil }
             let e = store.entity(id)
             guard let pic = e.attributes["entity_picture"]?.string ?? e.attributes["entity_picture_local"]?.string else { return nil }
-            let r = node.d("refreshSeconds") ?? 0
-            return (pic, id.hasPrefix("camera.") && r > 0 ? max(5, r) : 0)
+            // A live camera's still refreshes every 10 s until the stream shows.
+            let r = liveCamera != nil ? 10 : node.d("refreshSeconds") ?? 0
+            return (pic, id.hasPrefix("camera.") && r > 0 ? max(5, r) : 0, false)
         }
-        if let p = node.props["path"]?.string, p.hasPrefix("/local/"), !p.contains(".."), !p.contains("%") { return (p, 0) }
+        if let p = node.props["path"]?.string, p.hasPrefix("/local/"), !p.contains(".."), !p.contains("%") { return (p, 0, false) }
         return nil
     }
 
@@ -466,8 +488,11 @@ struct PluginImage: View {
         let src = source
         let fill = node.props["contentMode"]?.string == "fill"
         let sized = node.props["width"] != nil || node.props["height"] != nil
+        let clip = frigate.flatMap { $0.media == "clip" ? $0 : nil }
         Group {
-            if let image, sized {
+            if let clip {
+                FrigateClipPlayer(instance: clip.instance, eventID: clip.id)
+            } else if let image, sized {
                 // A fixed frame: the image fills or fits inside it (never past it).
                 Color.clear.overlay { Image(uiImage: image).resizable().aspectRatio(contentMode: fill ? .fill : .fit) }
             } else if let image {
@@ -475,9 +500,10 @@ struct PluginImage: View {
             } else {
                 Rectangle().fill(.quaternary)
                     .aspectRatio(16 / 9, contentMode: .fit)
-                    .overlay { if failed || src == nil { Image(systemName: "photo").foregroundStyle(.secondary) } }
+                    .overlay { if (failed || src == nil) && liveCamera == nil { Image(systemName: "photo").foregroundStyle(.secondary) } }
             }
         }
+        .overlay { if let cam = liveCamera { LiveCameraView(entityID: cam, contain: !fill, playing: $playing) } }
         .frame(width: node.cg("width"), height: node.cg("height"))
         .clipShape(RoundedRectangle(cornerRadius: node.cg("cornerRadius") ?? 0, style: .continuous))
         .accessibilityElement()
@@ -488,13 +514,28 @@ struct PluginImage: View {
             guard let src else { image = nil; return }
             var tick = 0
             repeat {
-                let path = src.refresh > 0 ? src.path + (src.path.contains("?") ? "&" : "?") + "t=\(tick)" : src.path
-                await load(path)
+                if !(playing && liveCamera != nil) {
+                    let path = src.refresh > 0 ? src.path + (src.path.contains("?") ? "&" : "?") + "t=\(tick)" : src.path
+                    await load(src.signed ? await signed(path) : path)
+                }
                 tick += 1
                 if src.refresh <= 0 { break }
                 try? await Task.sleep(nanoseconds: UInt64(src.refresh * 1_000_000_000))
             } while !Task.isCancelled
         }
+    }
+
+    /// `auth/sign_path`: Frigate's proxy views need the user's session; the signature is short-lived and path-bound.
+    private func signed(_ path: String) async -> String {
+        await Self.sign(path, store: store, expires: 30) ?? path
+    }
+
+    static func sign(_ path: String, store: HAStore, expires: Int) async -> String? {
+        #if DEBUG
+        if store.connection.mock != nil { return path }
+        #endif
+        let r = try? await store.connection.command(["type": "auth/sign_path", "path": .string(path), "expires": .number(Double(expires))], timeout: 10)
+        return r?["path"]?.string
     }
 
     private func load(_ path: String) async {

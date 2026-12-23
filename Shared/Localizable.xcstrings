@@ -4,6 +4,16 @@
     "" : {
       "shouldTranslate" : false
     },
+    "%lld / %lld" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld / %2$lld"
+          }
+        }
+      }
+    },
     "%lld entities · %lld dashboards" : {
       "localizations" : {
         "hu" : {
@@ -190,6 +200,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vissza"
+          }
+        }
+      }
+    },
+    "Back to the start view" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vissza a kiinduló nézethez"
           }
         }
       }
@@ -584,6 +604,16 @@
         }
       }
     },
+    "Next frame" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Következő kép"
+          }
+        }
+      }
+    },
     "No Home Assistant? Explore a shared demo home." : {
       "localizations" : {
         "hu" : {
@@ -614,12 +644,72 @@
         }
       }
     },
+    "Previous frame" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Előző kép"
+          }
+        }
+      }
+    },
+    "Radar timeline" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Radar idősáv"
+          }
+        }
+      }
+    },
+    "Read Frigate events (detections, snapshots and clips) of the cameras on this card, and mark them as favourites." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A kártya kameráinak Frigate-eseményei (észlelések, pillanatképek, klipek) olvashatók és kedvencnek jelölhetők."
+          }
+        }
+      }
+    },
+    "Set Home Assistant's home location to show the radar" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A radarhoz állítsd be az otthon helyét a Home Assistantban"
+          }
+        }
+      }
+    },
+    "Show a weather radar map" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Időjárási radartérkép megjelenítése"
+          }
+        }
+      }
+    },
     "Since the app was last started. Tokens and full addresses are never logged." : {
       "localizations" : {
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Az app utolsó indítása óta. Tokent és teljes címet sosem naplóz."
+          }
+        }
+      }
+    },
+    "The app loads radar images from RainViewer for the area shown" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az app a RainViewertől tölti le a látható terület radarképeit"
           }
         }
       }
@@ -1154,6 +1244,26 @@
         }
       }
     },
+    "Weather radar" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Időjárási radar"
+          }
+        }
+      }
+    },
+    "Weather radar is not allowed for this extension" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez a bővítmény nem jeleníthet meg időjárási radart"
+          }
+        }
+      }
+    },
     "Welcome to Homatic!" : {
       "localizations" : {
         "hu" : {
@@ -1240,6 +1350,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A hangszóróid natívan szólnak a Homaticból."
+          }
+        }
+      }
+    },
+    "Zoom in" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nagyítás"
+          }
+        }
+      }
+    },
+    "Zoom out" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kicsinyítés"
           }
         }
       }

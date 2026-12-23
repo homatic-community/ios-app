@@ -282,6 +282,22 @@ final class MockBackend {
         case "homatic_hello/greeting":
             calls.append("homatic_hello/greeting")
             return ["text": "Hello from Homatic", "count": .number(Double(helloCount))]
+        case "frigate/events/get":
+            // Two events per Frigate camera named in the request (the profile already checked the cameras).
+            calls.append("frigate/events/get")
+            let cams = (msg["cameras"]?.array ?? []).compactMap(\.string)
+            return .array(cams.flatMap { c in [
+                ["id": .string("1766400000.1-\(c)a"), "camera": .string(c), "label": "person", "start_time": 1_766_400_000, "end_time": 1_766_400_030,
+                 "has_clip": true, "has_snapshot": true, "retain_indefinitely": false, "thumbnail": "AAAA", "data": ["top_score": 0.91]],
+                ["id": .string("1766396400.2-\(c)b"), "camera": .string(c), "label": "car", "start_time": 1_766_396_400, "end_time": .null,
+                 "has_clip": false, "has_snapshot": true, "retain_indefinitely": true],
+                ["id": "1766390000.3-other", "camera": "someone_elses", "label": "person", "start_time": 1_766_390_000],
+            ] as [JSON] })
+        case "frigate/event/retain":
+            calls.append("frigate/event/retain \(msg["event_id"]?.string ?? "") \(msg["retain"]?.bool ?? false)")
+            return ["success": true]
+        case "frigate/ptz/info":
+            return ["name": msg["camera"] ?? .null, "features": ["pt", "zoom"], "presets": ["gate", "porch"]]
         case "scheduler":
             calls.append("scheduler")
             return .array(schedules)

@@ -50,6 +50,13 @@ enum PluginStories {
 
     // MARK: - SDK 0.2 primitives and host capabilities (one story-plugin each)
 
+    /// Lets the story's cameras stream (the mock's "LIVE" frame).
+    static func live(_ s: Story) -> Story {
+        var s = s
+        s.liveCameras = ["camera.bejarat"]
+        return s
+    }
+
     static func story(_ title: String, _ id: String, config: [String: JSON] = [:], states: [String: JSON] = helloStates,
                       variants: [(String, [String: JSON])]? = nil, perms: JSON = ["entities": ["fromConfig": true]],
                       configJSON: JSON? = nil, rowTypes: [String] = [], featureTypes: [String] = [], _ body: String) -> Story {
@@ -199,6 +206,20 @@ enum PluginStories {
         story("Kép", "story-image", """
             return h(sdk.VStack, { spacing: 6 }, h(sdk.Image, { path: '/local/kert.jpg', contentMode: 'fill', height: 120, fillWidth: true, cornerRadius: 12 }),
               h(sdk.Image, { entity: 'camera.nincs_engedely', height: 40, width: 70 }));
+            """),
+        live(story("Élő kamera", "story-live", config: ["entity": "camera.bejarat"], states: helloStates.merging(["camera.bejarat": Stories.camera]) { $1 },
+                   perms: ["entities": ["fromConfig": true, "sensitiveDomains": ["camera"]]], """
+            return h(sdk.ZStack, { align: 'bottomLeading' },
+              h(sdk.Image, { entity: sdk.useConfig().entity, live: true, contentMode: 'fill', fillWidth: true, height: 190, cornerRadius: 12, background: '#000000', backgroundOpacity: 1 }),
+              h(sdk.Text, { size: 12, weight: 'semibold', color: '#ffffff', padding: 8 }, 'Bejárat'));
+            """)),
+        story("Radartérkép", "story-radar", states: helloStates.merging(["zone.home": st("0", ["friendly_name": "Otthon", "latitude": 47.4979, "longitude": 19.0402])]) { $1 },
+              perms: ["entities": ["fromConfig": true], "weatherRadar": true], """
+            return h(sdk.RadarMap, { zoom: 8, homeMarker: true, showZoom: true, showRecenter: true, showRange: true, fillWidth: true, height: 260, cornerRadius: 12,
+              markers: [{ latitude: 47.53, longitude: 19.2, icon: 'mdi:car', color: 'warning', label: 'Autó' }] });
+            """),
+        story("Radartérkép – nincs engedély", "story-noradar", """
+            return h(sdk.RadarMap, { latitude: 47.5, longitude: 19.04, fillWidth: true, height: 120, cornerRadius: 12 });
             """),
         story("Entitássor és csempe funkció", "story-mount", configJSON: ["type": "vertical-stack", "cards": [
             ["type": "entities", "title": "Sorok", "entities": ["light.nappali", ["type": "custom:story-row", "label": "Plugin sor"]]],

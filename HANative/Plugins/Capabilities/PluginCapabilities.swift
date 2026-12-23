@@ -17,6 +17,8 @@ struct PluginCapabilities: Equatable {
     let history: Bool
     /// `permissions.templates`: HA templates written in the card config (`useTemplate`).
     let templates: Bool
+    /// `permissions.weatherRadar`: the app draws `RadarMap` (RainViewer tiles for the area shown).
+    let weatherRadar: Bool
     /// `entities.domains`: every (non-sensitive) entity of these domains / device classes is readable.
     let domainGrants: [DomainGrant]
     /// The manifest's own service list (before filtering): `useAction` toggles accept `homeassistant.toggle` there.
@@ -130,6 +132,7 @@ struct PluginCapabilities: Equatable {
         integrations = (p["integrations"]?.array ?? []).compactMap(\.string)
         history = p["history"]?.bool == true
         templates = p["templates"]?.bool == true
+        weatherRadar = p["weatherRadar"]?.bool == true
         allowedSensitiveDomains = allowedSensitive
         self.manifestServices = manifestServices
     }

@@ -1357,7 +1357,7 @@
         },
         "thumb": {
           "type": "boolean",
-          "description": "Draw the knob (default true). Without it the track is a fill bar the finger drags, like slider-button-card (0.2.1)."
+          "description": "Draw the knob (default true). Without it the track is a fill bar the finger drags, like slider-button-card (0.2.2)."
         },
         "disabled": {
           "type": "boolean",
@@ -2524,6 +2524,291 @@
           "maximum": 3600,
           "description": "Reload interval for camera snapshots (0 = never; host minimum 5)."
         },
+        "live": {
+          "type": "boolean",
+          "description": "Plays a granted camera `entity`'s live stream (HLS, else MJPEG; muted) instead of snapshots (0.2.2)."
+        },
+        "frigateEvent": {
+          "type": "string",
+          "maxLength": 160,
+          "pattern": "^[A-Za-z0-9_-]{1,64}/[A-Za-z0-9._-]{1,80}$",
+          "description": "A Frigate event `<instance_id>/<event_id>` the `frigate` profile returned to this card; shows `frigateMedia` instead of `entity`/`path` (0.2.2)."
+        },
+        "frigateMedia": {
+          "type": "string",
+          "enum": [
+            "thumbnail",
+            "snapshot",
+            "clip"
+          ],
+          "description": "What of `frigateEvent` is shown: thumbnail (default), snapshot, or the clip played with controls (0.2.2)."
+        },
+        "accessibilityLabel": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "VoiceOver label."
+        },
+        "padding": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 32,
+          "description": "Inner padding on all sides, in points."
+        },
+        "background": {
+          "x-kind": "color",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color"
+            },
+            {
+              "type": "string",
+              "enum": [
+                "none"
+              ]
+            }
+          ],
+          "description": "Background fill, drawn at `backgroundOpacity`."
+        },
+        "backgroundOpacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Opacity of the background fill (default 0.15)."
+        },
+        "cornerRadius": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 24,
+          "description": "Corner radius of the background and border, in points."
+        },
+        "borderColor": {
+          "x-kind": "color",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color"
+            }
+          ],
+          "description": "Border colour (needs `borderWidth`)."
+        },
+        "borderWidth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 8,
+          "description": "Border width, in points."
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Fixed width, in points."
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Fixed height, in points."
+        },
+        "fillWidth": {
+          "type": "boolean",
+          "description": "Take all the width offered."
+        },
+        "fillHeight": {
+          "type": "boolean",
+          "description": "Take all the height offered."
+        },
+        "offsetX": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000,
+          "description": "Horizontal shift in points (doesn't affect layout; e.g. inside a ZStack)."
+        },
+        "offsetY": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000,
+          "description": "Vertical shift in points (doesn't affect layout)."
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Opacity of the whole element."
+        }
+      }
+    },
+    "RadarMap": {
+      "description": "A weather radar map the host draws (Apple Maps with RainViewer's past radar frames, animated). Needs manifest `permissions.weatherRadar`; without it the host shows a placeholder. The centre defaults to the Home Assistant home location, which the plugin never learns.",
+      "x-status": "experimental",
+      "x-since": "0.2.2",
+      "x-children": "none",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "latitude": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90,
+          "description": "Map centre latitude (default: HA home; needs `longitude` too)."
+        },
+        "longitude": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180,
+          "description": "Map centre longitude (default: HA home)."
+        },
+        "zoom": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 12,
+          "description": "Zoom level, web-map style (default 7; radar tiles stop at 7, the map keeps zooming)."
+        },
+        "mapStyle": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "light",
+            "dark",
+            "satellite",
+            "hybrid"
+          ],
+          "description": "Base map (default auto: follows light/dark mode)."
+        },
+        "colorScheme": {
+          "type": "string",
+          "enum": [
+            "original",
+            "universalBlue",
+            "titan",
+            "twc",
+            "meteored",
+            "nexrad",
+            "rainbow",
+            "darkSky"
+          ],
+          "description": "RainViewer colour scheme (default universalBlue; others where RainViewer still serves them)."
+        },
+        "smooth": {
+          "type": "boolean",
+          "description": "Smoothed radar (default true)."
+        },
+        "snow": {
+          "type": "boolean",
+          "description": "Show snow in its own colours."
+        },
+        "frames": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 13,
+          "description": "Past frames animated, newest last (default 5; 10 minutes apart)."
+        },
+        "frameMs": {
+          "type": "number",
+          "minimum": 100,
+          "maximum": 5000,
+          "description": "Delay between frames (default 500 ms)."
+        },
+        "restartMs": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000,
+          "description": "Pause on the newest frame before restarting (default 1000 ms)."
+        },
+        "startPaused": {
+          "type": "boolean",
+          "description": "Start paused on the newest frame (still refreshed as new radar arrives)."
+        },
+        "radarOpacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Radar layer opacity (default 1)."
+        },
+        "interactive": {
+          "type": "boolean",
+          "description": "Pan and pinch-zoom (default true; false = static map)."
+        },
+        "scroll": {
+          "type": "boolean",
+          "description": "Pan by dragging (default true; false keeps pinch-zoom so the page scrolls past the map)."
+        },
+        "homeMarker": {
+          "type": "boolean",
+          "description": "A marker on the HA home location."
+        },
+        "markers": {
+          "x-kind": "data",
+          "x-maxBytes": 2048,
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "latitude": {
+                "type": "number",
+                "minimum": -90,
+                "maximum": 90
+              },
+              "longitude": {
+                "type": "number",
+                "minimum": -180,
+                "maximum": 180
+              },
+              "icon": {
+                "type": "string",
+                "maxLength": 64
+              },
+              "color": {
+                "$ref": "#/$defs/color"
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 32
+              }
+            },
+            "required": [
+              "latitude",
+              "longitude"
+            ]
+          },
+          "description": "Extra markers (e.g. a granted person's position)."
+        },
+        "showPlayback": {
+          "type": "boolean",
+          "description": "Play/pause and step buttons."
+        },
+        "showProgress": {
+          "type": "boolean",
+          "description": "A frame timeline under the map (tap a segment to show that frame)."
+        },
+        "showZoom": {
+          "type": "boolean",
+          "description": "Zoom in/out buttons."
+        },
+        "showTimestamp": {
+          "type": "boolean",
+          "description": "The shown frame's time (default true)."
+        },
+        "showRecenter": {
+          "type": "boolean",
+          "description": "A button back to the configured centre and zoom."
+        },
+        "showScale": {
+          "type": "boolean",
+          "description": "A distance scale."
+        },
+        "showRange": {
+          "type": "boolean",
+          "description": "Range rings around the first marker, else the centre (50/100/150/200 km, or miles with `rangeUnit`)."
+        },
+        "rangeUnit": {
+          "type": "string",
+          "enum": [
+            "km",
+            "mi"
+          ],
+          "description": "Unit of the range rings (default km)."
+        },
         "accessibilityLabel": {
           "type": "string",
           "maxLength": 200,
@@ -2661,7 +2946,7 @@
             "card",
             "row"
           ],
-          "description": "What the subtree is: a card (default) or an entities-card row (0.2.1)."
+          "description": "What the subtree is: a card (default) or an entities-card row (0.2.2)."
         },
         "padding": {
           "type": "number",
