@@ -9,7 +9,7 @@ import UIKit
 @MainActor
 final class PluginHost {
     /// The runtime prelude's version (homatic-sdk); manifests' `sdk` ranges are checked against it.
-    static let runtimeVersion = SemVer("0.2.1")!
+    static let runtimeVersion = SemVer("0.2.2")!
 
     /// What a card type resolves to on this server.
     enum CardStatus: Equatable {

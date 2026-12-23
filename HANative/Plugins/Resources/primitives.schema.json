@@ -2685,7 +2685,7 @@
             "rainbow",
             "darkSky"
           ],
-          "description": "RainViewer colour scheme (default universalBlue; others where RainViewer still serves them)."
+          "description": "RainViewer colour scheme (default universalBlue). Since 2025 RainViewer serves Universal Blue for every scheme; the others are kept for old configs."
         },
         "smooth": {
           "type": "boolean",

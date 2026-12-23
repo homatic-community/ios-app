@@ -145,7 +145,8 @@ struct PluginRadarMap: View {
         .task(id: ctx.caps?.weatherRadar == true) {
             guard ctx.caps?.weatherRadar == true else { return }
             #if DEBUG
-            if store.connection.mock != nil { return }  // offline catalog: the map and markers only, no RainViewer
+            // Offline catalog: the map and markers only, no RainViewer (HA_RADAR_LIVE=1 loads the real radar for a manual check).
+            if store.connection.mock != nil, ProcessInfo.processInfo.environment["HA_RADAR_LIVE"] == nil { return }
             #endif
             while !Task.isCancelled {
                 if let r = await RainViewer.shared.load() {
@@ -302,6 +303,9 @@ private struct RadarMapView: UIViewRepresentable {
             v.markerTintColor = a.tint ?? (a.isHome ? .systemBlue : .systemRed)
             v.titleVisibility = a.title == nil ? .hidden : .adaptive
             v.canShowCallout = false
+            // Every configured marker shows (MapKit would hide colliding ones).
+            v.displayPriority = .required
+            v.clusteringIdentifier = nil
             return v
         }
 
