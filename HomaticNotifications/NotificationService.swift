@@ -45,7 +45,7 @@ final class NotificationService: UNNotificationServiceExtension {
         do {
             switch image {
             case .ha(let path): data = try await HAQuickClient.data(path)
-            case .external(let url): data = try await URLSession.shared.data(from: url).0
+            case .external(let url): data = try await external(url)
             }
         } catch {
             return nil
@@ -55,5 +55,20 @@ final class NotificationService: UNNotificationServiceExtension {
         let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + "." + ext)
         guard (try? data.write(to: file)) != nil else { return nil }
         return try? UNNotificationAttachment(identifier: "image", url: file)
+    }
+
+    /// iOS's limit for image attachments; the extension's memory is small, so nothing bigger is read in.
+    private static let maxImageBytes = 10 << 20
+
+    /// A picture from anywhere but the HA server: to disk first (no cookies, no cache), size-checked before it is read.
+    private static func external(_ url: URL) async throws -> Data {
+        let session = URLSession(configuration: .ephemeral)
+        defer { session.finishTasksAndInvalidate() }
+        let (file, resp) = try await session.download(from: url)
+        defer { try? FileManager.default.removeItem(at: file) }
+        let size = (try? file.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? .max
+        guard (resp as? HTTPURLResponse).map({ (200..<300).contains($0.statusCode) }) ?? false,
+              size <= maxImageBytes else { throw URLError(.dataLengthExceedsMaximum) }
+        return try Data(contentsOf: file)
     }
 }

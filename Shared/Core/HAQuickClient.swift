@@ -164,7 +164,7 @@ enum HAQuickClient {
         let session = URLSession.ha(config)
         defer { session.finishTasksAndInvalidate() }
         let data: Data, resp: URLResponse
-        do { (data, resp) = try await session.data(for: req) }
+        do { (data, resp) = try await session.data(for: req, delegate: SameOriginRedirects.shared) }
         catch let e as URLError where e.code == .timedOut { throw HAError.timeout }
         let status = (resp as? HTTPURLResponse)?.statusCode ?? 0
         guard (200..<300).contains(status) else {

@@ -179,7 +179,7 @@ final class HAAuth {
         config.waitsForConnectivity = false
         let session = URLSession.ha(config)
         defer { session.finishTasksAndInvalidate() }
-        let (data, resp) = try await session.data(for: req)
+        let (data, resp) = try await session.data(for: req, delegate: SameOriginRedirects.shared)
         let status = (resp as? HTTPURLResponse)?.statusCode ?? 0
         let json = (try? JSON.from(data: data)) ?? .null
         if status == 400 || status == 403, json["error"]?.string == "invalid_grant" { throw Failure.revoked }

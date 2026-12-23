@@ -278,7 +278,7 @@ struct OnboardingServerStep: View {
         req.timeoutInterval = timeout
         let session = URLSession.ha()
         defer { session.finishTasksAndInvalidate() }
-        let (_, resp) = try await session.data(for: req)
+        let (_, resp) = try await session.data(for: req, delegate: SameOriginRedirects.shared)
         guard let http = resp as? HTTPURLResponse else { throw HAError.notConnected }
         guard http.statusCode == 200 else { throw HAError.authFailed("HTTP \(http.statusCode)") }
     }

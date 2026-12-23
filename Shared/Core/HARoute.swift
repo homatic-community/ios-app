@@ -63,3 +63,22 @@ enum HARoute: Equatable {
         return body["providers"] is [Any]
     }
 }
+
+/// Task delegate for requests that carry a token (header or form body): a redirect is followed only within the same
+/// origin. URLSession would otherwise resend the `Authorization` header (and a 307's body) to wherever it points.
+final class SameOriginRedirects: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
+    static let shared = SameOriginRedirects()
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest) async -> URLRequest? {
+        guard let from = task.originalRequest?.url, let to = request.url, Self.sameOrigin(from, to) else { return nil }
+        return request
+    }
+
+    static func sameOrigin(_ a: URL, _ b: URL) -> Bool {
+        a.scheme?.lowercased() == b.scheme?.lowercased() && a.host()?.lowercased() == b.host()?.lowercased()
+            && (a.port ?? defaultPort(a)) == (b.port ?? defaultPort(b))
+    }
+
+    private static func defaultPort(_ u: URL) -> Int { u.scheme?.lowercased() == "https" ? 443 : 80 }
+}
