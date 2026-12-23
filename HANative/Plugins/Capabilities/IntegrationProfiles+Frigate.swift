@@ -3,6 +3,7 @@ import Foundation
 /// SDK 0.2.2: Frigate NVR events (blakeblackshear/frigate-hass-integration). Documented in homatic-sdk
 /// `schemas/profiles.json`. A card reaches only the Frigate cameras behind its readable `camera.*` entities (their
 /// `client_id` / `camera_name` attributes); event ids it was given become `Image frigateEvent` sources and favourites.
+/// The integration's commands strictly validate their fields and answer with Frigate's JSON as a string.
 extension IntegrationProfiles {
     static let frigateInstance = PayloadShape.pattern("[A-Za-z0-9_-]{1,64}", max: 64)
     static let frigateName = PayloadShape.pattern("[A-Za-z0-9_-]{1,64}", max: 64)
@@ -66,7 +67,6 @@ extension IntegrationProfiles {
                     guard !names.isEmpty, names.allSatisfy({ mine.contains("\(instance)/\($0)") }) else { throw PluginError.denied("frigate camera") }
                     var msg = body.object ?? [:]
                     msg["type"] = "frigate/events/get"
-                    msg["decode_json"] = true
                     let r = try await ctx.store.connection.command(.object(msg), timeout: 15)
                     let raw: JSON = r.string.flatMap { try? JSON.from(data: Data($0.utf8)) } ?? r
                     let cams = Set(names)

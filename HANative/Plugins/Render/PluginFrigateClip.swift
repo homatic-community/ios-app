@@ -1,8 +1,9 @@
 import AVKit
 import SwiftUI
 
-/// `Image frigateEvent frigateMedia="clip"`: the event's clip through the Frigate integration's proxy, played with the
-/// system controls (muted at first). The URL is signed for 10 minutes (`auth/sign_path`); the token never reaches JS.
+/// `Image frigateEvent frigateMedia="clip"`: the event's clip through the Frigate integration's notifications proxy (the
+/// only one serving a single mp4; it must not be turned off in the integration's options), played with the system
+/// controls (muted at first). The URL is signed for 10 minutes (`auth/sign_path`); the token never reaches JS.
 struct FrigateClipPlayer: View {
     let instance: String
     let eventID: String

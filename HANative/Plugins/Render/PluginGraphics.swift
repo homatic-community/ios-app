@@ -470,7 +470,8 @@ struct PluginImage: View {
     private var source: (path: String, refresh: Double, signed: Bool)? {
         if node.props["frigateEvent"] != nil {
             guard let f = frigate, f.media != "clip" else { return nil }
-            return ("/api/frigate/\(f.instance)/notifications/\(f.id)/\(f.media == "snapshot" ? "snapshot" : "thumbnail").jpg", 0, true)
+            // The integration's authenticated proxies (the notifications proxy can be turned off in its options).
+            return ("/api/frigate/\(f.instance)/\(f.media == "snapshot" ? "snapshot" : "thumbnail")/\(f.id)", 0, true)
         }
         if let id = node.props["entity"]?.string {
             guard ctx.caps?.canRead(id) == true else { return nil }

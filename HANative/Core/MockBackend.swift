@@ -245,6 +245,10 @@ final class MockBackend {
                                                          .foregroundColor: UIColor.white]).draw(at: CGPoint(x: 48, y: 19))
     }
 
+    static func jsonString(_ j: JSON) -> JSON {
+        .string((try? j.data()).flatMap { String(data: $0, encoding: .utf8) } ?? "null")
+    }
+
     // MARK: - API surface used by HAConnection
 
     func command(_ msg: JSON) async throws -> JSON {
@@ -285,19 +289,20 @@ final class MockBackend {
         case "frigate/events/get":
             // Two events per Frigate camera named in the request (the profile already checked the cameras).
             calls.append("frigate/events/get")
+            // Like the integration: Frigate's JSON as a string (decode_json=False).
             let cams = (msg["cameras"]?.array ?? []).compactMap(\.string)
-            return .array(cams.flatMap { c in [
+            return Self.jsonString(.array(cams.flatMap { c in [
                 ["id": .string("1766400000.1-\(c)a"), "camera": .string(c), "label": "person", "start_time": 1_766_400_000, "end_time": 1_766_400_030,
                  "has_clip": true, "has_snapshot": true, "retain_indefinitely": false, "thumbnail": "AAAA", "data": ["top_score": 0.91]],
                 ["id": .string("1766396400.2-\(c)b"), "camera": .string(c), "label": "car", "start_time": 1_766_396_400, "end_time": .null,
                  "has_clip": false, "has_snapshot": true, "retain_indefinitely": true],
                 ["id": "1766390000.3-other", "camera": "someone_elses", "label": "person", "start_time": 1_766_390_000],
-            ] as [JSON] })
+            ] as [JSON] }))
         case "frigate/event/retain":
             calls.append("frigate/event/retain \(msg["event_id"]?.string ?? "") \(msg["retain"]?.bool ?? false)")
-            return ["success": true]
+            return Self.jsonString(["success": true])
         case "frigate/ptz/info":
-            return ["name": msg["camera"] ?? .null, "features": ["pt", "zoom"], "presets": ["gate", "porch"]]
+            return Self.jsonString(["name": msg["camera"] ?? .null, "features": ["pt", "zoom"], "presets": ["gate", "porch"]])
         case "scheduler":
             calls.append("scheduler")
             return .array(schedules)
@@ -549,6 +554,8 @@ final class MockBackend {
         /// `music/<plural>/library_items` by plural ("albums").
         var library: [String: [JSON]] = [:]
         var recommendations: [JSON] = []
+        /// Album / playlist tracks by item id.
+        var tracks: [String: [JSON]] = [:]
         /// `music/browse` by path.
         var browse: [String: [JSON]] = [:]
         var search: JSON = [:]
@@ -565,6 +572,7 @@ final class MockBackend {
             let list = ma.browse["recommendations://\(args["item_id"]?.string ?? "")"] ?? []
             return .array(Self.inProviders(list, args["providers"]))
         case "music/search": return ma.search
+        case "music/albums/album_tracks", "music/playlists/playlist_tracks": return .array(ma.tracks[args["item_id"]?.string ?? ""] ?? [])
         default:
             guard command.hasPrefix("music/"), command.hasSuffix("/library_items") else { return .array([]) }
             var list = ma.library[String(command.split(separator: "/")[1])] ?? []
