@@ -1,0 +1,148 @@
+{
+  "area": "thermostat",
+  "$comment": [
+    "Dial / thermostat ring math (iOS DialCards.swift). All inputs are screen coordinates, 0 deg = right, clockwise.",
+    "dialValue {x, y, cx, cy, previous} -> 0...1 | null (DialRing.value(at:center:previous:)): touch to value along the 270 deg ring, null too close to the centre.",
+    "fraction {lo, hi, v} -> 0...1 (ClosedRange<Double>.fraction).",
+    "Not vectored (private to the SwiftUI cards on iOS): target range / snapping / accent colour of the thermostat dial and the light card's brightness maths; covered by the Kotlin unit tests."
+  ],
+  "tolerance": 1e-09,
+  "cases": [
+    {
+      "name": "angleToValue (ring start)",
+      "fn": "dialValue",
+      "input": {
+        "x": 43.4314575050762,
+        "y": 156.5685424949238,
+        "cx": 100,
+        "cy": 100,
+        "previous": 0
+      },
+      "expected": 0
+    },
+    {
+      "name": "angleToValue (top)",
+      "fn": "dialValue",
+      "input": {
+        "x": 99.99999999999999,
+        "y": 20.0,
+        "cx": 100,
+        "cy": 100,
+        "previous": 0.4
+      },
+      "expected": 0.5
+    },
+    {
+      "name": "angleToValue (end)",
+      "fn": "dialValue",
+      "input": {
+        "x": 156.5685424949238,
+        "y": 156.5685424949238,
+        "cx": 100,
+        "cy": 100,
+        "previous": 0.9
+      },
+      "expected": 1
+    },
+    {
+      "name": "centreGivesNothing",
+      "fn": "dialValue",
+      "input": {
+        "x": 105,
+        "y": 105,
+        "cx": 100,
+        "cy": 100,
+        "previous": 0.5
+      },
+      "expected": null
+    },
+    {
+      "name": "gapHoldsTheNearEnd (from near the end)",
+      "fn": "dialValue",
+      "input": {
+        "x": 100.0,
+        "y": 180.0,
+        "cx": 100,
+        "cy": 100,
+        "previous": 0.9
+      },
+      "expected": 1
+    },
+    {
+      "name": "gapHoldsTheNearEnd (from near the start)",
+      "fn": "dialValue",
+      "input": {
+        "x": 100.0,
+        "y": 180.0,
+        "cx": 100,
+        "cy": 100,
+        "previous": 0.1
+      },
+      "expected": 0
+    },
+    {
+      "name": "noJumpAcrossTheGap (end)",
+      "fn": "dialValue",
+      "input": {
+        "x": 38.71644455048177,
+        "y": 151.42300877492318,
+        "cx": 100,
+        "cy": 100,
+        "previous": 0.95
+      },
+      "expected": 1
+    },
+    {
+      "name": "noJumpAcrossTheGap (start)",
+      "fn": "dialValue",
+      "input": {
+        "x": 161.28355544951825,
+        "y": 151.42300877492315,
+        "cx": 100,
+        "cy": 100,
+        "previous": 0.05
+      },
+      "expected": 0
+    },
+    {
+      "name": "fraction (20 in 10...30)",
+      "fn": "fraction",
+      "input": {
+        "lo": 10,
+        "hi": 30,
+        "v": 20
+      },
+      "expected": 0.5
+    },
+    {
+      "name": "fraction (5 in 10...30)",
+      "fn": "fraction",
+      "input": {
+        "lo": 10,
+        "hi": 30,
+        "v": 5
+      },
+      "expected": 0
+    },
+    {
+      "name": "fraction (50 in 10...30)",
+      "fn": "fraction",
+      "input": {
+        "lo": 10,
+        "hi": 30,
+        "v": 50
+      },
+      "expected": 1
+    },
+    {
+      "name": "fraction (10 in 10...10)",
+      "fn": "fraction",
+      "input": {
+        "lo": 10,
+        "hi": 10,
+        "v": 10
+      },
+      "expected": 0
+    }
+  ]
+}

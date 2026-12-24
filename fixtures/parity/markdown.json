@@ -1,0 +1,596 @@
+{
+  "area": "markdown",
+  "$comment": "Markdown block parser and inline model (MarkdownText.swift: MarkdownBlock.parse / .inline). No context needed. fn: parse {source} -> [String] with one entry per block (p:<lines joined by |>, h<level>:<text>, q:<lines joined by |>, hr, t:<header,..>/<row cells,..;next row>); tableAlign {source} -> alignment names (leading|center|trailing) of the first table; inlineText {lines} -> plain text of MarkdownBlock.inline; inlineRuns {lines} -> [{t: text, f: flags, l?: link}] with flags b=bold, i=italic, c=code, s=strikethrough, m=<small> (secondary), adjacent runs of equal style merged, expectations recorded from AttributedString(markdown:) on iOS.",
+  "cases": [
+    {
+      "name": "MarkdownParseTests.paragraphsHeadingsRules",
+      "fn": "parse",
+      "input": {
+        "source": "# Cím\nelső sor\nmásodik sor\n\n### Alcím\n---\nvége"
+      },
+      "expected": [
+        "h1:Cím",
+        "p:első sor|második sor",
+        "h3:Alcím",
+        "hr",
+        "p:vége"
+      ]
+    },
+    {
+      "name": "MarkdownParseTests.listsAreBulletedAndIndented",
+      "fn": "parse",
+      "input": {
+        "source": "- egy\n* kettő\n  + belső"
+      },
+      "expected": [
+        "p:•  egy|•  kettő|    •  belső"
+      ]
+    },
+    {
+      "name": "MarkdownParseTests.quotesEndAtOtherContent",
+      "fn": "parse",
+      "input": {
+        "source": "> idézet\n>második\nutána"
+      },
+      "expected": [
+        "q:idézet|második",
+        "p:utána"
+      ]
+    },
+    {
+      "name": "MarkdownParseTests.brAndNbsp",
+      "fn": "parse",
+      "input": {
+        "source": "a<br>b<BR/>c&nbsp;d"
+      },
+      "expected": [
+        "p:a|b|c d"
+      ]
+    },
+    {
+      "name": "MarkdownParseTests.tables",
+      "fn": "parse",
+      "input": {
+        "source": "| Név | Érték | Közép |\n|:--|--:|:-:|\n| a | 1 | x |\n| b | 2 |\nutána"
+      },
+      "expected": [
+        "t:Név,Érték,Közép/a,1,x;b,2",
+        "p:utána"
+      ]
+    },
+    {
+      "name": "MarkdownParseTests.pipeLineWithoutSeparatorIsText",
+      "fn": "parse",
+      "input": {
+        "source": "| nem tábla |\nsima"
+      },
+      "expected": [
+        "p:| nem tábla ||sima"
+      ]
+    },
+    {
+      "name": "MarkdownParseTests.hashWithoutSpaceIsText",
+      "fn": "parse",
+      "input": {
+        "source": "#tag\n####### seven"
+      },
+      "expected": [
+        "p:#tag|####### seven"
+      ]
+    },
+    {
+      "name": "MarkdownParseTests.rulesVariants",
+      "fn": "parse",
+      "input": {
+        "source": "***\n___\n--"
+      },
+      "expected": [
+        "hr",
+        "hr",
+        "p:--"
+      ]
+    },
+    {
+      "name": "MarkdownParseTests.quoteThenListThenParagraph",
+      "fn": "parse",
+      "input": {
+        "source": "> q\n- a\ntext"
+      },
+      "expected": [
+        "q:q",
+        "p:•  a|text"
+      ]
+    },
+    {
+      "name": "MarkdownParseTests.tables alignment",
+      "fn": "tableAlign",
+      "input": {
+        "source": "| Név | Érték | Közép |\n|:--|--:|:-:|\n| a | 1 | x |"
+      },
+      "expected": [
+        "leading",
+        "trailing",
+        "center"
+      ]
+    },
+    {
+      "name": "MarkdownParseTests.tables alignment short separator",
+      "fn": "tableAlign",
+      "input": {
+        "source": "| a | b | c |\n|:-:|\n| 1 | 2 | 3 |"
+      },
+      "expected": [
+        "center",
+        "leading",
+        "leading"
+      ]
+    },
+    {
+      "name": "MarkdownParseTests.inlineMarkupAndSmall",
+      "fn": "inlineText",
+      "input": {
+        "lines": [
+          "<b>Fontos</b> szöveg <small>apró</small>",
+          "<span style=x>második</span>"
+        ]
+      },
+      "expected": "Fontos szöveg apró\nmásodik"
+    },
+    {
+      "name": "MarkdownParseTests.smallSpansLines",
+      "fn": "inlineText",
+      "input": {
+        "lines": [
+          "<small>egy",
+          "kettő</small> három"
+        ]
+      },
+      "expected": "egy\nkettő három"
+    },
+    {
+      "name": "MarkdownParseTests.inline tags stripped",
+      "fn": "inlineText",
+      "input": {
+        "lines": [
+          "<div class=a><u>x</u></div> <em>y</em>"
+        ]
+      },
+      "expected": "x y"
+    },
+    {
+      "name": "MarkdownParseTests.inlineMarkupAndSmall runs",
+      "fn": "inlineRuns",
+      "input": {
+        "lines": [
+          "<b>Fontos</b> szöveg <small>apró</small>",
+          "<span style=x>második</span>"
+        ]
+      },
+      "expected": [
+        {
+          "t": "Fontos",
+          "f": "b"
+        },
+        {
+          "t": " szöveg ",
+          "f": ""
+        },
+        {
+          "t": "apró",
+          "f": "m"
+        },
+        {
+          "t": "\nmásodik",
+          "f": ""
+        }
+      ]
+    },
+    {
+      "name": "MarkdownParseTests.smallSpansLines runs",
+      "fn": "inlineRuns",
+      "input": {
+        "lines": [
+          "<small>egy",
+          "kettő</small> három"
+        ]
+      },
+      "expected": [
+        {
+          "t": "egy",
+          "f": "m"
+        },
+        {
+          "t": "\n",
+          "f": ""
+        },
+        {
+          "t": "kettő",
+          "f": "m"
+        },
+        {
+          "t": " három",
+          "f": ""
+        }
+      ]
+    },
+    {
+      "name": "MarkdownParseTests.inline a **b** c *d* `e`",
+      "fn": "inlineRuns",
+      "input": {
+        "lines": [
+          "a **b** c *d* `e`"
+        ]
+      },
+      "expected": [
+        {
+          "t": "a ",
+          "f": ""
+        },
+        {
+          "t": "b",
+          "f": "b"
+        },
+        {
+          "t": " c ",
+          "f": ""
+        },
+        {
+          "t": "d",
+          "f": "i"
+        },
+        {
+          "t": " ",
+          "f": ""
+        },
+        {
+          "t": "e",
+          "f": "c"
+        }
+      ]
+    },
+    {
+      "name": "MarkdownParseTests.inline ***x***",
+      "fn": "inlineRuns",
+      "input": {
+        "lines": [
+          "***x***"
+        ]
+      },
+      "expected": [
+        {
+          "t": "x",
+          "f": "bi"
+        }
+      ]
+    },
+    {
+      "name": "MarkdownParseTests.inline a[link](https://x.y).",
+      "fn": "inlineRuns",
+      "input": {
+        "lines": [
+          "a[link](https://x.y)."
+        ]
+      },
+      "expected": [
+        {
+          "t": "a",
+          "f": ""
+        },
+        {
+          "t": "link",
+          "f": "",
+          "l": "https://x.y"
+        },
+        {
+          "t": ".",
+          "f": ""
+        }
+      ]
+    },
+    {
+      "name": "MarkdownParseTests.inline 1 * 2 * 3",
+      "fn": "inlineRuns",
+      "input": {
+        "lines": [
+          "1 * 2 * 3"
+        ]
+      },
+      "expected": [
+        {
+          "t": "1 * 2 * 3",
+          "f": ""
+        }
+      ]
+    },
+    {
+      "name": "MarkdownParseTests.inline snake_case_name",
+      "fn": "inlineRuns",
+      "input": {
+        "lines": [
+          "snake_case_name"
+        ]
+      },
+      "expected": [
+        {
+          "t": "snake_case_name",
+          "f": ""
+        }
+      ]
+    },
+    {
+      "name": "MarkdownParseTests.inline \\*lit\\*",
+      "fn": "inlineRuns",
+      "input": {
+        "lines": [
+          "\\*lit\\*"
+        ]
+      },
+      "expected": [
+        {
+          "t": "*lit*",
+          "f": ""
+        }
+      ]
+    },
+    {
+      "name": "MarkdownParseTests.inline ~~x~~",
+      "fn": "inlineRuns",
+      "input": {
+        "lines": [
+          "~~x~~"
+        ]
+      },
+      "expected": [
+        {
+          "t": "x",
+          "f": "s"
+        }
+      ]
+    },
+    {
+      "name": "MarkdownParseTests.inline x ~y~ z",
+      "fn": "inlineRuns",
+      "input": {
+        "lines": [
+          "x ~y~ z"
+        ]
+      },
+      "expected": [
+        {
+          "t": "x ",
+          "f": ""
+        },
+        {
+          "t": "y",
+          "f": "s"
+        },
+        {
+          "t": " z",
+          "f": ""
+        }
+      ]
+    },
+    {
+      "name": "MarkdownParseTests.inline A &amp; B",
+      "fn": "inlineRuns",
+      "input": {
+        "lines": [
+          "A &amp; B"
+        ]
+      },
+      "expected": [
+        {
+          "t": "A & B",
+          "f": ""
+        }
+      ]
+    },
+    {
+      "name": "MarkdownParseTests.inline _it_ and __bo__",
+      "fn": "inlineRuns",
+      "input": {
+        "lines": [
+          "_it_ and __bo__"
+        ]
+      },
+      "expected": [
+        {
+          "t": "it",
+          "f": "i"
+        },
+        {
+          "t": " and ",
+          "f": ""
+        },
+        {
+          "t": "bo",
+          "f": "b"
+        }
+      ]
+    },
+    {
+      "name": "MarkdownParseTests.inline **a *b* c**",
+      "fn": "inlineRuns",
+      "input": {
+        "lines": [
+          "**a *b* c**"
+        ]
+      },
+      "expected": [
+        {
+          "t": "a ",
+          "f": "b"
+        },
+        {
+          "t": "b",
+          "f": "bi"
+        },
+        {
+          "t": " c",
+          "f": "b"
+        }
+      ]
+    },
+    {
+      "name": "MarkdownParseTests.inline *a **b** c*",
+      "fn": "inlineRuns",
+      "input": {
+        "lines": [
+          "*a **b** c*"
+        ]
+      },
+      "expected": [
+        {
+          "t": "a ",
+          "f": "i"
+        },
+        {
+          "t": "b",
+          "f": "bi"
+        },
+        {
+          "t": " c",
+          "f": "i"
+        }
+      ]
+    },
+    {
+      "name": "MarkdownParseTests.inline <https://x.y>",
+      "fn": "inlineRuns",
+      "input": {
+        "lines": [
+          "<https://x.y>"
+        ]
+      },
+      "expected": [
+        {
+          "t": "https://x.y",
+          "f": "",
+          "l": "https://x.y"
+        }
+      ]
+    },
+    {
+      "name": "MarkdownParseTests.inline ** x**",
+      "fn": "inlineRuns",
+      "input": {
+        "lines": [
+          "** x**"
+        ]
+      },
+      "expected": [
+        {
+          "t": "** x**",
+          "f": ""
+        }
+      ]
+    },
+    {
+      "name": "MarkdownParseTests.inline foo*bar*baz",
+      "fn": "inlineRuns",
+      "input": {
+        "lines": [
+          "foo*bar*baz"
+        ]
+      },
+      "expected": [
+        {
+          "t": "foo",
+          "f": ""
+        },
+        {
+          "t": "bar",
+          "f": "i"
+        },
+        {
+          "t": "baz",
+          "f": ""
+        }
+      ]
+    },
+    {
+      "name": "MarkdownParseTests.inline a_b_ c",
+      "fn": "inlineRuns",
+      "input": {
+        "lines": [
+          "a_b_ c"
+        ]
+      },
+      "expected": [
+        {
+          "t": "a_b_ c",
+          "f": ""
+        }
+      ]
+    },
+    {
+      "name": "MarkdownParseTests.inline `` a`b ``",
+      "fn": "inlineRuns",
+      "input": {
+        "lines": [
+          "`` a`b ``"
+        ]
+      },
+      "expected": [
+        {
+          "t": "a`b",
+          "f": "c"
+        }
+      ]
+    },
+    {
+      "name": "MarkdownParseTests.inline [a [b] c](u \"t\")",
+      "fn": "inlineRuns",
+      "input": {
+        "lines": [
+          "[a [b] c](u \"t\")"
+        ]
+      },
+      "expected": [
+        {
+          "t": "a [b] c",
+          "f": "",
+          "l": "u"
+        }
+      ]
+    },
+    {
+      "name": "MarkdownParseTests.inline unclosed **bold",
+      "fn": "inlineRuns",
+      "input": {
+        "lines": [
+          "unclosed **bold"
+        ]
+      },
+      "expected": [
+        {
+          "t": "unclosed **bold",
+          "f": ""
+        }
+      ]
+    },
+    {
+      "name": "MarkdownParseTests.inline <b>x</b> <i>y</i>",
+      "fn": "inlineRuns",
+      "input": {
+        "lines": [
+          "<b>x</b> <i>y</i>"
+        ]
+      },
+      "expected": [
+        {
+          "t": "x",
+          "f": "b"
+        },
+        {
+          "t": " ",
+          "f": ""
+        },
+        {
+          "t": "y",
+          "f": "i"
+        }
+      ]
+    }
+  ]
+}

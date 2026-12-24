@@ -1,0 +1,646 @@
+{
+  "area": "store",
+  "$comment": "Entity event application (HAStore.applyEntityEvent). One fn: applyEvents. input.events = a sequence of `subscribe_entities` events ({a: full adds, c: diffs {+: {s, a, lc, lu}, -: {a: [keys]}}, r: removals}) applied in order to a fresh store. expected.entityIDs (optional) = store.entityIDs afterwards; expected.entities = id -> optional checks {exists, state, attributes (whole map), lc, lu (epoch seconds)}. Only the listed entities / fields are checked. Entities never added read as placeholders (exists false, state unavailable), unless a diff touched them.",
+  "cases": [
+    {
+      "name": "full add sets state, attributes and timestamps",
+      "fn": "applyEvents",
+      "input": {
+        "events": [
+          {
+            "a": {
+              "light.l": {
+                "s": "on",
+                "a": {
+                  "brightness": 200
+                },
+                "lc": 1000,
+                "lu": 1001
+              }
+            }
+          }
+        ]
+      },
+      "expected": {
+        "entityIDs": [
+          "light.l"
+        ],
+        "entities": {
+          "light.l": {
+            "exists": true,
+            "state": "on",
+            "attributes": {
+              "brightness": 200
+            },
+            "lc": 1000,
+            "lu": 1001
+          }
+        }
+      }
+    },
+    {
+      "name": "add without lu uses lc",
+      "fn": "applyEvents",
+      "input": {
+        "events": [
+          {
+            "a": {
+              "light.l": {
+                "s": "on",
+                "a": {},
+                "lc": 1000
+              }
+            }
+          }
+        ]
+      },
+      "expected": {
+        "entities": {
+          "light.l": {
+            "lc": 1000,
+            "lu": 1000
+          }
+        }
+      }
+    },
+    {
+      "name": "add without s or a",
+      "fn": "applyEvents",
+      "input": {
+        "events": [
+          {
+            "a": {
+              "x.y": {}
+            }
+          }
+        ]
+      },
+      "expected": {
+        "entityIDs": [
+          "x.y"
+        ],
+        "entities": {
+          "x.y": {
+            "exists": true,
+            "state": "unknown",
+            "attributes": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "numeric state reads as text",
+      "fn": "applyEvents",
+      "input": {
+        "events": [
+          {
+            "a": {
+              "sensor.t": {
+                "s": 21.5,
+                "a": {}
+              }
+            }
+          }
+        ]
+      },
+      "expected": {
+        "entities": {
+          "sensor.t": {
+            "state": "21.5"
+          }
+        }
+      }
+    },
+    {
+      "name": "second add replaces the attributes",
+      "fn": "applyEvents",
+      "input": {
+        "events": [
+          {
+            "a": {
+              "light.l": {
+                "s": "on",
+                "a": {
+                  "x": 1,
+                  "y": 2
+                }
+              }
+            }
+          },
+          {
+            "a": {
+              "light.l": {
+                "s": "off",
+                "a": {
+                  "z": 3
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expected": {
+        "entities": {
+          "light.l": {
+            "state": "off",
+            "attributes": {
+              "z": 3
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "entity ids are sorted",
+      "fn": "applyEvents",
+      "input": {
+        "events": [
+          {
+            "a": {
+              "switch.b": {
+                "s": "on"
+              },
+              "light.a": {
+                "s": "on"
+              },
+              "sensor.c": {
+                "s": "1"
+              }
+            }
+          }
+        ]
+      },
+      "expected": {
+        "entityIDs": [
+          "light.a",
+          "sensor.c",
+          "switch.b"
+        ]
+      }
+    },
+    {
+      "name": "diff merges attributes",
+      "fn": "applyEvents",
+      "input": {
+        "events": [
+          {
+            "a": {
+              "light.l": {
+                "s": "on",
+                "a": {
+                  "brightness": 10,
+                  "mode": "hs"
+                },
+                "lc": 1000
+              }
+            }
+          },
+          {
+            "c": {
+              "light.l": {
+                "+": {
+                  "a": {
+                    "brightness": 20,
+                    "extra": true
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expected": {
+        "entities": {
+          "light.l": {
+            "state": "on",
+            "attributes": {
+              "brightness": 20,
+              "mode": "hs",
+              "extra": true
+            },
+            "lc": 1000,
+            "lu": 1000
+          }
+        }
+      }
+    },
+    {
+      "name": "diff changes the state and lc",
+      "fn": "applyEvents",
+      "input": {
+        "events": [
+          {
+            "a": {
+              "light.l": {
+                "s": "on",
+                "a": {},
+                "lc": 1000
+              }
+            }
+          },
+          {
+            "c": {
+              "light.l": {
+                "+": {
+                  "s": "off",
+                  "lc": 2000,
+                  "lu": 2000
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expected": {
+        "entities": {
+          "light.l": {
+            "state": "off",
+            "lc": 2000,
+            "lu": 2000
+          }
+        }
+      }
+    },
+    {
+      "name": "diff lu only leaves lc",
+      "fn": "applyEvents",
+      "input": {
+        "events": [
+          {
+            "a": {
+              "light.l": {
+                "s": "on",
+                "a": {},
+                "lc": 1000
+              }
+            }
+          },
+          {
+            "c": {
+              "light.l": {
+                "+": {
+                  "lu": 3000
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expected": {
+        "entities": {
+          "light.l": {
+            "lc": 1000,
+            "lu": 3000
+          }
+        }
+      }
+    },
+    {
+      "name": "diff lc then lu in one change",
+      "fn": "applyEvents",
+      "input": {
+        "events": [
+          {
+            "a": {
+              "light.l": {
+                "s": "on",
+                "a": {},
+                "lc": 1000
+              }
+            }
+          },
+          {
+            "c": {
+              "light.l": {
+                "+": {
+                  "lc": 2000,
+                  "lu": 2005
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expected": {
+        "entities": {
+          "light.l": {
+            "lc": 2000,
+            "lu": 2005
+          }
+        }
+      }
+    },
+    {
+      "name": "diff with the same state keeps it",
+      "fn": "applyEvents",
+      "input": {
+        "events": [
+          {
+            "a": {
+              "light.l": {
+                "s": "on",
+                "a": {},
+                "lc": 1000
+              }
+            }
+          },
+          {
+            "c": {
+              "light.l": {
+                "+": {
+                  "s": "on"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expected": {
+        "entities": {
+          "light.l": {
+            "state": "on",
+            "lc": 1000,
+            "lu": 1000
+          }
+        }
+      }
+    },
+    {
+      "name": "diff removes attributes",
+      "fn": "applyEvents",
+      "input": {
+        "events": [
+          {
+            "a": {
+              "light.l": {
+                "s": "on",
+                "a": {
+                  "brightness": 200,
+                  "color_mode": "hs"
+                }
+              }
+            }
+          },
+          {
+            "c": {
+              "light.l": {
+                "-": {
+                  "a": [
+                    "brightness",
+                    "not_there"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expected": {
+        "entities": {
+          "light.l": {
+            "attributes": {
+              "color_mode": "hs"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "diff adds and removes in one change",
+      "fn": "applyEvents",
+      "input": {
+        "events": [
+          {
+            "a": {
+              "light.l": {
+                "s": "on",
+                "a": {
+                  "a": 1,
+                  "b": 2
+                }
+              }
+            }
+          },
+          {
+            "c": {
+              "light.l": {
+                "+": {
+                  "a": {
+                    "c": 3
+                  }
+                },
+                "-": {
+                  "a": [
+                    "a"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expected": {
+        "entities": {
+          "light.l": {
+            "attributes": {
+              "b": 2,
+              "c": 3
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "add then diff in the same event",
+      "fn": "applyEvents",
+      "input": {
+        "events": [
+          {
+            "a": {
+              "light.l": {
+                "s": "on",
+                "a": {}
+              }
+            },
+            "c": {
+              "light.l": {
+                "+": {
+                  "s": "off"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expected": {
+        "entities": {
+          "light.l": {
+            "state": "off"
+          }
+        }
+      }
+    },
+    {
+      "name": "removal makes an entity unavailable",
+      "fn": "applyEvents",
+      "input": {
+        "events": [
+          {
+            "a": {
+              "light.a": {
+                "s": "on"
+              },
+              "light.b": {
+                "s": "on"
+              }
+            }
+          },
+          {
+            "r": [
+              "light.a"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "entityIDs": [
+          "light.b"
+        ],
+        "entities": {
+          "light.a": {
+            "exists": false,
+            "state": "unavailable"
+          },
+          "light.b": {
+            "exists": true,
+            "state": "on"
+          }
+        }
+      }
+    },
+    {
+      "name": "removal of an unknown id is harmless",
+      "fn": "applyEvents",
+      "input": {
+        "events": [
+          {
+            "a": {
+              "light.a": {
+                "s": "on"
+              }
+            }
+          },
+          {
+            "r": [
+              "light.zzz"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "entityIDs": [
+          "light.a"
+        ],
+        "entities": {
+          "light.a": {
+            "exists": true
+          }
+        }
+      }
+    },
+    {
+      "name": "re-add after removal",
+      "fn": "applyEvents",
+      "input": {
+        "events": [
+          {
+            "a": {
+              "light.a": {
+                "s": "on"
+              }
+            }
+          },
+          {
+            "r": [
+              "light.a"
+            ]
+          },
+          {
+            "a": {
+              "light.a": {
+                "s": "off",
+                "a": {
+                  "k": 1
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expected": {
+        "entityIDs": [
+          "light.a"
+        ],
+        "entities": {
+          "light.a": {
+            "exists": true,
+            "state": "off",
+            "attributes": {
+              "k": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "diff for an unknown entity does not make it exist",
+      "fn": "applyEvents",
+      "input": {
+        "events": [
+          {
+            "c": {
+              "x.y": {
+                "+": {
+                  "s": "on"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "expected": {
+        "entityIDs": [],
+        "entities": {
+          "x.y": {
+            "exists": false,
+            "state": "on"
+          }
+        }
+      }
+    },
+    {
+      "name": "never added entities are placeholders",
+      "fn": "applyEvents",
+      "input": {
+        "events": [
+          {
+            "a": {
+              "light.a": {
+                "s": "on"
+              }
+            }
+          }
+        ]
+      },
+      "expected": {
+        "entities": {
+          "light.nope": {
+            "exists": false,
+            "state": "unavailable",
+            "attributes": {}
+          }
+        }
+      }
+    }
+  ]
+}

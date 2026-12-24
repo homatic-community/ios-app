@@ -1,0 +1,3498 @@
+{
+  "area": "format",
+  "$comment": "Formatting (Shared/Core/Formatting.swift), deep links, EntityService, EntityActivity. Context: locale (hu|en), now (the relative-time reference), entities. Swift runs only cases whose locale equals the process language (the scheme runs hu). fn: stateText {entity, state?} -> String (Format.stateText; state overrides); numberText {n, raw, precision?} -> String (Format.numberText: precision = fixed fraction digits, else raw kept unless it has 3+ decimals, then 0...2 digits); stateWord {s}, humanize {s} -> String; attributeText {entity, key} -> String|null; tileSecondary {entity} -> String; isActive {entity}, tintsCard {entity} -> Bool; domainColor {entity}, stateColor {entity, config?}, badgeColor {entity, config?}, domainColorWhenOn {entity}, namedColor {name} -> \"#RRGGBB\"|null; relative {iso} -> String (Format.relative of that date against context now); relativeOffset {seconds} -> String (relative of now+seconds); isoEpoch {s} -> epoch seconds|null (ISO8601DateFormatter default options); deepLinkURL {id} -> String; deepLinkEntityID {url} -> String|null; serviceToggle {domain, state} -> \"domain.service\"; serviceTurnOn {domain}, serviceTurnOff {domain} -> \"domain.service\"|null; serviceSensitive {domain, service, state?} -> Bool; activityState {entity} -> {stateText, detail, progress, endDate (ISO UTC), active, symbol} (EntityActivityAttributes.ContentState at context now; the icon symbol is platform specific and not compared).",
+  "context": {
+    "locale": "hu"
+  },
+  "tolerance": 1e-09,
+  "cases": [
+    {
+      "name": "FormatStateTextTests.unavailableAndUnknown unavailable",
+      "fn": "stateText",
+      "input": {
+        "entity": "light.x"
+      },
+      "expected": "Nem elérhető",
+      "context": {
+        "entities": {
+          "light.x": {
+            "s": "unavailable"
+          }
+        },
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.unavailableAndUnknown unknown",
+      "fn": "stateText",
+      "input": {
+        "entity": "light.x"
+      },
+      "expected": "Ismeretlen",
+      "context": {
+        "entities": {
+          "light.x": {
+            "s": "unknown"
+          }
+        },
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.binarySensorByDeviceClass 1",
+      "fn": "stateText",
+      "input": {
+        "entity": "binary_sensor.d"
+      },
+      "expected": "Nyitva",
+      "context": {
+        "entities": {
+          "binary_sensor.d": {
+            "s": "on",
+            "a": {
+              "device_class": "door"
+            }
+          }
+        },
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.binarySensorByDeviceClass 2",
+      "fn": "stateText",
+      "input": {
+        "entity": "binary_sensor.d"
+      },
+      "expected": "Zárva",
+      "context": {
+        "entities": {
+          "binary_sensor.d": {
+            "s": "off",
+            "a": {
+              "device_class": "window"
+            }
+          }
+        },
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.binarySensorByDeviceClass 3",
+      "fn": "stateText",
+      "input": {
+        "entity": "binary_sensor.d"
+      },
+      "expected": "Észlelve",
+      "context": {
+        "entities": {
+          "binary_sensor.d": {
+            "s": "on",
+            "a": {
+              "device_class": "motion"
+            }
+          }
+        },
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.binarySensorByDeviceClass 4",
+      "fn": "stateText",
+      "input": {
+        "entity": "binary_sensor.d"
+      },
+      "expected": "Nincs észlelés",
+      "context": {
+        "entities": {
+          "binary_sensor.d": {
+            "s": "off",
+            "a": {
+              "device_class": "occupancy"
+            }
+          }
+        },
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.binarySensorByDeviceClass 5",
+      "fn": "stateText",
+      "input": {
+        "entity": "binary_sensor.d"
+      },
+      "expected": "Alacsony",
+      "context": {
+        "entities": {
+          "binary_sensor.d": {
+            "s": "on",
+            "a": {
+              "device_class": "battery"
+            }
+          }
+        },
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.binarySensorByDeviceClass on",
+      "fn": "stateText",
+      "input": {
+        "entity": "binary_sensor.x"
+      },
+      "expected": "Be",
+      "context": {
+        "entities": {
+          "binary_sensor.x": {
+            "s": "on"
+          }
+        },
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.binarySensorByDeviceClass off",
+      "fn": "stateText",
+      "input": {
+        "entity": "binary_sensor.x"
+      },
+      "expected": "Ki",
+      "context": {
+        "entities": {
+          "binary_sensor.x": {
+            "s": "off"
+          }
+        },
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.numbersWithUnitsAndPrecision raw kept",
+      "fn": "stateText",
+      "input": {
+        "entity": "sensor.t"
+      },
+      "expected": "21.5 °C",
+      "context": {
+        "entities": {
+          "sensor.t": {
+            "s": "21.5",
+            "a": {
+              "unit_of_measurement": "°C"
+            }
+          }
+        },
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.numbersWithUnitsAndPrecision percent",
+      "fn": "stateText",
+      "input": {
+        "entity": "sensor.h"
+      },
+      "expected": "48%",
+      "context": {
+        "entities": {
+          "sensor.h": {
+            "s": "48",
+            "a": {
+              "unit_of_measurement": "%"
+            }
+          }
+        },
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.numbersWithUnitsAndPrecision no unit",
+      "fn": "stateText",
+      "input": {
+        "entity": "sensor.n"
+      },
+      "expected": "7",
+      "context": {
+        "entities": {
+          "sensor.n": {
+            "s": "7"
+          }
+        },
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.numbersWithUnitsAndPrecision precision",
+      "fn": "stateText",
+      "input": {
+        "entity": "sensor.t"
+      },
+      "expected": "21,5 °C",
+      "context": {
+        "entities": {
+          "sensor.t": {
+            "s": "21.456",
+            "a": {
+              "unit_of_measurement": "°C"
+            },
+            "dp": 1
+          }
+        },
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.numbersWithUnitsAndPrecision input_number",
+      "fn": "stateText",
+      "input": {
+        "entity": "input_number.n"
+      },
+      "expected": "3",
+      "context": {
+        "entities": {
+          "input_number.n": {
+            "s": "3"
+          }
+        },
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.numbersWithUnitsAndPrecision non-numeric domain",
+      "fn": "stateText",
+      "input": {
+        "entity": "input_select.s"
+      },
+      "expected": "3",
+      "context": {
+        "entities": {
+          "input_select.s": {
+            "s": "3"
+          }
+        },
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.overrideState",
+      "fn": "stateText",
+      "input": {
+        "entity": "light.x",
+        "state": "off"
+      },
+      "expected": "Ki",
+      "context": {
+        "entities": {
+          "light.x": {
+            "s": "on"
+          }
+        },
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.timestampSensorIsRelative",
+      "fn": "stateText",
+      "input": {
+        "entity": "sensor.ts"
+      },
+      "expected": "5 perccel ezelőtt",
+      "context": {
+        "entities": {
+          "sensor.ts": {
+            "s": "2026-12-01T09:36:00Z",
+            "a": {
+              "device_class": "timestamp"
+            }
+          }
+        },
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.timestampSensorIsRelative (fractional seconds are not parsed: plain word)",
+      "fn": "stateText",
+      "input": {
+        "entity": "sensor.ts"
+      },
+      "expected": "2026-12-01T09:36:00.123456+00:00",
+      "context": {
+        "entities": {
+          "sensor.ts": {
+            "s": "2026-12-01T09:36:00.123456+00:00",
+            "a": {
+              "device_class": "timestamp"
+            }
+          }
+        },
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.english on",
+      "fn": "stateText",
+      "input": {
+        "entity": "light.x"
+      },
+      "expected": "On",
+      "context": {
+        "entities": {
+          "light.x": {
+            "s": "on"
+          }
+        },
+        "locale": "en"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.english clear",
+      "fn": "stateText",
+      "input": {
+        "entity": "binary_sensor.m"
+      },
+      "expected": "Clear",
+      "context": {
+        "entities": {
+          "binary_sensor.m": {
+            "s": "off",
+            "a": {
+              "device_class": "occupancy"
+            }
+          }
+        },
+        "locale": "en"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.english precision",
+      "fn": "stateText",
+      "input": {
+        "entity": "sensor.t"
+      },
+      "expected": "21.5 °C",
+      "context": {
+        "entities": {
+          "sensor.t": {
+            "s": "21.456",
+            "a": {
+              "unit_of_measurement": "°C"
+            },
+            "dp": 1
+          }
+        },
+        "locale": "en"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.english grouped number",
+      "fn": "stateText",
+      "input": {
+        "entity": "sensor.p"
+      },
+      "expected": "12,345.68 W",
+      "context": {
+        "entities": {
+          "sensor.p": {
+            "s": "12345.678",
+            "a": {
+              "unit_of_measurement": "W"
+            },
+            "dp": 2
+          }
+        },
+        "locale": "en"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.hungarian grouped number",
+      "fn": "stateText",
+      "input": {
+        "entity": "sensor.p"
+      },
+      "expected": "12\u00a0345,68 W",
+      "context": {
+        "entities": {
+          "sensor.p": {
+            "s": "12345.678",
+            "a": {
+              "unit_of_measurement": "W"
+            },
+            "dp": 2
+          }
+        },
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.hungarian four digits are not grouped",
+      "fn": "stateText",
+      "input": {
+        "entity": "sensor.p"
+      },
+      "expected": "1234,50 W",
+      "context": {
+        "entities": {
+          "sensor.p": {
+            "s": "1234.5",
+            "a": {
+              "unit_of_measurement": "W"
+            },
+            "dp": 2
+          }
+        },
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.numberText raw kept",
+      "fn": "numberText",
+      "input": {
+        "n": 21.5,
+        "raw": "21.5"
+      },
+      "expected": "21.5",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.numberText float noise",
+      "fn": "numberText",
+      "input": {
+        "n": 21.123456,
+        "raw": "21.123456"
+      },
+      "expected": "21,12",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.numberText precision 0",
+      "fn": "numberText",
+      "input": {
+        "n": 3,
+        "raw": "3.0",
+        "precision": 0
+      },
+      "expected": "3",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.numberText precision 2",
+      "fn": "numberText",
+      "input": {
+        "n": 3,
+        "raw": "3",
+        "precision": 2
+      },
+      "expected": "3,00",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.numberText hu rounding half-even on shortest text",
+      "fn": "numberText",
+      "input": {
+        "n": 2.675,
+        "raw": "2.675"
+      },
+      "expected": "2,68",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.numberText hu half-even 0.125",
+      "fn": "numberText",
+      "input": {
+        "n": 0.125,
+        "raw": "0.125"
+      },
+      "expected": "0,12",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.numberText hu grouping",
+      "fn": "numberText",
+      "input": {
+        "n": 1234567.891,
+        "raw": "1234567.891"
+      },
+      "expected": "1\u00a0234\u00a0567,89",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.numberText hu 5 digits",
+      "fn": "numberText",
+      "input": {
+        "n": 12345.678,
+        "raw": "12345.678",
+        "precision": 2
+      },
+      "expected": "12\u00a0345,68",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.numberText hu 5 digits rounded",
+      "fn": "numberText",
+      "input": {
+        "n": 12345.678,
+        "raw": "12345.678",
+        "precision": 0
+      },
+      "expected": "12\u00a0346",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.numberText hu min grouping digits",
+      "fn": "numberText",
+      "input": {
+        "n": 1234.5,
+        "raw": "1234.5",
+        "precision": 2
+      },
+      "expected": "1234,50",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.numberText hu carry to grouping",
+      "fn": "numberText",
+      "input": {
+        "n": 9999.5,
+        "raw": "9999.5",
+        "precision": 0
+      },
+      "expected": "10\u00a0000",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.numberText hu million",
+      "fn": "numberText",
+      "input": {
+        "n": 1000000.0,
+        "raw": "1000000.0",
+        "precision": 2
+      },
+      "expected": "1\u00a0000\u00a0000,00",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.numberText hu negative",
+      "fn": "numberText",
+      "input": {
+        "n": -3,
+        "raw": "-3.0",
+        "precision": 2
+      },
+      "expected": "-3,00",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.numberText hu negative zero",
+      "fn": "numberText",
+      "input": {
+        "n": -0.001,
+        "raw": "-0.001"
+      },
+      "expected": "-0",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.numberText en grouping",
+      "fn": "numberText",
+      "input": {
+        "n": 1234567.891,
+        "raw": "1234567.891"
+      },
+      "expected": "1,234,567.89",
+      "context": {
+        "locale": "en"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.numberText en 4 digits",
+      "fn": "numberText",
+      "input": {
+        "n": 1234.5,
+        "raw": "1234.5",
+        "precision": 2
+      },
+      "expected": "1,234.50",
+      "context": {
+        "locale": "en"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.numberText en rounding",
+      "fn": "numberText",
+      "input": {
+        "n": 2.675,
+        "raw": "2.675"
+      },
+      "expected": "2.68",
+      "context": {
+        "locale": "en"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.numberText en precision 0",
+      "fn": "numberText",
+      "input": {
+        "n": 12345.678,
+        "raw": "12345.678",
+        "precision": 0
+      },
+      "expected": "12,346",
+      "context": {
+        "locale": "en"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.stateWordAndHumanize on",
+      "fn": "stateWord",
+      "input": {
+        "s": "on"
+      },
+      "expected": "Be",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.stateWordAndHumanize not_home",
+      "fn": "stateWord",
+      "input": {
+        "s": "not_home"
+      },
+      "expected": "Távol",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.stateWordAndHumanize custom",
+      "fn": "stateWord",
+      "input": {
+        "s": "some_custom_mode"
+      },
+      "expected": "Some custom mode",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.stateWordAndHumanize heating",
+      "fn": "stateWord",
+      "input": {
+        "s": "heating"
+      },
+      "expected": "Fűtés",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.stateWordAndHumanize on en",
+      "fn": "stateWord",
+      "input": {
+        "s": "on"
+      },
+      "expected": "On",
+      "context": {
+        "locale": "en"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.stateWordAndHumanize not_home en",
+      "fn": "stateWord",
+      "input": {
+        "s": "not_home"
+      },
+      "expected": "Away",
+      "context": {
+        "locale": "en"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.stateWordAndHumanize windy-variant en",
+      "fn": "stateWord",
+      "input": {
+        "s": "windy-variant"
+      },
+      "expected": "Windy, cloudy",
+      "context": {
+        "locale": "en"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.stateWordAndHumanize custom en",
+      "fn": "stateWord",
+      "input": {
+        "s": "some_custom_mode"
+      },
+      "expected": "Some custom mode",
+      "context": {
+        "locale": "en"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.stateWordAndHumanize humanize ''",
+      "fn": "humanize",
+      "input": {
+        "s": ""
+      },
+      "expected": ""
+    },
+    {
+      "name": "FormatStateTextTests.stateWordAndHumanize humanize 'a_b'",
+      "fn": "humanize",
+      "input": {
+        "s": "a_b"
+      },
+      "expected": "A b"
+    },
+    {
+      "name": "FormatStateTextTests.stateWordAndHumanize humanize 'élet_x'",
+      "fn": "humanize",
+      "input": {
+        "s": "élet_x"
+      },
+      "expected": "Élet x"
+    },
+    {
+      "name": "FormatAttributeTests.attributeText current_temperature",
+      "fn": "attributeText",
+      "input": {
+        "entity": "climate.n",
+        "key": "current_temperature"
+      },
+      "expected": "21.5 °C",
+      "context": {
+        "entities": {
+          "climate.n": {
+            "s": "heat",
+            "a": {
+              "current_temperature": 21.5,
+              "temperature": 22,
+              "preset_mode": "none",
+              "hvac_action": "heating",
+              "fan_modes": [
+                "auto",
+                "low"
+              ]
+            }
+          }
+        },
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatAttributeTests.attributeText target_temperature",
+      "fn": "attributeText",
+      "input": {
+        "entity": "climate.n",
+        "key": "target_temperature"
+      },
+      "expected": "22 °C",
+      "context": {
+        "entities": {
+          "climate.n": {
+            "s": "heat",
+            "a": {
+              "current_temperature": 21.5,
+              "temperature": 22,
+              "preset_mode": "none",
+              "hvac_action": "heating",
+              "fan_modes": [
+                "auto",
+                "low"
+              ]
+            }
+          }
+        },
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatAttributeTests.attributeText preset_mode",
+      "fn": "attributeText",
+      "input": {
+        "entity": "climate.n",
+        "key": "preset_mode"
+      },
+      "expected": "Kézi",
+      "context": {
+        "entities": {
+          "climate.n": {
+            "s": "heat",
+            "a": {
+              "current_temperature": 21.5,
+              "temperature": 22,
+              "preset_mode": "none",
+              "hvac_action": "heating",
+              "fan_modes": [
+                "auto",
+                "low"
+              ]
+            }
+          }
+        },
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatAttributeTests.attributeText missing",
+      "fn": "attributeText",
+      "input": {
+        "entity": "climate.n",
+        "key": "missing"
+      },
+      "expected": null,
+      "context": {
+        "entities": {
+          "climate.n": {
+            "s": "heat",
+            "a": {
+              "current_temperature": 21.5,
+              "temperature": 22,
+              "preset_mode": "none",
+              "hvac_action": "heating",
+              "fan_modes": [
+                "auto",
+                "low"
+              ]
+            }
+          }
+        },
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatAttributeTests.attributeText state",
+      "fn": "attributeText",
+      "input": {
+        "entity": "climate.n",
+        "key": "state"
+      },
+      "expected": "Fűtés",
+      "context": {
+        "entities": {
+          "climate.n": {
+            "s": "heat",
+            "a": {
+              "current_temperature": 21.5,
+              "temperature": 22,
+              "preset_mode": "none",
+              "hvac_action": "heating",
+              "fan_modes": [
+                "auto",
+                "low"
+              ]
+            }
+          }
+        },
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatAttributeTests.attributeText brightness",
+      "fn": "attributeText",
+      "input": {
+        "entity": "light.l",
+        "key": "brightness"
+      },
+      "expected": "50%",
+      "context": {
+        "entities": {
+          "light.l": {
+            "s": "on",
+            "a": {
+              "brightness": 128
+            }
+          }
+        },
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatAttributeTests.attributeText volume_level",
+      "fn": "attributeText",
+      "input": {
+        "entity": "media_player.m",
+        "key": "volume_level"
+      },
+      "expected": "33%",
+      "context": {
+        "entities": {
+          "media_player.m": {
+            "s": "on",
+            "a": {
+              "volume_level": 0.33
+            }
+          }
+        },
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatAttributeTests.attributeText current_position",
+      "fn": "attributeText",
+      "input": {
+        "entity": "cover.c",
+        "key": "current_position"
+      },
+      "expected": "40%",
+      "context": {
+        "entities": {
+          "cover.c": {
+            "s": "open",
+            "a": {
+              "current_position": 40
+            }
+          }
+        },
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatAttributeTests.attributeText x",
+      "fn": "attributeText",
+      "input": {
+        "entity": "light.l",
+        "key": "x"
+      },
+      "expected": null,
+      "context": {
+        "entities": {
+          "light.l": {
+            "s": "on",
+            "a": {
+              "x": null
+            }
+          }
+        },
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatAttributeTests.attributeText english preset",
+      "fn": "attributeText",
+      "input": {
+        "entity": "climate.n",
+        "key": "preset_mode"
+      },
+      "expected": "Manual",
+      "context": {
+        "entities": {
+          "climate.n": {
+            "s": "heat",
+            "a": {
+              "current_temperature": 21.5,
+              "temperature": 22,
+              "preset_mode": "none",
+              "hvac_action": "heating",
+              "fan_modes": [
+                "auto",
+                "low"
+              ]
+            }
+          }
+        },
+        "locale": "en"
+      }
+    },
+    {
+      "name": "FormatAttributeTests.tileSecondary light on",
+      "fn": "tileSecondary",
+      "input": {
+        "entity": "light.l"
+      },
+      "expected": "100%",
+      "context": {
+        "entities": {
+          "light.l": {
+            "s": "on",
+            "a": {
+              "brightness": 255
+            }
+          }
+        },
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatAttributeTests.tileSecondary light off",
+      "fn": "tileSecondary",
+      "input": {
+        "entity": "light.l"
+      },
+      "expected": "Ki",
+      "context": {
+        "entities": {
+          "light.l": {
+            "s": "off"
+          }
+        },
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatAttributeTests.tileSecondary cover open",
+      "fn": "tileSecondary",
+      "input": {
+        "entity": "cover.c"
+      },
+      "expected": "Nyitva · 40%",
+      "context": {
+        "entities": {
+          "cover.c": {
+            "s": "open",
+            "a": {
+              "current_position": 40
+            }
+          }
+        },
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatAttributeTests.tileSecondary cover closed",
+      "fn": "tileSecondary",
+      "input": {
+        "entity": "cover.c"
+      },
+      "expected": "Zárva",
+      "context": {
+        "entities": {
+          "cover.c": {
+            "s": "closed",
+            "a": {
+              "current_position": 0
+            }
+          }
+        },
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatAttributeTests.tileSecondary climate",
+      "fn": "tileSecondary",
+      "input": {
+        "entity": "climate.c"
+      },
+      "expected": "20 °C · Fűtés",
+      "context": {
+        "entities": {
+          "climate.c": {
+            "s": "heat",
+            "a": {
+              "current_temperature": 20,
+              "hvac_action": "heating"
+            }
+          }
+        },
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatAttributeTests.tileSecondary media player",
+      "fn": "tileSecondary",
+      "input": {
+        "entity": "media_player.m"
+      },
+      "expected": "Lejátszás · Song",
+      "context": {
+        "entities": {
+          "media_player.m": {
+            "s": "playing",
+            "a": {
+              "media_title": "Song"
+            }
+          }
+        },
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatAttributeTests.tileSecondary unavailable",
+      "fn": "tileSecondary",
+      "input": {
+        "entity": "light.l"
+      },
+      "expected": "Nem elérhető",
+      "context": {
+        "entities": {
+          "light.l": {
+            "s": "unavailable"
+          }
+        },
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatAttributeTests.tileSecondary english cover",
+      "fn": "tileSecondary",
+      "input": {
+        "entity": "cover.c"
+      },
+      "expected": "Open · 40%",
+      "context": {
+        "entities": {
+          "cover.c": {
+            "s": "open",
+            "a": {
+              "current_position": 40
+            }
+          }
+        },
+        "locale": "en"
+      }
+    },
+    {
+      "name": "FormatAttributeTests.tileSecondary english climate",
+      "fn": "tileSecondary",
+      "input": {
+        "entity": "climate.c"
+      },
+      "expected": "20 °C · Heating",
+      "context": {
+        "entities": {
+          "climate.c": {
+            "s": "heat",
+            "a": {
+              "current_temperature": 20,
+              "hvac_action": "heating"
+            }
+          }
+        },
+        "locale": "en"
+      }
+    },
+    {
+      "name": "FormatActivityTests.isActive light.x on",
+      "fn": "isActive",
+      "input": {
+        "entity": "light.x"
+      },
+      "expected": true,
+      "context": {
+        "entities": {
+          "light.x": {
+            "s": "on"
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatActivityTests.isActive light.x off",
+      "fn": "isActive",
+      "input": {
+        "entity": "light.x"
+      },
+      "expected": false,
+      "context": {
+        "entities": {
+          "light.x": {
+            "s": "off"
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatActivityTests.isActive switch.x unavailable",
+      "fn": "isActive",
+      "input": {
+        "entity": "switch.x"
+      },
+      "expected": false,
+      "context": {
+        "entities": {
+          "switch.x": {
+            "s": "unavailable"
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatActivityTests.isActive cover.x closed",
+      "fn": "isActive",
+      "input": {
+        "entity": "cover.x"
+      },
+      "expected": false,
+      "context": {
+        "entities": {
+          "cover.x": {
+            "s": "closed"
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatActivityTests.isActive cover.x opening",
+      "fn": "isActive",
+      "input": {
+        "entity": "cover.x"
+      },
+      "expected": true,
+      "context": {
+        "entities": {
+          "cover.x": {
+            "s": "opening"
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatActivityTests.isActive lock.x locked",
+      "fn": "isActive",
+      "input": {
+        "entity": "lock.x"
+      },
+      "expected": false,
+      "context": {
+        "entities": {
+          "lock.x": {
+            "s": "locked"
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatActivityTests.isActive lock.x unlocked",
+      "fn": "isActive",
+      "input": {
+        "entity": "lock.x"
+      },
+      "expected": true,
+      "context": {
+        "entities": {
+          "lock.x": {
+            "s": "unlocked"
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatActivityTests.isActive person.x not_home",
+      "fn": "isActive",
+      "input": {
+        "entity": "person.x"
+      },
+      "expected": false,
+      "context": {
+        "entities": {
+          "person.x": {
+            "s": "not_home"
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatActivityTests.isActive person.x work",
+      "fn": "isActive",
+      "input": {
+        "entity": "person.x"
+      },
+      "expected": true,
+      "context": {
+        "entities": {
+          "person.x": {
+            "s": "work"
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatActivityTests.isActive media_player.x idle",
+      "fn": "isActive",
+      "input": {
+        "entity": "media_player.x"
+      },
+      "expected": false,
+      "context": {
+        "entities": {
+          "media_player.x": {
+            "s": "idle"
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatActivityTests.isActive media_player.x playing",
+      "fn": "isActive",
+      "input": {
+        "entity": "media_player.x"
+      },
+      "expected": true,
+      "context": {
+        "entities": {
+          "media_player.x": {
+            "s": "playing"
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatActivityTests.isActive timer.x active",
+      "fn": "isActive",
+      "input": {
+        "entity": "timer.x"
+      },
+      "expected": true,
+      "context": {
+        "entities": {
+          "timer.x": {
+            "s": "active"
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatActivityTests.isActive timer.x idle",
+      "fn": "isActive",
+      "input": {
+        "entity": "timer.x"
+      },
+      "expected": false,
+      "context": {
+        "entities": {
+          "timer.x": {
+            "s": "idle"
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatActivityTests.isActive vacuum.x docked",
+      "fn": "isActive",
+      "input": {
+        "entity": "vacuum.x"
+      },
+      "expected": false,
+      "context": {
+        "entities": {
+          "vacuum.x": {
+            "s": "docked"
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatActivityTests.isActive vacuum.x cleaning",
+      "fn": "isActive",
+      "input": {
+        "entity": "vacuum.x"
+      },
+      "expected": true,
+      "context": {
+        "entities": {
+          "vacuum.x": {
+            "s": "cleaning"
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatActivityTests.isActive alarm_control_panel.x disarmed",
+      "fn": "isActive",
+      "input": {
+        "entity": "alarm_control_panel.x"
+      },
+      "expected": false,
+      "context": {
+        "entities": {
+          "alarm_control_panel.x": {
+            "s": "disarmed"
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatActivityTests.isActive alarm_control_panel.x armed_away",
+      "fn": "isActive",
+      "input": {
+        "entity": "alarm_control_panel.x"
+      },
+      "expected": true,
+      "context": {
+        "entities": {
+          "alarm_control_panel.x": {
+            "s": "armed_away"
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatActivityTests.isActive sensor.x 12",
+      "fn": "isActive",
+      "input": {
+        "entity": "sensor.x"
+      },
+      "expected": true,
+      "context": {
+        "entities": {
+          "sensor.x": {
+            "s": "12"
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatActivityTests.isActive scene.x 2026-01-01",
+      "fn": "isActive",
+      "input": {
+        "entity": "scene.x"
+      },
+      "expected": true,
+      "context": {
+        "entities": {
+          "scene.x": {
+            "s": "2026-01-01"
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatActivityTests.isActive script.x off",
+      "fn": "isActive",
+      "input": {
+        "entity": "script.x"
+      },
+      "expected": false,
+      "context": {
+        "entities": {
+          "script.x": {
+            "s": "off"
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatActivityTests.isActive script.x on",
+      "fn": "isActive",
+      "input": {
+        "entity": "script.x"
+      },
+      "expected": true,
+      "context": {
+        "entities": {
+          "script.x": {
+            "s": "on"
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatActivityTests.isActive camera.x idle",
+      "fn": "isActive",
+      "input": {
+        "entity": "camera.x"
+      },
+      "expected": false,
+      "context": {
+        "entities": {
+          "camera.x": {
+            "s": "idle"
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatActivityTests.isActive camera.x streaming",
+      "fn": "isActive",
+      "input": {
+        "entity": "camera.x"
+      },
+      "expected": true,
+      "context": {
+        "entities": {
+          "camera.x": {
+            "s": "streaming"
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatActivityTests.climateFollowsHvacAction heating",
+      "fn": "isActive",
+      "input": {
+        "entity": "climate.x"
+      },
+      "expected": true,
+      "context": {
+        "entities": {
+          "climate.x": {
+            "s": "heat",
+            "a": {
+              "hvac_action": "heating"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatActivityTests.climateFollowsHvacAction idle",
+      "fn": "isActive",
+      "input": {
+        "entity": "climate.x"
+      },
+      "expected": false,
+      "context": {
+        "entities": {
+          "climate.x": {
+            "s": "heat",
+            "a": {
+              "hvac_action": "idle"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatActivityTests.climateFollowsHvacAction no action",
+      "fn": "isActive",
+      "input": {
+        "entity": "climate.x"
+      },
+      "expected": true,
+      "context": {
+        "entities": {
+          "climate.x": {
+            "s": "heat"
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatActivityTests.climateFollowsHvacAction off",
+      "fn": "isActive",
+      "input": {
+        "entity": "climate.x"
+      },
+      "expected": false,
+      "context": {
+        "entities": {
+          "climate.x": {
+            "s": "off"
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatActivityTests.tintsCardOnlyForStatefulDomains light.x on",
+      "fn": "tintsCard",
+      "input": {
+        "entity": "light.x"
+      },
+      "expected": true,
+      "context": {
+        "entities": {
+          "light.x": {
+            "s": "on"
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatActivityTests.tintsCardOnlyForStatefulDomains sensor.x 5",
+      "fn": "tintsCard",
+      "input": {
+        "entity": "sensor.x"
+      },
+      "expected": false,
+      "context": {
+        "entities": {
+          "sensor.x": {
+            "s": "5"
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatActivityTests.tintsCardOnlyForStatefulDomains light.x off",
+      "fn": "tintsCard",
+      "input": {
+        "entity": "light.x"
+      },
+      "expected": false,
+      "context": {
+        "entities": {
+          "light.x": {
+            "s": "off"
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatColorTests.lockAndAlarmColorsIgnoreActivity locked",
+      "fn": "domainColor",
+      "input": {
+        "entity": "lock.x"
+      },
+      "expected": "#4CAF50",
+      "context": {
+        "entities": {
+          "lock.x": {
+            "s": "locked"
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatColorTests.lockAndAlarmColorsIgnoreActivity jammed",
+      "fn": "domainColor",
+      "input": {
+        "entity": "lock.x"
+      },
+      "expected": "#F44336",
+      "context": {
+        "entities": {
+          "lock.x": {
+            "s": "jammed"
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatColorTests.lockAndAlarmColorsIgnoreActivity unlocking",
+      "fn": "domainColor",
+      "input": {
+        "entity": "lock.x"
+      },
+      "expected": "#FF9800",
+      "context": {
+        "entities": {
+          "lock.x": {
+            "s": "unlocking"
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatColorTests.lockAndAlarmColorsIgnoreActivity triggered",
+      "fn": "domainColor",
+      "input": {
+        "entity": "alarm_control_panel.x"
+      },
+      "expected": "#F44336",
+      "context": {
+        "entities": {
+          "alarm_control_panel.x": {
+            "s": "triggered"
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatColorTests.lockAndAlarmColorsIgnoreActivity armed_night",
+      "fn": "domainColor",
+      "input": {
+        "entity": "alarm_control_panel.x"
+      },
+      "expected": "#4CAF50",
+      "context": {
+        "entities": {
+          "alarm_control_panel.x": {
+            "s": "armed_night"
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatColorTests.lockAndAlarmColorsIgnoreActivity pending",
+      "fn": "domainColor",
+      "input": {
+        "entity": "alarm_control_panel.x"
+      },
+      "expected": "#FF9800",
+      "context": {
+        "entities": {
+          "alarm_control_panel.x": {
+            "s": "pending"
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatColorTests.lockAndAlarmColorsIgnoreActivity disarmed",
+      "fn": "domainColor",
+      "input": {
+        "entity": "alarm_control_panel.x"
+      },
+      "expected": null,
+      "context": {
+        "entities": {
+          "alarm_control_panel.x": {
+            "s": "disarmed"
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatColorTests.batteryLevels 80",
+      "fn": "domainColor",
+      "input": {
+        "entity": "sensor.b"
+      },
+      "expected": "#4CAF50",
+      "context": {
+        "entities": {
+          "sensor.b": {
+            "s": "80",
+            "a": {
+              "device_class": "battery"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatColorTests.batteryLevels 50",
+      "fn": "domainColor",
+      "input": {
+        "entity": "sensor.b"
+      },
+      "expected": "#FF9800",
+      "context": {
+        "entities": {
+          "sensor.b": {
+            "s": "50",
+            "a": {
+              "device_class": "battery"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatColorTests.batteryLevels 10",
+      "fn": "domainColor",
+      "input": {
+        "entity": "sensor.b"
+      },
+      "expected": "#F44336",
+      "context": {
+        "entities": {
+          "sensor.b": {
+            "s": "10",
+            "a": {
+              "device_class": "battery"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatColorTests.batteryLevels n/a",
+      "fn": "domainColor",
+      "input": {
+        "entity": "sensor.b"
+      },
+      "expected": null,
+      "context": {
+        "entities": {
+          "sensor.b": {
+            "s": "n/a",
+            "a": {
+              "device_class": "battery"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatColorTests.activeDomainColors light on",
+      "fn": "domainColor",
+      "input": {
+        "entity": "light.x"
+      },
+      "expected": "#FFC107",
+      "context": {
+        "entities": {
+          "light.x": {
+            "s": "on"
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatColorTests.activeDomainColors light off",
+      "fn": "domainColor",
+      "input": {
+        "entity": "light.x"
+      },
+      "expected": null,
+      "context": {
+        "entities": {
+          "light.x": {
+            "s": "off"
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatColorTests.activeDomainColors cooling",
+      "fn": "domainColor",
+      "input": {
+        "entity": "climate.x"
+      },
+      "expected": "#2196F3",
+      "context": {
+        "entities": {
+          "climate.x": {
+            "s": "cool",
+            "a": {
+              "hvac_action": "cooling"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatColorTests.activeDomainColors heating",
+      "fn": "domainColor",
+      "input": {
+        "entity": "climate.x"
+      },
+      "expected": "#FF6F22",
+      "context": {
+        "entities": {
+          "climate.x": {
+            "s": "heat",
+            "a": {
+              "hvac_action": "heating"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatColorTests.activeDomainColors smoke",
+      "fn": "domainColor",
+      "input": {
+        "entity": "binary_sensor.x"
+      },
+      "expected": "#F44336",
+      "context": {
+        "entities": {
+          "binary_sensor.x": {
+            "s": "on",
+            "a": {
+              "device_class": "smoke"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatColorTests.activeDomainColors door",
+      "fn": "domainColor",
+      "input": {
+        "entity": "binary_sensor.x"
+      },
+      "expected": "#FFC107",
+      "context": {
+        "entities": {
+          "binary_sensor.x": {
+            "s": "on",
+            "a": {
+              "device_class": "door"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatColorTests.activeDomainColors person home",
+      "fn": "domainColor",
+      "input": {
+        "entity": "person.x"
+      },
+      "expected": "#4CAF50",
+      "context": {
+        "entities": {
+          "person.x": {
+            "s": "home"
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatColorTests.activeDomainColors person work",
+      "fn": "domainColor",
+      "input": {
+        "entity": "person.x"
+      },
+      "expected": "#2196F3",
+      "context": {
+        "entities": {
+          "person.x": {
+            "s": "work"
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatColorTests.activeDomainColors cover",
+      "fn": "domainColor",
+      "input": {
+        "entity": "cover.x"
+      },
+      "expected": "#926BC7",
+      "context": {
+        "entities": {
+          "cover.x": {
+            "s": "open"
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatColorTests.activeDomainColors sensor",
+      "fn": "domainColor",
+      "input": {
+        "entity": "sensor.x"
+      },
+      "expected": null,
+      "context": {
+        "entities": {
+          "sensor.x": {
+            "s": "1"
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatColorTests.configuredColors stateColor on red",
+      "fn": "stateColor",
+      "input": {
+        "entity": "light.x",
+        "config": "red"
+      },
+      "expected": "#F44336",
+      "context": {
+        "entities": {
+          "light.x": {
+            "s": "on"
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatColorTests.configuredColors stateColor off red",
+      "fn": "stateColor",
+      "input": {
+        "entity": "light.x",
+        "config": "red"
+      },
+      "expected": null,
+      "context": {
+        "entities": {
+          "light.x": {
+            "s": "off"
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatColorTests.configuredColors stateColor none",
+      "fn": "stateColor",
+      "input": {
+        "entity": "light.x",
+        "config": "none"
+      },
+      "expected": null,
+      "context": {
+        "entities": {
+          "light.x": {
+            "s": "on"
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatColorTests.configuredColors stateColor state",
+      "fn": "stateColor",
+      "input": {
+        "entity": "light.x",
+        "config": "state"
+      },
+      "expected": "#FFC107",
+      "context": {
+        "entities": {
+          "light.x": {
+            "s": "on"
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatColorTests.configuredColors badgeColor red",
+      "fn": "badgeColor",
+      "input": {
+        "entity": "light.x",
+        "config": "red"
+      },
+      "expected": "#F44336",
+      "context": {
+        "entities": {
+          "light.x": {
+            "s": "off"
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatColorTests.configuredColors badgeColor none",
+      "fn": "badgeColor",
+      "input": {
+        "entity": "light.x",
+        "config": "none"
+      },
+      "expected": null,
+      "context": {
+        "entities": {
+          "light.x": {
+            "s": "off"
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatColorTests.configuredColors domainColorWhenOn light",
+      "fn": "domainColorWhenOn",
+      "input": {
+        "entity": "light.x"
+      },
+      "expected": "#FFC107",
+      "context": {
+        "entities": {
+          "light.x": {
+            "s": "off"
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatColorTests.configuredColors domainColorWhenOn sensor",
+      "fn": "domainColorWhenOn",
+      "input": {
+        "entity": "sensor.x"
+      },
+      "expected": null,
+      "context": {
+        "entities": {
+          "sensor.x": {
+            "s": "1"
+          }
+        }
+      }
+    },
+    {
+      "name": "FormatColorTests.namedColors teal",
+      "fn": "namedColor",
+      "input": {
+        "name": "teal"
+      },
+      "expected": "#009688"
+    },
+    {
+      "name": "FormatColorTests.namedColors #FF0000",
+      "fn": "namedColor",
+      "input": {
+        "name": "#FF0000"
+      },
+      "expected": "#FF0000"
+    },
+    {
+      "name": "FormatColorTests.namedColors #F00",
+      "fn": "namedColor",
+      "input": {
+        "name": "#F00"
+      },
+      "expected": null
+    },
+    {
+      "name": "FormatColorTests.namedColors rgb(255, 0, 0)",
+      "fn": "namedColor",
+      "input": {
+        "name": "rgb(255, 0, 0)"
+      },
+      "expected": "#FF0000"
+    },
+    {
+      "name": "FormatColorTests.namedColors rgb(1,2)",
+      "fn": "namedColor",
+      "input": {
+        "name": "rgb(1,2)"
+      },
+      "expected": null
+    },
+    {
+      "name": "FormatColorTests.namedColors no-such-colour",
+      "fn": "namedColor",
+      "input": {
+        "name": "no-such-colour"
+      },
+      "expected": null
+    },
+    {
+      "name": "FormatColorTests.namedColors deep-purple",
+      "fn": "namedColor",
+      "input": {
+        "name": "deep-purple"
+      },
+      "expected": "#6E41AB"
+    },
+    {
+      "name": "FormatColorTests.namedColors black",
+      "fn": "namedColor",
+      "input": {
+        "name": "black"
+      },
+      "expected": "#000000"
+    },
+    {
+      "name": "FormatColorTests.namedColors white",
+      "fn": "namedColor",
+      "input": {
+        "name": "white"
+      },
+      "expected": "#FFFFFF"
+    },
+    {
+      "name": "FormatColorTests.namedColors primary",
+      "fn": "namedColor",
+      "input": {
+        "name": "primary"
+      },
+      "expected": "#739EFF"
+    },
+    {
+      "name": "FormatColorTests.namedColors #12345",
+      "fn": "namedColor",
+      "input": {
+        "name": "#12345"
+      },
+      "expected": null
+    },
+    {
+      "name": "FormatColorTests.namedColors #1234567",
+      "fn": "namedColor",
+      "input": {
+        "name": "#1234567"
+      },
+      "expected": "#123456"
+    },
+    {
+      "name": "FormatColorTests.namedColors rgba(0, 128, 255, 0.5)",
+      "fn": "namedColor",
+      "input": {
+        "name": "rgba(0, 128, 255, 0.5)"
+      },
+      "expected": "#0080FF"
+    },
+    {
+      "name": "Format.relative +0s hu",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": 0
+      },
+      "expected": "most",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "Format.relative +0s en",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": 0
+      },
+      "expected": "now",
+      "context": {
+        "locale": "en"
+      }
+    },
+    {
+      "name": "Format.relative -1s hu",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": -1
+      },
+      "expected": "1 másodperccel ezelőtt",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "Format.relative -1s en",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": -1
+      },
+      "expected": "1 second ago",
+      "context": {
+        "locale": "en"
+      }
+    },
+    {
+      "name": "Format.relative -30s hu",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": -30
+      },
+      "expected": "30 másodperccel ezelőtt",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "Format.relative -30s en",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": -30
+      },
+      "expected": "30 seconds ago",
+      "context": {
+        "locale": "en"
+      }
+    },
+    {
+      "name": "Format.relative -60s hu",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": -60
+      },
+      "expected": "1 perccel ezelőtt",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "Format.relative -60s en",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": -60
+      },
+      "expected": "1 minute ago",
+      "context": {
+        "locale": "en"
+      }
+    },
+    {
+      "name": "Format.relative -90s hu",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": -90
+      },
+      "expected": "1 perccel ezelőtt",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "Format.relative -90s en",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": -90
+      },
+      "expected": "1 minute ago",
+      "context": {
+        "locale": "en"
+      }
+    },
+    {
+      "name": "Format.relative -300s hu",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": -300
+      },
+      "expected": "5 perccel ezelőtt",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "Format.relative -300s en",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": -300
+      },
+      "expected": "5 minutes ago",
+      "context": {
+        "locale": "en"
+      }
+    },
+    {
+      "name": "Format.relative -3599s hu",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": -3599
+      },
+      "expected": "59 perccel ezelőtt",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "Format.relative -3599s en",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": -3599
+      },
+      "expected": "59 minutes ago",
+      "context": {
+        "locale": "en"
+      }
+    },
+    {
+      "name": "Format.relative -3600s hu",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": -3600
+      },
+      "expected": "1 órával ezelőtt",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "Format.relative -3600s en",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": -3600
+      },
+      "expected": "1 hour ago",
+      "context": {
+        "locale": "en"
+      }
+    },
+    {
+      "name": "Format.relative -7200s hu",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": -7200
+      },
+      "expected": "2 órával ezelőtt",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "Format.relative -7200s en",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": -7200
+      },
+      "expected": "2 hours ago",
+      "context": {
+        "locale": "en"
+      }
+    },
+    {
+      "name": "Format.relative -80000s hu",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": -80000
+      },
+      "expected": "22 órával ezelőtt",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "Format.relative -80000s en",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": -80000
+      },
+      "expected": "22 hours ago",
+      "context": {
+        "locale": "en"
+      }
+    },
+    {
+      "name": "Format.relative -86400s hu",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": -86400
+      },
+      "expected": "tegnap",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "Format.relative -86400s en",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": -86400
+      },
+      "expected": "yesterday",
+      "context": {
+        "locale": "en"
+      }
+    },
+    {
+      "name": "Format.relative -100000s hu",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": -100000
+      },
+      "expected": "tegnap",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "Format.relative -100000s en",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": -100000
+      },
+      "expected": "yesterday",
+      "context": {
+        "locale": "en"
+      }
+    },
+    {
+      "name": "Format.relative -172800s hu",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": -172800
+      },
+      "expected": "tegnapelőtt",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "Format.relative -172800s en",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": -172800
+      },
+      "expected": "2 days ago",
+      "context": {
+        "locale": "en"
+      }
+    },
+    {
+      "name": "Format.relative -259200s hu",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": -259200
+      },
+      "expected": "3 nappal ezelőtt",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "Format.relative -259200s en",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": -259200
+      },
+      "expected": "3 days ago",
+      "context": {
+        "locale": "en"
+      }
+    },
+    {
+      "name": "Format.relative -604800s hu",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": -604800
+      },
+      "expected": "előző hét",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "Format.relative -604800s en",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": -604800
+      },
+      "expected": "last week",
+      "context": {
+        "locale": "en"
+      }
+    },
+    {
+      "name": "Format.relative -1209600s hu",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": -1209600
+      },
+      "expected": "2 héttel ezelőtt",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "Format.relative -1209600s en",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": -1209600
+      },
+      "expected": "2 weeks ago",
+      "context": {
+        "locale": "en"
+      }
+    },
+    {
+      "name": "Format.relative -1814400s hu",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": -1814400
+      },
+      "expected": "3 héttel ezelőtt",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "Format.relative -1814400s en",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": -1814400
+      },
+      "expected": "3 weeks ago",
+      "context": {
+        "locale": "en"
+      }
+    },
+    {
+      "name": "Format.relative -2592000s hu",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": -2592000
+      },
+      "expected": "előző hónap",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "Format.relative -2592000s en",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": -2592000
+      },
+      "expected": "last month",
+      "context": {
+        "locale": "en"
+      }
+    },
+    {
+      "name": "Format.relative -5184000s hu",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": -5184000
+      },
+      "expected": "előző hónap",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "Format.relative -5184000s en",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": -5184000
+      },
+      "expected": "last month",
+      "context": {
+        "locale": "en"
+      }
+    },
+    {
+      "name": "Format.relative -6480000s hu",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": -6480000
+      },
+      "expected": "2 hónappal ezelőtt",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "Format.relative -6480000s en",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": -6480000
+      },
+      "expected": "2 months ago",
+      "context": {
+        "locale": "en"
+      }
+    },
+    {
+      "name": "Format.relative -17280000s hu",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": -17280000
+      },
+      "expected": "6 hónappal ezelőtt",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "Format.relative -17280000s en",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": -17280000
+      },
+      "expected": "6 months ago",
+      "context": {
+        "locale": "en"
+      }
+    },
+    {
+      "name": "Format.relative -31536000s hu",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": -31536000
+      },
+      "expected": "előző év",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "Format.relative -31536000s en",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": -31536000
+      },
+      "expected": "last year",
+      "context": {
+        "locale": "en"
+      }
+    },
+    {
+      "name": "Format.relative -63072000s hu",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": -63072000
+      },
+      "expected": "2 évvel ezelőtt",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "Format.relative -63072000s en",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": -63072000
+      },
+      "expected": "2 years ago",
+      "context": {
+        "locale": "en"
+      }
+    },
+    {
+      "name": "Format.relative +30s hu",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": 30
+      },
+      "expected": "30 másodperc múlva",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "Format.relative +30s en",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": 30
+      },
+      "expected": "in 30 seconds",
+      "context": {
+        "locale": "en"
+      }
+    },
+    {
+      "name": "Format.relative +300s hu",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": 300
+      },
+      "expected": "5 perc múlva",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "Format.relative +300s en",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": 300
+      },
+      "expected": "in 5 minutes",
+      "context": {
+        "locale": "en"
+      }
+    },
+    {
+      "name": "Format.relative +3600s hu",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": 3600
+      },
+      "expected": "1 óra múlva",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "Format.relative +3600s en",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": 3600
+      },
+      "expected": "in 1 hour",
+      "context": {
+        "locale": "en"
+      }
+    },
+    {
+      "name": "Format.relative +86400s hu",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": 86400
+      },
+      "expected": "holnap",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "Format.relative +86400s en",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": 86400
+      },
+      "expected": "tomorrow",
+      "context": {
+        "locale": "en"
+      }
+    },
+    {
+      "name": "Format.relative +172800s hu",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": 172800
+      },
+      "expected": "holnapután",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "Format.relative +172800s en",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": 172800
+      },
+      "expected": "in 2 days",
+      "context": {
+        "locale": "en"
+      }
+    },
+    {
+      "name": "Format.relative +604800s hu",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": 604800
+      },
+      "expected": "következő hét",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "Format.relative +604800s en",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": 604800
+      },
+      "expected": "next week",
+      "context": {
+        "locale": "en"
+      }
+    },
+    {
+      "name": "Format.relative +2592000s hu",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": 2592000
+      },
+      "expected": "4 hét múlva",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "Format.relative +2592000s en",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": 2592000
+      },
+      "expected": "in 4 weeks",
+      "context": {
+        "locale": "en"
+      }
+    },
+    {
+      "name": "Format.relative +6480000s hu",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": 6480000
+      },
+      "expected": "2 hónap múlva",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "Format.relative +6480000s en",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": 6480000
+      },
+      "expected": "in 2 months",
+      "context": {
+        "locale": "en"
+      }
+    },
+    {
+      "name": "Format.relative +31536000s hu",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": 31536000
+      },
+      "expected": "következő év",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "Format.relative +31536000s en",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": 31536000
+      },
+      "expected": "next year",
+      "context": {
+        "locale": "en"
+      }
+    },
+    {
+      "name": "Format.relative sub-second is cut",
+      "fn": "relativeOffset",
+      "input": {
+        "seconds": -0.6
+      },
+      "expected": "most",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "Format.relative date",
+      "fn": "relative",
+      "input": {
+        "iso": "2026-12-01T09:36:00Z"
+      },
+      "expected": "5 perccel ezelőtt",
+      "context": {
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "Format.relative date en",
+      "fn": "relative",
+      "input": {
+        "iso": "2026-12-01T09:36:00Z"
+      },
+      "expected": "5 minutes ago",
+      "context": {
+        "locale": "en"
+      }
+    },
+    {
+      "name": "Format.relative other now",
+      "fn": "relative",
+      "input": {
+        "iso": "2026-12-01T09:36:00Z"
+      },
+      "expected": "1 órával ezelőtt",
+      "context": {
+        "locale": "hu",
+        "now": "2026-12-01T10:36:00Z"
+      }
+    },
+    {
+      "name": "ISO8601DateFormatter 2026-12-01T09:36:00Z",
+      "fn": "isoEpoch",
+      "input": {
+        "s": "2026-12-01T09:36:00Z"
+      },
+      "expected": 1796117760
+    },
+    {
+      "name": "ISO8601DateFormatter 2026-12-01T09:36:00+01:00",
+      "fn": "isoEpoch",
+      "input": {
+        "s": "2026-12-01T09:36:00+01:00"
+      },
+      "expected": 1796114160
+    },
+    {
+      "name": "ISO8601DateFormatter 2026-12-01T09:36:00+0100",
+      "fn": "isoEpoch",
+      "input": {
+        "s": "2026-12-01T09:36:00+0100"
+      },
+      "expected": 1796114160
+    },
+    {
+      "name": "ISO8601DateFormatter 2026-12-01T09:36:00.123Z",
+      "fn": "isoEpoch",
+      "input": {
+        "s": "2026-12-01T09:36:00.123Z"
+      },
+      "expected": null
+    },
+    {
+      "name": "ISO8601DateFormatter 2026-12-01T09:36:00",
+      "fn": "isoEpoch",
+      "input": {
+        "s": "2026-12-01T09:36:00"
+      },
+      "expected": null
+    },
+    {
+      "name": "ISO8601DateFormatter 2026-12-01",
+      "fn": "isoEpoch",
+      "input": {
+        "s": "2026-12-01"
+      },
+      "expected": null
+    },
+    {
+      "name": "ISO8601DateFormatter 2026-12-01T24:00:00Z",
+      "fn": "isoEpoch",
+      "input": {
+        "s": "2026-12-01T24:00:00Z"
+      },
+      "expected": 1796169600
+    },
+    {
+      "name": "ISO8601DateFormatter 2026-02-30T09:36:00Z",
+      "fn": "isoEpoch",
+      "input": {
+        "s": "2026-02-30T09:36:00Z"
+      },
+      "expected": 1772444160
+    },
+    {
+      "name": "DeepLinkTests.roundTrip url",
+      "fn": "deepLinkURL",
+      "input": {
+        "id": "light.nappali_lampa"
+      },
+      "expected": "homatic://entity/light.nappali_lampa"
+    },
+    {
+      "name": "DeepLinkTests.roundTrip id",
+      "fn": "deepLinkEntityID",
+      "input": {
+        "url": "homatic://entity/light.nappali_lampa"
+      },
+      "expected": "light.nappali_lampa"
+    },
+    {
+      "name": "DeepLinkTests.rejects https://entity/light.x",
+      "fn": "deepLinkEntityID",
+      "input": {
+        "url": "https://entity/light.x"
+      },
+      "expected": null
+    },
+    {
+      "name": "DeepLinkTests.rejects homatic://other/light.x",
+      "fn": "deepLinkEntityID",
+      "input": {
+        "url": "homatic://other/light.x"
+      },
+      "expected": null
+    },
+    {
+      "name": "DeepLinkTests.rejects homatic://entity/nodot",
+      "fn": "deepLinkEntityID",
+      "input": {
+        "url": "homatic://entity/nodot"
+      },
+      "expected": null
+    },
+    {
+      "name": "DeepLinkTests.rejects homatic://entity/a.b.c",
+      "fn": "deepLinkEntityID",
+      "input": {
+        "url": "homatic://entity/a.b.c"
+      },
+      "expected": null
+    },
+    {
+      "name": "DeepLinkTests.rejects homatic://entity/light.x%3Bdrop",
+      "fn": "deepLinkEntityID",
+      "input": {
+        "url": "homatic://entity/light.x%3Bdrop"
+      },
+      "expected": null
+    },
+    {
+      "name": "EntityServiceTests.toggle lock locked",
+      "fn": "serviceToggle",
+      "input": {
+        "domain": "lock",
+        "state": "locked"
+      },
+      "expected": "lock.unlock"
+    },
+    {
+      "name": "EntityServiceTests.toggle lock unlocked",
+      "fn": "serviceToggle",
+      "input": {
+        "domain": "lock",
+        "state": "unlocked"
+      },
+      "expected": "lock.lock"
+    },
+    {
+      "name": "EntityServiceTests.toggle cover open",
+      "fn": "serviceToggle",
+      "input": {
+        "domain": "cover",
+        "state": "open"
+      },
+      "expected": "cover.toggle"
+    },
+    {
+      "name": "EntityServiceTests.toggle button unknown",
+      "fn": "serviceToggle",
+      "input": {
+        "domain": "button",
+        "state": "unknown"
+      },
+      "expected": "button.press"
+    },
+    {
+      "name": "EntityServiceTests.toggle input_button unknown",
+      "fn": "serviceToggle",
+      "input": {
+        "domain": "input_button",
+        "state": "unknown"
+      },
+      "expected": "input_button.press"
+    },
+    {
+      "name": "EntityServiceTests.toggle scene x",
+      "fn": "serviceToggle",
+      "input": {
+        "domain": "scene",
+        "state": "x"
+      },
+      "expected": "scene.turn_on"
+    },
+    {
+      "name": "EntityServiceTests.toggle script off",
+      "fn": "serviceToggle",
+      "input": {
+        "domain": "script",
+        "state": "off"
+      },
+      "expected": "script.turn_on"
+    },
+    {
+      "name": "EntityServiceTests.toggle light on",
+      "fn": "serviceToggle",
+      "input": {
+        "domain": "light",
+        "state": "on"
+      },
+      "expected": "light.toggle"
+    },
+    {
+      "name": "EntityServiceTests.toggle media_player on",
+      "fn": "serviceToggle",
+      "input": {
+        "domain": "media_player",
+        "state": "on"
+      },
+      "expected": "media_player.toggle"
+    },
+    {
+      "name": "EntityServiceTests.toggle sensor 1",
+      "fn": "serviceToggle",
+      "input": {
+        "domain": "sensor",
+        "state": "1"
+      },
+      "expected": "homeassistant.toggle"
+    },
+    {
+      "name": "EntityServiceTests.turnOnOff turnOn lock",
+      "fn": "serviceTurnOn",
+      "input": {
+        "domain": "lock"
+      },
+      "expected": "lock.unlock"
+    },
+    {
+      "name": "EntityServiceTests.turnOnOff turnOn cover",
+      "fn": "serviceTurnOn",
+      "input": {
+        "domain": "cover"
+      },
+      "expected": "cover.open_cover"
+    },
+    {
+      "name": "EntityServiceTests.turnOnOff turnOn climate",
+      "fn": "serviceTurnOn",
+      "input": {
+        "domain": "climate"
+      },
+      "expected": "climate.turn_on"
+    },
+    {
+      "name": "EntityServiceTests.turnOnOff turnOn button",
+      "fn": "serviceTurnOn",
+      "input": {
+        "domain": "button"
+      },
+      "expected": "button.press"
+    },
+    {
+      "name": "EntityServiceTests.turnOnOff turnOn sensor",
+      "fn": "serviceTurnOn",
+      "input": {
+        "domain": "sensor"
+      },
+      "expected": null
+    },
+    {
+      "name": "EntityServiceTests.turnOnOff turnOff lock",
+      "fn": "serviceTurnOff",
+      "input": {
+        "domain": "lock"
+      },
+      "expected": "lock.lock"
+    },
+    {
+      "name": "EntityServiceTests.turnOnOff turnOff cover",
+      "fn": "serviceTurnOff",
+      "input": {
+        "domain": "cover"
+      },
+      "expected": "cover.close_cover"
+    },
+    {
+      "name": "EntityServiceTests.turnOnOff turnOff light",
+      "fn": "serviceTurnOff",
+      "input": {
+        "domain": "light"
+      },
+      "expected": "light.turn_off"
+    },
+    {
+      "name": "EntityServiceTests.turnOnOff turnOff scene",
+      "fn": "serviceTurnOff",
+      "input": {
+        "domain": "scene"
+      },
+      "expected": null
+    },
+    {
+      "name": "EntityServiceTests.turnOnOff turnOff button",
+      "fn": "serviceTurnOff",
+      "input": {
+        "domain": "button"
+      },
+      "expected": null
+    },
+    {
+      "name": "EntityServiceTests.sensitiveCalls lock.unlock locked",
+      "fn": "serviceSensitive",
+      "input": {
+        "domain": "lock",
+        "service": "unlock",
+        "state": "locked"
+      },
+      "expected": true
+    },
+    {
+      "name": "EntityServiceTests.sensitiveCalls lock.open None",
+      "fn": "serviceSensitive",
+      "input": {
+        "domain": "lock",
+        "service": "open"
+      },
+      "expected": true
+    },
+    {
+      "name": "EntityServiceTests.sensitiveCalls lock.lock unlocked",
+      "fn": "serviceSensitive",
+      "input": {
+        "domain": "lock",
+        "service": "lock",
+        "state": "unlocked"
+      },
+      "expected": false
+    },
+    {
+      "name": "EntityServiceTests.sensitiveCalls cover.open_cover closed",
+      "fn": "serviceSensitive",
+      "input": {
+        "domain": "cover",
+        "service": "open_cover",
+        "state": "closed"
+      },
+      "expected": true
+    },
+    {
+      "name": "EntityServiceTests.sensitiveCalls cover.close_cover open",
+      "fn": "serviceSensitive",
+      "input": {
+        "domain": "cover",
+        "service": "close_cover",
+        "state": "open"
+      },
+      "expected": false
+    },
+    {
+      "name": "EntityServiceTests.sensitiveCalls cover.toggle closed",
+      "fn": "serviceSensitive",
+      "input": {
+        "domain": "cover",
+        "service": "toggle",
+        "state": "closed"
+      },
+      "expected": true
+    },
+    {
+      "name": "EntityServiceTests.sensitiveCalls cover.toggle open",
+      "fn": "serviceSensitive",
+      "input": {
+        "domain": "cover",
+        "service": "toggle",
+        "state": "open"
+      },
+      "expected": false
+    },
+    {
+      "name": "EntityServiceTests.sensitiveCalls cover.toggle opening",
+      "fn": "serviceSensitive",
+      "input": {
+        "domain": "cover",
+        "service": "toggle",
+        "state": "opening"
+      },
+      "expected": false
+    },
+    {
+      "name": "EntityServiceTests.sensitiveCalls light.toggle off",
+      "fn": "serviceSensitive",
+      "input": {
+        "domain": "light",
+        "service": "toggle",
+        "state": "off"
+      },
+      "expected": false
+    },
+    {
+      "name": "EntityActivity light with brightness",
+      "fn": "activityState",
+      "input": {
+        "entity": "light.l"
+      },
+      "expected": {
+        "stateText": "50%",
+        "detail": null,
+        "progress": 0.5019607843137255,
+        "endDate": null,
+        "active": true
+      },
+      "context": {
+        "entities": {
+          "light.l": {
+            "s": "on",
+            "a": {
+              "brightness": 128
+            }
+          }
+        },
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "EntityActivity remaining h:m:s",
+      "fn": "activityState",
+      "input": {
+        "entity": "sensor.w"
+      },
+      "expected": {
+        "stateText": "Run",
+        "detail": null,
+        "progress": null,
+        "endDate": "2026-12-01T11:04:45Z",
+        "active": true
+      },
+      "context": {
+        "entities": {
+          "sensor.w": {
+            "s": "run",
+            "a": {
+              "remaining": "1:23:45"
+            }
+          }
+        },
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "EntityActivity remaining minutes",
+      "fn": "activityState",
+      "input": {
+        "entity": "sensor.w"
+      },
+      "expected": {
+        "stateText": "Run",
+        "detail": "washing",
+        "progress": null,
+        "endDate": "2026-12-01T10:11:00Z",
+        "active": true
+      },
+      "context": {
+        "entities": {
+          "sensor.w": {
+            "s": "run",
+            "a": {
+              "remaining_time": 30,
+              "status": "washing"
+            }
+          }
+        },
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "EntityActivity media player hu",
+      "fn": "activityState",
+      "input": {
+        "entity": "media_player.m"
+      },
+      "expected": {
+        "stateText": "Lejátszás · Song",
+        "detail": "Song",
+        "progress": 1,
+        "endDate": null,
+        "active": true
+      },
+      "context": {
+        "entities": {
+          "media_player.m": {
+            "s": "playing",
+            "a": {
+              "media_title": "Song",
+              "current_position": 150
+            }
+          }
+        },
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "EntityActivity media player en",
+      "fn": "activityState",
+      "input": {
+        "entity": "media_player.m"
+      },
+      "expected": {
+        "stateText": "Playing · Song",
+        "detail": "Song",
+        "progress": 1,
+        "endDate": null,
+        "active": true
+      },
+      "context": {
+        "entities": {
+          "media_player.m": {
+            "s": "playing",
+            "a": {
+              "media_title": "Song",
+              "current_position": 150
+            }
+          }
+        },
+        "locale": "en"
+      }
+    },
+    {
+      "name": "EntityActivity future timestamp",
+      "fn": "activityState",
+      "input": {
+        "entity": "sensor.t"
+      },
+      "expected": {
+        "stateText": "2 óra múlva",
+        "detail": null,
+        "progress": null,
+        "endDate": "2026-12-01T12:00:00Z",
+        "active": true
+      },
+      "context": {
+        "entities": {
+          "sensor.t": {
+            "s": "2026-12-01T12:00:00Z",
+            "a": {
+              "device_class": "timestamp"
+            }
+          }
+        },
+        "locale": "hu"
+      }
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "area": "icons",
+  "$comment": "Platform-neutral icon facts only: iOS resolves entity icons to SF Symbols and Android to MDI names (Kotlin tests only), so just the plugin MDI glyph table (MDIIcons, mdi-codepoints.json) is shared. fn: mdiCodepoint {name} -> Int (first Unicode scalar of MDIIcons.glyph; unknown names give help-circle-outline).",
+  "cases": [
+    {
+      "name": "IconsTests.pluginMDIGlyphs mdi:account",
+      "fn": "mdiCodepoint",
+      "input": {
+        "name": "mdi:account"
+      },
+      "expected": 983044
+    },
+    {
+      "name": "IconsTests.pluginMDIGlyphs mdi:shield-off-outline",
+      "fn": "mdiCodepoint",
+      "input": {
+        "name": "mdi:shield-off-outline"
+      },
+      "expected": 985500
+    },
+    {
+      "name": "IconsTests.pluginMDIGlyphs hass:account",
+      "fn": "mdiCodepoint",
+      "input": {
+        "name": "hass:account"
+      },
+      "expected": 983044
+    },
+    {
+      "name": "IconsTests.pluginMDIGlyphs account",
+      "fn": "mdiCodepoint",
+      "input": {
+        "name": "account"
+      },
+      "expected": 983044
+    },
+    {
+      "name": "IconsTests.pluginMDIGlyphs mdi:zzz-unknown",
+      "fn": "mdiCodepoint",
+      "input": {
+        "name": "mdi:zzz-unknown"
+      },
+      "expected": 984613
+    },
+    {
+      "name": "IconsTests.pluginMDIGlyphs mdi:help-circle-outline",
+      "fn": "mdiCodepoint",
+      "input": {
+        "name": "mdi:help-circle-outline"
+      },
+      "expected": 984613
+    }
+  ]
+}

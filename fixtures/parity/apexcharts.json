@@ -1,0 +1,1136 @@
+{
+  "area": "apexcharts",
+  "$comment": [
+    "apexcharts-card math (iOS ApexChartsCard.swift ApexSpec). Instants are ISO 8601 UTC strings; calendar maths run in Europe/Budapest.",
+    "duration {s} -> {value, unit} | null (ApexSpec.Duration.parse; unit: year month week day hour minute second).",
+    "spec {config, fields?} -> (only the listed keys when `fields` is given) {usesStatistics, title, showStates, stacked, spanEnd, span:{value,unit}, axes:[{id,min,max,decimals,log}], series:[{entity,kind,axis,unit,precision,color('#RRGGBB'|null),statType,period,groupFunc,groupBy:{value,unit}|null,inLegend,inChart,dataLabels,inHeader,statSource}]}.",
+    "window {config, now} -> [startISO, endISO] (ApexSpec.window).",
+    "group {points:[[iso,value]], by:'1y', func, from} -> [[iso,value]] (ApexSpec.group; `by` parsed with Duration.parse).",
+    "reduce {values, func} -> number | null (ApexSpec.reduce).",
+    "ticks {lo, hi, count, decimals|null} -> {values, decimals} (ApexSpec.ticks).",
+    "niceAxis {lo, hi, count, decimals|null, fixedMin, fixedMax} -> {domain:[lo,hi], values, decimals}.",
+    "logAxis {values, min|null, max|null} -> {domain:[lo,hi], values, decimals}.",
+    "xDomain {start, end, unit} -> [startISO, endISO] (ApexSpec.xDomain).",
+    "periodUnit {period|null} -> unit name (ApexChartsCard.periodUnit).",
+    "Not vectored (locale dependent text): valueText; covered by the unit tests on both sides."
+  ],
+  "context": {
+    "locale": "hu"
+  },
+  "tolerance": 1e-09,
+  "cases": [
+    {
+      "name": "durations ('1y')",
+      "fn": "duration",
+      "input": {
+        "s": "1y"
+      },
+      "expected": {
+        "value": 1,
+        "unit": "year"
+      }
+    },
+    {
+      "name": "durations ('5y')",
+      "fn": "duration",
+      "input": {
+        "s": "5y"
+      },
+      "expected": {
+        "value": 5,
+        "unit": "year"
+      }
+    },
+    {
+      "name": "durations ('12month')",
+      "fn": "duration",
+      "input": {
+        "s": "12month"
+      },
+      "expected": {
+        "value": 12,
+        "unit": "month"
+      }
+    },
+    {
+      "name": "durations ('1w')",
+      "fn": "duration",
+      "input": {
+        "s": "1w"
+      },
+      "expected": {
+        "value": 1,
+        "unit": "week"
+      }
+    },
+    {
+      "name": "durations ('2d')",
+      "fn": "duration",
+      "input": {
+        "s": "2d"
+      },
+      "expected": {
+        "value": 2,
+        "unit": "day"
+      }
+    },
+    {
+      "name": "durations ('4h')",
+      "fn": "duration",
+      "input": {
+        "s": "4h"
+      },
+      "expected": {
+        "value": 4,
+        "unit": "hour"
+      }
+    },
+    {
+      "name": "durations ('30min')",
+      "fn": "duration",
+      "input": {
+        "s": "30min"
+      },
+      "expected": {
+        "value": 30,
+        "unit": "minute"
+      }
+    },
+    {
+      "name": "durations ('day')",
+      "fn": "duration",
+      "input": {
+        "s": "day"
+      },
+      "expected": {
+        "value": 1,
+        "unit": "day"
+      }
+    },
+    {
+      "name": "durations ('')",
+      "fn": "duration",
+      "input": {
+        "s": ""
+      },
+      "expected": null
+    },
+    {
+      "name": "durations ('3x')",
+      "fn": "duration",
+      "input": {
+        "s": "3x"
+      },
+      "expected": null
+    },
+    {
+      "name": "durations ('0d')",
+      "fn": "duration",
+      "input": {
+        "s": "0d"
+      },
+      "expected": null
+    },
+    {
+      "name": "durations (nil)",
+      "fn": "duration",
+      "input": {
+        "s": null
+      },
+      "expected": null
+    },
+    {
+      "name": "statisticsDetection (plain)",
+      "fn": "spec",
+      "input": {
+        "config": {
+          "series": [
+            {
+              "entity": "sensor.a"
+            }
+          ]
+        }
+      },
+      "expected": {
+        "usesStatistics": false,
+        "title": null,
+        "showStates": false,
+        "stacked": false,
+        "spanEnd": null,
+        "span": {
+          "value": 1,
+          "unit": "day"
+        },
+        "axes": [],
+        "series": [
+          {
+            "entity": "sensor.a",
+            "kind": "line",
+            "axis": null,
+            "unit": null,
+            "precision": null,
+            "color": null,
+            "statType": "mean",
+            "period": "hour",
+            "groupFunc": null,
+            "groupBy": null,
+            "inLegend": true,
+            "inChart": true,
+            "dataLabels": false,
+            "inHeader": true,
+            "statSource": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "statisticsDetection (statistics)",
+      "fn": "spec",
+      "input": {
+        "config": {
+          "series": [
+            {
+              "entity": "sensor.a",
+              "statistics": {
+                "type": "change"
+              }
+            }
+          ]
+        },
+        "fields": [
+          "usesStatistics"
+        ]
+      },
+      "expected": {
+        "usesStatistics": true
+      }
+    },
+    {
+      "name": "statisticsDetection (group_by)",
+      "fn": "spec",
+      "input": {
+        "config": {
+          "series": [
+            {
+              "entity": "sensor.a",
+              "group_by": {
+                "func": "avg",
+                "duration": "1d"
+              }
+            }
+          ]
+        },
+        "fields": [
+          "usesStatistics"
+        ]
+      },
+      "expected": {
+        "usesStatistics": true
+      }
+    },
+    {
+      "name": "seriesDefaults",
+      "fn": "spec",
+      "input": {
+        "config": {
+          "header": {
+            "title": "T",
+            "show": false
+          },
+          "series": [
+            {
+              "entity": "sensor.a",
+              "type": "column",
+              "yaxis_id": "kwh",
+              "color": "#ff0000",
+              "float_precision": 1,
+              "statistics": {
+                "type": "change",
+                "period": "month"
+              },
+              "group_by": {
+                "func": "sum",
+                "duration": "1y"
+              },
+              "show": {
+                "in_legend": false
+              }
+            },
+            {
+              "entity": "sensor.b"
+            }
+          ]
+        },
+        "fields": [
+          "title",
+          "series"
+        ]
+      },
+      "expected": {
+        "title": null,
+        "series": [
+          {
+            "entity": "sensor.a",
+            "kind": "column",
+            "axis": "kwh",
+            "unit": null,
+            "precision": 1,
+            "color": "#FF0000",
+            "statType": "change",
+            "period": "month",
+            "groupFunc": "sum",
+            "groupBy": {
+              "value": 1,
+              "unit": "year"
+            },
+            "inLegend": false,
+            "inChart": true,
+            "dataLabels": false,
+            "inHeader": true,
+            "statSource": true
+          },
+          {
+            "entity": "sensor.b",
+            "kind": "line",
+            "axis": null,
+            "unit": null,
+            "precision": null,
+            "color": null,
+            "statType": "mean",
+            "period": "hour",
+            "groupFunc": null,
+            "groupBy": null,
+            "inLegend": true,
+            "inChart": true,
+            "dataLabels": false,
+            "inHeader": true,
+            "statSource": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "logarithmicFromApexConfig (apex_config)",
+      "fn": "spec",
+      "input": {
+        "config": {
+          "yaxis": [
+            {
+              "apex_config": {
+                "logarithmic": true
+              }
+            }
+          ],
+          "series": []
+        },
+        "fields": [
+          "axes"
+        ]
+      },
+      "expected": {
+        "axes": [
+          {
+            "id": null,
+            "min": null,
+            "max": null,
+            "decimals": null,
+            "log": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "logarithmicFromApexConfig (root)",
+      "fn": "spec",
+      "input": {
+        "config": {
+          "yaxis": [
+            {
+              "logarithmic": true
+            }
+          ],
+          "series": []
+        },
+        "fields": [
+          "axes"
+        ]
+      },
+      "expected": {
+        "axes": [
+          {
+            "id": null,
+            "min": null,
+            "max": null,
+            "decimals": null,
+            "log": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "logarithmicFromApexConfig (off)",
+      "fn": "spec",
+      "input": {
+        "config": {
+          "yaxis": [
+            {
+              "min": 1
+            }
+          ],
+          "series": []
+        },
+        "fields": [
+          "axes"
+        ]
+      },
+      "expected": {
+        "axes": [
+          {
+            "id": null,
+            "min": 1,
+            "max": null,
+            "decimals": null,
+            "log": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "statesFollowTheHeader (title)",
+      "fn": "spec",
+      "input": {
+        "config": {
+          "header": {
+            "title": "T"
+          },
+          "series": []
+        },
+        "fields": [
+          "showStates",
+          "title"
+        ]
+      },
+      "expected": {
+        "showStates": true,
+        "title": "T"
+      }
+    },
+    {
+      "name": "statesFollowTheHeader (show_states false)",
+      "fn": "spec",
+      "input": {
+        "config": {
+          "header": {
+            "title": "T",
+            "show_states": false
+          },
+          "series": []
+        },
+        "fields": [
+          "showStates"
+        ]
+      },
+      "expected": {
+        "showStates": false
+      }
+    },
+    {
+      "name": "statesFollowTheHeader (show false)",
+      "fn": "spec",
+      "input": {
+        "config": {
+          "header": {
+            "show": false
+          },
+          "series": []
+        },
+        "fields": [
+          "showStates"
+        ]
+      },
+      "expected": {
+        "showStates": false
+      }
+    },
+    {
+      "name": "statesFollowTheHeader (no header)",
+      "fn": "spec",
+      "input": {
+        "config": {
+          "series": []
+        },
+        "fields": [
+          "showStates"
+        ]
+      },
+      "expected": {
+        "showStates": false
+      }
+    },
+    {
+      "name": "seriesCanLeaveTheHeader",
+      "fn": "spec",
+      "input": {
+        "config": {
+          "header": {
+            "title": "T"
+          },
+          "series": [
+            {
+              "entity": "sensor.a",
+              "show": {
+                "in_header": false
+              }
+            },
+            {
+              "entity": "sensor.b"
+            }
+          ]
+        },
+        "fields": [
+          "series"
+        ]
+      },
+      "expected": {
+        "series": [
+          {
+            "entity": "sensor.a",
+            "kind": "line",
+            "axis": null,
+            "unit": null,
+            "precision": null,
+            "color": null,
+            "statType": "mean",
+            "period": "hour",
+            "groupFunc": null,
+            "groupBy": null,
+            "inLegend": true,
+            "inChart": true,
+            "dataLabels": false,
+            "inHeader": false,
+            "statSource": false
+          },
+          {
+            "entity": "sensor.b",
+            "kind": "line",
+            "axis": null,
+            "unit": null,
+            "precision": null,
+            "color": null,
+            "statType": "mean",
+            "period": "hour",
+            "groupFunc": null,
+            "groupBy": null,
+            "inLegend": true,
+            "inChart": true,
+            "dataLabels": false,
+            "inHeader": true,
+            "statSource": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "windowEndsAtTheEndOfTheYear",
+      "fn": "window",
+      "input": {
+        "config": {
+          "graph_span": "5y",
+          "span": {
+            "end": "year"
+          },
+          "series": []
+        },
+        "now": "2026-12-24T09:00:00Z"
+      },
+      "expected": [
+        "2021-12-31T23:00:00Z",
+        "2026-12-31T23:00:00Z"
+      ]
+    },
+    {
+      "name": "windowEndsAtTheEndOfTheYear (plain)",
+      "fn": "window",
+      "input": {
+        "config": {
+          "graph_span": "2d",
+          "series": []
+        },
+        "now": "2026-12-24T09:00:00Z"
+      },
+      "expected": [
+        "2026-12-22T09:00:00Z",
+        "2026-12-24T09:00:00Z"
+      ]
+    },
+    {
+      "name": "groupByYearSums",
+      "fn": "group",
+      "input": {
+        "points": [
+          [
+            "2021-11-30T23:00:00Z",
+            99
+          ],
+          [
+            "2022-06-30T22:00:00Z",
+            10
+          ],
+          [
+            "2022-11-30T23:00:00Z",
+            5
+          ],
+          [
+            "2022-12-31T23:00:00Z",
+            1
+          ],
+          [
+            "2023-05-31T22:00:00Z",
+            2
+          ],
+          [
+            "2025-02-28T23:00:00Z",
+            7
+          ]
+        ],
+        "by": "1y",
+        "func": "sum",
+        "from": "2021-12-31T23:00:00Z"
+      },
+      "expected": [
+        [
+          "2021-12-31T23:00:00Z",
+          15
+        ],
+        [
+          "2022-12-31T23:00:00Z",
+          3
+        ],
+        [
+          "2024-12-31T23:00:00Z",
+          7
+        ]
+      ]
+    },
+    {
+      "name": "groupAlignsCalendarUnitsAndKeepsFixedSteps (1d)",
+      "fn": "group",
+      "input": {
+        "points": [
+          [
+            "2026-12-01T04:00:00Z",
+            1
+          ],
+          [
+            "2026-12-01T06:00:00Z",
+            3
+          ],
+          [
+            "2026-12-01T08:00:00Z",
+            5
+          ]
+        ],
+        "by": "1d",
+        "func": "avg",
+        "from": "2026-12-01T03:30:00Z"
+      },
+      "expected": [
+        [
+          "2026-11-30T23:00:00Z",
+          3
+        ]
+      ]
+    },
+    {
+      "name": "groupAlignsCalendarUnitsAndKeepsFixedSteps (4h)",
+      "fn": "group",
+      "input": {
+        "points": [
+          [
+            "2026-12-01T04:00:00Z",
+            1
+          ],
+          [
+            "2026-12-01T06:00:00Z",
+            3
+          ],
+          [
+            "2026-12-01T08:00:00Z",
+            5
+          ]
+        ],
+        "by": "4h",
+        "func": "max",
+        "from": "2026-12-01T03:00:00Z"
+      },
+      "expected": [
+        [
+          "2026-12-01T03:00:00Z",
+          3
+        ],
+        [
+          "2026-12-01T07:00:00Z",
+          5
+        ]
+      ]
+    },
+    {
+      "name": "reducers (avg [4, 1, 3, 2])",
+      "fn": "reduce",
+      "input": {
+        "values": [
+          4,
+          1,
+          3,
+          2
+        ],
+        "func": "avg"
+      },
+      "expected": 2.5
+    },
+    {
+      "name": "reducers (min [4, 1, 3, 2])",
+      "fn": "reduce",
+      "input": {
+        "values": [
+          4,
+          1,
+          3,
+          2
+        ],
+        "func": "min"
+      },
+      "expected": 1
+    },
+    {
+      "name": "reducers (max [4, 1, 3, 2])",
+      "fn": "reduce",
+      "input": {
+        "values": [
+          4,
+          1,
+          3,
+          2
+        ],
+        "func": "max"
+      },
+      "expected": 4
+    },
+    {
+      "name": "reducers (sum [4, 1, 3, 2])",
+      "fn": "reduce",
+      "input": {
+        "values": [
+          4,
+          1,
+          3,
+          2
+        ],
+        "func": "sum"
+      },
+      "expected": 10
+    },
+    {
+      "name": "reducers (first [4, 1, 3, 2])",
+      "fn": "reduce",
+      "input": {
+        "values": [
+          4,
+          1,
+          3,
+          2
+        ],
+        "func": "first"
+      },
+      "expected": 4
+    },
+    {
+      "name": "reducers (last [4, 1, 3, 2])",
+      "fn": "reduce",
+      "input": {
+        "values": [
+          4,
+          1,
+          3,
+          2
+        ],
+        "func": "last"
+      },
+      "expected": 2
+    },
+    {
+      "name": "reducers (delta [4, 1, 3, 2])",
+      "fn": "reduce",
+      "input": {
+        "values": [
+          4,
+          1,
+          3,
+          2
+        ],
+        "func": "delta"
+      },
+      "expected": 3
+    },
+    {
+      "name": "reducers (diff [4, 1, 3, 2])",
+      "fn": "reduce",
+      "input": {
+        "values": [
+          4,
+          1,
+          3,
+          2
+        ],
+        "func": "diff"
+      },
+      "expected": -2
+    },
+    {
+      "name": "reducers (median [4, 1, 3, 2])",
+      "fn": "reduce",
+      "input": {
+        "values": [
+          4,
+          1,
+          3,
+          2
+        ],
+        "func": "median"
+      },
+      "expected": 2.5
+    },
+    {
+      "name": "reducers (median [5, 1, 3])",
+      "fn": "reduce",
+      "input": {
+        "values": [
+          5,
+          1,
+          3
+        ],
+        "func": "median"
+      },
+      "expected": 3
+    },
+    {
+      "name": "reducers (avg [])",
+      "fn": "reduce",
+      "input": {
+        "values": [],
+        "func": "avg"
+      },
+      "expected": null
+    },
+    {
+      "name": "ticksRespectDecimals",
+      "fn": "ticks",
+      "input": {
+        "lo": 13.2,
+        "hi": 15.1,
+        "count": 3,
+        "decimals": 0
+      },
+      "expected": {
+        "values": [
+          14,
+          15
+        ],
+        "decimals": 0
+      }
+    },
+    {
+      "name": "ticksPickRoundSteps (kwh)",
+      "fn": "ticks",
+      "input": {
+        "lo": 0,
+        "hi": 8100,
+        "count": 4,
+        "decimals": null
+      },
+      "expected": {
+        "values": [
+          0,
+          2500,
+          5000,
+          7500
+        ],
+        "decimals": 0
+      }
+    },
+    {
+      "name": "ticksPickRoundSteps (cop)",
+      "fn": "ticks",
+      "input": {
+        "lo": 0,
+        "hi": 4,
+        "count": 4,
+        "decimals": 1
+      },
+      "expected": {
+        "values": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "decimals": 1
+      }
+    },
+    {
+      "name": "ticksPickRoundSteps (small)",
+      "fn": "ticks",
+      "input": {
+        "lo": 1.9,
+        "hi": 2.6,
+        "count": 3,
+        "decimals": null
+      },
+      "expected": {
+        "values": [
+          2.0,
+          2.25,
+          2.5
+        ],
+        "decimals": 2
+      }
+    },
+    {
+      "name": "xDomainCoversWholeUnits",
+      "fn": "xDomain",
+      "input": {
+        "start": "2026-06-01T09:41:00Z",
+        "end": "2026-12-01T09:41:00Z",
+        "unit": "month"
+      },
+      "expected": [
+        "2026-05-31T22:00:00Z",
+        "2026-12-31T23:00:00Z"
+      ]
+    },
+    {
+      "name": "freeBoundsGrowToRoundTicks",
+      "fn": "niceAxis",
+      "input": {
+        "lo": 14.1,
+        "hi": 15.4,
+        "count": 3,
+        "decimals": 0,
+        "fixedMin": false,
+        "fixedMax": false
+      },
+      "expected": {
+        "domain": [
+          14,
+          16
+        ],
+        "values": [
+          14,
+          15,
+          16
+        ],
+        "decimals": 0
+      }
+    },
+    {
+      "name": "fixedBoundsStay (both)",
+      "fn": "niceAxis",
+      "input": {
+        "lo": 0,
+        "hi": 4,
+        "count": 4,
+        "decimals": 1,
+        "fixedMin": true,
+        "fixedMax": true
+      },
+      "expected": {
+        "domain": [
+          0,
+          4
+        ],
+        "values": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "decimals": 1
+      }
+    },
+    {
+      "name": "fixedBoundsStay (min only)",
+      "fn": "niceAxis",
+      "input": {
+        "lo": 0,
+        "hi": 8100,
+        "count": 4,
+        "decimals": null,
+        "fixedMin": true,
+        "fixedMax": false
+      },
+      "expected": {
+        "domain": [
+          0,
+          10000
+        ],
+        "values": [
+          0,
+          2500,
+          5000,
+          7500,
+          10000
+        ],
+        "decimals": 0
+      }
+    },
+    {
+      "name": "decadesAroundTheValues",
+      "fn": "logAxis",
+      "input": {
+        "values": [
+          2.48,
+          13.6,
+          2318,
+          7401
+        ],
+        "min": null,
+        "max": null
+      },
+      "expected": {
+        "domain": [
+          1,
+          10000
+        ],
+        "values": [
+          1,
+          10,
+          100,
+          1000,
+          10000
+        ],
+        "decimals": 0
+      }
+    },
+    {
+      "name": "smallValuesAndZeros",
+      "fn": "logAxis",
+      "input": {
+        "values": [
+          0,
+          -3,
+          0.4,
+          5
+        ],
+        "min": null,
+        "max": null
+      },
+      "expected": {
+        "domain": [
+          0.1,
+          10
+        ],
+        "values": [
+          0.1,
+          1,
+          10
+        ],
+        "decimals": 1
+      }
+    },
+    {
+      "name": "configBoundsWin",
+      "fn": "logAxis",
+      "input": {
+        "values": [
+          3,
+          300
+        ],
+        "min": 1,
+        "max": 1000
+      },
+      "expected": {
+        "domain": [
+          1,
+          1000
+        ],
+        "values": [
+          1,
+          10,
+          100,
+          1000
+        ],
+        "decimals": 0
+      }
+    },
+    {
+      "name": "configBoundsWin (empty)",
+      "fn": "logAxis",
+      "input": {
+        "values": [],
+        "min": null,
+        "max": null
+      },
+      "expected": {
+        "domain": [
+          1,
+          10
+        ],
+        "values": [
+          1,
+          10
+        ],
+        "decimals": 0
+      }
+    },
+    {
+      "name": "periodUnit (None)",
+      "fn": "periodUnit",
+      "input": {
+        "period": null
+      },
+      "expected": "hour"
+    },
+    {
+      "name": "periodUnit (hour)",
+      "fn": "periodUnit",
+      "input": {
+        "period": "hour"
+      },
+      "expected": "hour"
+    },
+    {
+      "name": "periodUnit (5minute)",
+      "fn": "periodUnit",
+      "input": {
+        "period": "5minute"
+      },
+      "expected": "hour"
+    },
+    {
+      "name": "periodUnit (day)",
+      "fn": "periodUnit",
+      "input": {
+        "period": "day"
+      },
+      "expected": "day"
+    },
+    {
+      "name": "periodUnit (week)",
+      "fn": "periodUnit",
+      "input": {
+        "period": "week"
+      },
+      "expected": "week"
+    },
+    {
+      "name": "periodUnit (month)",
+      "fn": "periodUnit",
+      "input": {
+        "period": "month"
+      },
+      "expected": "month"
+    }
+  ]
+}

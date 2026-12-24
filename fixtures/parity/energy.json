@@ -1,0 +1,211 @@
+{
+  "area": "energy",
+  "$comment": [
+    "Energy dashboard math (iOS EnergyCards.swift EnergyRange / EnergyModel). Instants are ISO 8601 UTC strings; calendar maths run in Europe/Budapest, weeks start on Monday (hu).",
+    "range {unit: day|week|month|year, anchor, step?} -> {bucket, bucketUnit, start, end, isCurrent} (EnergyRange; `step` moves it by that many units first; isCurrent against the pinned now).",
+    "model {gridFrom?, gridTo?, solar?, batteryOut?, batteryIn?, changes:{statId:{iso:value}}, at?:[{ids, date}]} -> {fromGrid, toGrid, solarTotal, batteryOutTotal, batteryInTotal, consumption, at?:[value]} (EnergyModel).",
+    "Not vectored: the energy/get_prefs parse and the load (need the store / mock backend on iOS); covered by the Kotlin unit tests."
+  ],
+  "context": {
+    "locale": "hu"
+  },
+  "tolerance": 1e-09,
+  "cases": [
+    {
+      "name": "dayIsTodayByDefault",
+      "fn": "range",
+      "input": {
+        "unit": "day",
+        "anchor": "2026-12-01T09:41:00Z"
+      },
+      "expected": {
+        "bucket": "hour",
+        "bucketUnit": "hour",
+        "start": "2026-11-30T23:00:00Z",
+        "end": "2026-12-01T23:00:00Z",
+        "isCurrent": true
+      }
+    },
+    {
+      "name": "stepping (back)",
+      "fn": "range",
+      "input": {
+        "unit": "day",
+        "anchor": "2026-12-01T09:41:00Z",
+        "step": -1
+      },
+      "expected": {
+        "bucket": "hour",
+        "bucketUnit": "hour",
+        "start": "2026-11-29T23:00:00Z",
+        "end": "2026-11-30T23:00:00Z",
+        "isCurrent": false
+      }
+    },
+    {
+      "name": "stepping (back and forth)",
+      "fn": "range",
+      "input": {
+        "unit": "day",
+        "anchor": "2026-12-01T09:41:00Z",
+        "step": 0
+      },
+      "expected": {
+        "bucket": "hour",
+        "bucketUnit": "hour",
+        "start": "2026-11-30T23:00:00Z",
+        "end": "2026-12-01T23:00:00Z",
+        "isCurrent": true
+      }
+    },
+    {
+      "name": "buckets (week)",
+      "fn": "range",
+      "input": {
+        "unit": "week",
+        "anchor": "2026-12-01T09:41:00Z"
+      },
+      "expected": {
+        "bucket": "day",
+        "bucketUnit": "day",
+        "start": "2026-11-29T23:00:00Z",
+        "end": "2026-12-06T23:00:00Z",
+        "isCurrent": true
+      }
+    },
+    {
+      "name": "buckets (month)",
+      "fn": "range",
+      "input": {
+        "unit": "month",
+        "anchor": "2026-12-01T09:41:00Z"
+      },
+      "expected": {
+        "bucket": "day",
+        "bucketUnit": "day",
+        "start": "2026-11-30T23:00:00Z",
+        "end": "2026-12-31T23:00:00Z",
+        "isCurrent": true
+      }
+    },
+    {
+      "name": "buckets (year)",
+      "fn": "range",
+      "input": {
+        "unit": "year",
+        "anchor": "2026-12-01T09:41:00Z"
+      },
+      "expected": {
+        "bucket": "month",
+        "bucketUnit": "month",
+        "start": "2025-12-31T23:00:00Z",
+        "end": "2026-12-31T23:00:00Z",
+        "isCurrent": true
+      }
+    },
+    {
+      "name": "stepping (month back over a month boundary)",
+      "fn": "range",
+      "input": {
+        "unit": "month",
+        "anchor": "2026-12-01T09:41:00Z",
+        "step": -1
+      },
+      "expected": {
+        "bucket": "day",
+        "bucketUnit": "day",
+        "start": "2026-10-31T23:00:00Z",
+        "end": "2026-11-30T23:00:00Z",
+        "isCurrent": false
+      }
+    },
+    {
+      "name": "totalsAndConsumption",
+      "fn": "model",
+      "input": {
+        "gridFrom": [
+          "g"
+        ],
+        "gridTo": [
+          "r"
+        ],
+        "solar": [
+          "s"
+        ],
+        "batteryOut": [
+          "bo"
+        ],
+        "batteryIn": [
+          "bi"
+        ],
+        "changes": {
+          "g": {
+            "2026-12-01T09:41:00Z": 1,
+            "2026-12-01T10:41:00Z": 2
+          },
+          "r": {
+            "2026-12-01T09:41:00Z": 0.5
+          },
+          "s": {
+            "2026-12-01T10:41:00Z": 4
+          },
+          "bo": {
+            "2026-12-01T09:41:00Z": 1
+          },
+          "bi": {
+            "2026-12-01T10:41:00Z": 1.5
+          }
+        },
+        "at": [
+          {
+            "ids": [
+              "g",
+              "s"
+            ],
+            "date": "2026-12-01T10:41:00Z"
+          },
+          {
+            "ids": [
+              "missing"
+            ],
+            "date": "2026-12-01T09:41:00Z"
+          }
+        ]
+      },
+      "expected": {
+        "fromGrid": 3,
+        "toGrid": 0.5,
+        "solarTotal": 4,
+        "batteryOutTotal": 1,
+        "batteryInTotal": 1.5,
+        "consumption": 6.0,
+        "at": [
+          6,
+          0
+        ]
+      }
+    },
+    {
+      "name": "totalsAndConsumption (never negative)",
+      "fn": "model",
+      "input": {
+        "gridTo": [
+          "r"
+        ],
+        "changes": {
+          "r": {
+            "2026-12-01T09:41:00Z": 10
+          }
+        }
+      },
+      "expected": {
+        "fromGrid": 0,
+        "toGrid": 10,
+        "solarTotal": 0,
+        "batteryOutTotal": 0,
+        "batteryInTotal": 0,
+        "consumption": 0
+      }
+    }
+  ]
+}

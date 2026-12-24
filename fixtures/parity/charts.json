@@ -1,0 +1,776 @@
+{
+  "area": "charts",
+  "$comment": [
+    "Chart data shaping (iOS GraphCards.swift / StatisticsScreen.swift). Times in inputs and outputs are HOURS since context.t0 (numbers), like the iOS tests' t(h); h may be fractional / negative.",
+    "numericIDs {ids, data:{id:[[h,state]]}} -> ids whose history is mostly numbers (HistoryChart.numericIDs).",
+    "smooth {points:[[h,value]], start, end, buckets?} -> [[h,value]] (HistoryChart.smooth; default 150 buckets).",
+    "chartTimeFormat {spanHours} -> hourMinute | weekday | monthDay | month (chartTimeFormat(span:)).",
+    "timelineSpans {entity, points:[[h,state]], start, end} -> [[row,startH,endH,stateText]] (TimelineChart.spans; entity from context, locale decides the text).",
+    "timelineColor {entity, state} -> active | inactive | unavailable | palette:<i> (TimelineChart.color classified: domain colour, grey 45%, grey 15%, chartPalette[i] at 75%).",
+    "climate {rows:[[h,state,{attrs}]], start, end, humidity?, probes?:[h], seconds?:[[a,b]]} -> {measured:[[h,v]], target:[[h,v,segment]], active:[[startH,endH,cooling]], isCooling, isEmpty, values?:[{measured,target,active}] per probe, seconds?:[n] per range} (ClimateSeries.parse / values(at:) / activeSeconds).",
+    "chartZoom {scale, origin?, start, end} -> {window:[a,b], isZoomed} (ChartZoom.window).",
+    "entityList {config} -> [[id, name|null]] (entityList(_:)).",
+    "cssColor {s} -> '#RRGGBB' | null (MiniGraphCard.cssColor).",
+    "statsRange {hours} -> {range, seconds, meanPeriod, changePeriod, maxZoom} (StatsRange(hours:)).",
+    "Not vectored (locale dependent text): durationText; covered by the unit tests on both sides."
+  ],
+  "context": {
+    "t0": "2026-12-01T00:00:00Z",
+    "locale": "hu"
+  },
+  "tolerance": 1e-09,
+  "cases": [
+    {
+      "name": "numericIDsNeedMostlyNumbers",
+      "fn": "numericIDs",
+      "input": {
+        "ids": [
+          "sensor.a",
+          "sensor.b",
+          "light.l",
+          "sensor.none"
+        ],
+        "data": {
+          "sensor.a": [
+            [
+              0,
+              "1"
+            ],
+            [
+              1,
+              "unavailable"
+            ],
+            [
+              2,
+              "3"
+            ]
+          ],
+          "sensor.b": [
+            [
+              0,
+              "1"
+            ],
+            [
+              1,
+              "x"
+            ],
+            [
+              2,
+              "y"
+            ]
+          ],
+          "light.l": [
+            [
+              0,
+              "on"
+            ]
+          ]
+        }
+      },
+      "expected": [
+        "sensor.a"
+      ]
+    },
+    {
+      "name": "smoothFewPointsExtendsToTheEnd (none)",
+      "fn": "smooth",
+      "input": {
+        "points": [],
+        "start": 0,
+        "end": 10
+      },
+      "expected": []
+    },
+    {
+      "name": "smoothFewPointsExtendsToTheEnd (one)",
+      "fn": "smooth",
+      "input": {
+        "points": [
+          [
+            1,
+            5
+          ]
+        ],
+        "start": 0,
+        "end": 10
+      },
+      "expected": [
+        [
+          1,
+          5
+        ],
+        [
+          10,
+          5
+        ]
+      ]
+    },
+    {
+      "name": "smoothIsTimeWeighted",
+      "fn": "smooth",
+      "input": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            6,
+            10
+          ],
+          [
+            8,
+            10
+          ]
+        ],
+        "start": 0,
+        "end": 10,
+        "buckets": 4
+      },
+      "expected": [
+        [
+          0,
+          0
+        ],
+        [
+          1.25,
+          0
+        ],
+        [
+          3.75,
+          0
+        ],
+        [
+          6.25,
+          6
+        ],
+        [
+          8.75,
+          10
+        ],
+        [
+          10,
+          10
+        ]
+      ]
+    },
+    {
+      "name": "smoothClipsToTheWindow",
+      "fn": "smooth",
+      "input": {
+        "points": [
+          [
+            -5,
+            2
+          ],
+          [
+            -1,
+            4
+          ],
+          [
+            2,
+            6
+          ]
+        ],
+        "start": 0,
+        "end": 4,
+        "buckets": 2
+      },
+      "expected": [
+        [
+          1,
+          4
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          4,
+          6
+        ]
+      ]
+    },
+    {
+      "name": "chartFormats (24 h)",
+      "fn": "chartTimeFormat",
+      "input": {
+        "spanHours": 24
+      },
+      "expected": "hourMinute"
+    },
+    {
+      "name": "chartFormats (7 d)",
+      "fn": "chartTimeFormat",
+      "input": {
+        "spanHours": 168
+      },
+      "expected": "weekday"
+    },
+    {
+      "name": "chartFormats (30 d)",
+      "fn": "chartTimeFormat",
+      "input": {
+        "spanHours": 720
+      },
+      "expected": "monthDay"
+    },
+    {
+      "name": "chartFormats (365 d)",
+      "fn": "chartTimeFormat",
+      "input": {
+        "spanHours": 8760
+      },
+      "expected": "month"
+    },
+    {
+      "name": "spansAreClippedAndLabelled",
+      "fn": "timelineSpans",
+      "input": {
+        "entity": "light.l",
+        "points": [
+          [
+            -2,
+            "off"
+          ],
+          [
+            1,
+            "on"
+          ],
+          [
+            3,
+            "off"
+          ],
+          [
+            9,
+            "on"
+          ]
+        ],
+        "start": 0,
+        "end": 5
+      },
+      "expected": [
+        [
+          "light.l",
+          0,
+          1,
+          "Ki"
+        ],
+        [
+          "light.l",
+          1,
+          3,
+          "Be"
+        ],
+        [
+          "light.l",
+          3,
+          5,
+          "Ki"
+        ]
+      ],
+      "context": {
+        "entities": {
+          "light.l": {
+            "s": "on",
+            "a": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "colors (on)",
+      "fn": "timelineColor",
+      "input": {
+        "entity": "light.l",
+        "state": "on"
+      },
+      "expected": "active",
+      "context": {
+        "entities": {
+          "light.l": {
+            "s": "off",
+            "a": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "colors (off)",
+      "fn": "timelineColor",
+      "input": {
+        "entity": "light.l",
+        "state": "off"
+      },
+      "expected": "inactive",
+      "context": {
+        "entities": {
+          "light.l": {
+            "s": "off",
+            "a": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "colors (unavailable)",
+      "fn": "timelineColor",
+      "input": {
+        "entity": "light.l",
+        "state": "unavailable"
+      },
+      "expected": "unavailable",
+      "context": {
+        "entities": {
+          "light.l": {
+            "s": "off",
+            "a": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "colors (multi-state eco)",
+      "fn": "timelineColor",
+      "input": {
+        "entity": "input_select.m",
+        "state": "eco"
+      },
+      "expected": "palette:7",
+      "context": {
+        "entities": {
+          "input_select.m": {
+            "s": "a",
+            "a": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "colors (multi-state comfort)",
+      "fn": "timelineColor",
+      "input": {
+        "entity": "input_select.m",
+        "state": "comfort"
+      },
+      "expected": "palette:2",
+      "context": {
+        "entities": {
+          "input_select.m": {
+            "s": "a",
+            "a": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "climate series (measured / target / active / values / seconds)",
+      "fn": "climate",
+      "input": {
+        "rows": [
+          [
+            0,
+            "heat",
+            {
+              "current_temperature": 20,
+              "temperature": 21,
+              "hvac_action": "heating"
+            }
+          ],
+          [
+            1,
+            "heat",
+            {
+              "current_temperature": 20,
+              "temperature": 21,
+              "hvac_action": "idle"
+            }
+          ],
+          [
+            2,
+            "off",
+            {
+              "current_temperature": 21,
+              "hvac_action": "off"
+            }
+          ],
+          [
+            3,
+            "cool",
+            {
+              "current_temperature": 22,
+              "temperature": 20,
+              "hvac_action": "cooling"
+            }
+          ]
+        ],
+        "start": 0,
+        "end": 4,
+        "probes": [
+          0.5,
+          1,
+          1.5,
+          2.5,
+          3.5
+        ],
+        "seconds": [
+          [
+            0,
+            4
+          ],
+          [
+            0.5,
+            3.5
+          ]
+        ]
+      },
+      "expected": {
+        "measured": [
+          [
+            0,
+            20
+          ],
+          [
+            2,
+            21
+          ],
+          [
+            3,
+            22
+          ],
+          [
+            4,
+            22
+          ]
+        ],
+        "target": [
+          [
+            0,
+            21,
+            1
+          ],
+          [
+            2,
+            21,
+            1
+          ],
+          [
+            3,
+            20,
+            2
+          ],
+          [
+            4,
+            20,
+            2
+          ]
+        ],
+        "active": [
+          [
+            0,
+            1,
+            false
+          ],
+          [
+            3,
+            4,
+            true
+          ]
+        ],
+        "isCooling": false,
+        "isEmpty": false,
+        "values": [
+          {
+            "measured": 20,
+            "target": 21,
+            "active": true
+          },
+          {
+            "measured": 20,
+            "target": 21,
+            "active": false
+          },
+          {
+            "measured": 20,
+            "target": 21,
+            "active": false
+          },
+          {
+            "measured": 21,
+            "target": null,
+            "active": false
+          },
+          {
+            "measured": 22,
+            "target": 20,
+            "active": true
+          }
+        ],
+        "seconds": [
+          7200,
+          3600
+        ]
+      }
+    },
+    {
+      "name": "climate empty",
+      "fn": "climate",
+      "input": {
+        "rows": [],
+        "start": 0,
+        "end": 1,
+        "probes": [
+          0.5
+        ]
+      },
+      "expected": {
+        "measured": [],
+        "target": [],
+        "active": [],
+        "isCooling": false,
+        "isEmpty": true,
+        "values": [
+          {
+            "measured": null,
+            "target": null,
+            "active": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "climate humidifier",
+      "fn": "climate",
+      "input": {
+        "rows": [
+          [
+            0,
+            "on",
+            {
+              "current_humidity": 40,
+              "humidity": 50,
+              "action": "drying"
+            }
+          ]
+        ],
+        "start": 0,
+        "end": 2,
+        "humidity": true
+      },
+      "expected": {
+        "measured": [
+          [
+            0,
+            40
+          ],
+          [
+            2,
+            40
+          ]
+        ],
+        "target": [
+          [
+            0,
+            50,
+            1
+          ],
+          [
+            2,
+            50,
+            1
+          ]
+        ],
+        "active": [
+          [
+            0,
+            2,
+            true
+          ]
+        ],
+        "isCooling": true,
+        "isEmpty": false
+      }
+    },
+    {
+      "name": "windows (default is the whole range)",
+      "fn": "chartZoom",
+      "input": {
+        "scale": 1,
+        "start": 0,
+        "end": 10
+      },
+      "expected": {
+        "window": [
+          0,
+          10
+        ],
+        "isZoomed": false
+      }
+    },
+    {
+      "name": "windows (zoomed from an origin)",
+      "fn": "chartZoom",
+      "input": {
+        "scale": 2,
+        "origin": 1,
+        "start": 0,
+        "end": 10
+      },
+      "expected": {
+        "window": [
+          1,
+          6
+        ],
+        "isZoomed": true
+      }
+    },
+    {
+      "name": "windows (origin past the end is clamped)",
+      "fn": "chartZoom",
+      "input": {
+        "scale": 2,
+        "origin": 10,
+        "start": 0,
+        "end": 10
+      },
+      "expected": {
+        "window": [
+          5,
+          10
+        ],
+        "isZoomed": true
+      }
+    },
+    {
+      "name": "windows (origin before the start is clamped)",
+      "fn": "chartZoom",
+      "input": {
+        "scale": 4,
+        "origin": -1,
+        "start": 0,
+        "end": 10
+      },
+      "expected": {
+        "window": [
+          0,
+          2.5
+        ],
+        "isZoomed": true
+      }
+    },
+    {
+      "name": "entityListAcceptsStringsAndObjects",
+      "fn": "entityList",
+      "input": {
+        "config": [
+          "light.a",
+          {
+            "entity": "light.b",
+            "name": "B"
+          },
+          {
+            "type": "divider"
+          }
+        ]
+      },
+      "expected": [
+        [
+          "light.a",
+          null
+        ],
+        [
+          "light.b",
+          "B"
+        ]
+      ]
+    },
+    {
+      "name": "entityListAcceptsStringsAndObjects (nil)",
+      "fn": "entityList",
+      "input": {
+        "config": null
+      },
+      "expected": []
+    },
+    {
+      "name": "cssColors (hex)",
+      "fn": "cssColor",
+      "input": {
+        "s": "#ff9800"
+      },
+      "expected": "#FF9800"
+    },
+    {
+      "name": "cssColors (named)",
+      "fn": "cssColor",
+      "input": {
+        "s": "red"
+      },
+      "expected": "#F44336"
+    },
+    {
+      "name": "cssColors (var)",
+      "fn": "cssColor",
+      "input": {
+        "s": "var(--accent-color)"
+      },
+      "expected": null
+    },
+    {
+      "name": "statsRange (24 h)",
+      "fn": "statsRange",
+      "input": {
+        "hours": 24
+      },
+      "expected": {
+        "range": "day",
+        "seconds": 86400,
+        "meanPeriod": "hour",
+        "changePeriod": "hour",
+        "maxZoom": 24
+      }
+    },
+    {
+      "name": "statsRange (31 h)",
+      "fn": "statsRange",
+      "input": {
+        "hours": 31
+      },
+      "expected": {
+        "range": "week",
+        "seconds": 604800,
+        "meanPeriod": "hour",
+        "changePeriod": "day",
+        "maxZoom": 28
+      }
+    },
+    {
+      "name": "statsRange (720 h)",
+      "fn": "statsRange",
+      "input": {
+        "hours": 720
+      },
+      "expected": {
+        "range": "month",
+        "seconds": 2592000,
+        "meanPeriod": "day",
+        "changePeriod": "day",
+        "maxZoom": 30
+      }
+    },
+    {
+      "name": "statsRange (1000 h)",
+      "fn": "statsRange",
+      "input": {
+        "hours": 1000
+      },
+      "expected": {
+        "range": "year",
+        "seconds": 31536000,
+        "meanPeriod": "week",
+        "changePeriod": "month",
+        "maxZoom": 52
+      }
+    }
+  ]
+}

@@ -202,7 +202,7 @@ final class HAStore {
     }
 
     /// Compressed state format: a = full adds, c = diffs (+ / -), r = removals.
-    private func applyEntityEvent(_ ev: JSON) {
+    func applyEntityEvent(_ ev: JSON) {
         var added = false
         defer {
             let changed = Array((ev["a"]?.object ?? [:]).keys) + Array((ev["c"]?.object ?? [:]).keys)

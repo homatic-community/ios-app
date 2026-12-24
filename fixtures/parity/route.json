@@ -1,0 +1,386 @@
+{
+  "area": "route",
+  "$comment": "Local vs remote decision (HARoute.pick). One fn: pick. input: local / remote (origin URLs, optional), vpn, homeSSIDs, path (null = unknown, else {satisfied, wifi, ethernet, cellular}), localFailedAgoMs (null = never), ssid (the current Wi-Fi name; null = unreadable), probe (does the local address answer like HA: GET /auth/providers). expected: null (no address) or {url, route}. `platforms` (optional, default both): iOS cannot construct an NWPath or stub the probe, so cases that need either run on android only; the iOS runner uses local http://127.0.0.1:9, where the real probe is refused (= false).",
+  "cases": [
+    {
+      "name": "only the remote address",
+      "fn": "pick",
+      "input": {
+        "remote": "https://x.ui.nabu.casa",
+        "path": null
+      },
+      "expected": {
+        "url": "https://x.ui.nabu.casa",
+        "route": "remote"
+      }
+    },
+    {
+      "name": "only the local address",
+      "fn": "pick",
+      "input": {
+        "local": "http://127.0.0.1:9",
+        "path": null
+      },
+      "expected": {
+        "url": "http://127.0.0.1:9",
+        "route": "local"
+      }
+    },
+    {
+      "name": "no address at all",
+      "fn": "pick",
+      "input": {
+        "path": null
+      },
+      "expected": null
+    },
+    {
+      "name": "vpn is always local",
+      "fn": "pick",
+      "input": {
+        "local": "http://127.0.0.1:9",
+        "remote": "https://x.ui.nabu.casa",
+        "vpn": true,
+        "localFailedAgoMs": 1000,
+        "path": null
+      },
+      "expected": {
+        "url": "http://127.0.0.1:9",
+        "route": "local"
+      }
+    },
+    {
+      "name": "vpn stays local on cellular",
+      "platforms": [
+        "android"
+      ],
+      "fn": "pick",
+      "input": {
+        "local": "http://ha.local:8123",
+        "remote": "https://x.ui.nabu.casa",
+        "vpn": true,
+        "path": {
+          "satisfied": true,
+          "wifi": false,
+          "ethernet": false,
+          "cellular": true
+        }
+      },
+      "expected": {
+        "url": "http://ha.local:8123",
+        "route": "local"
+      }
+    },
+    {
+      "name": "recent local failure goes remote",
+      "fn": "pick",
+      "input": {
+        "local": "http://127.0.0.1:9",
+        "remote": "https://x.ui.nabu.casa",
+        "localFailedAgoMs": 10000,
+        "path": null
+      },
+      "expected": {
+        "url": "https://x.ui.nabu.casa",
+        "route": "remote"
+      }
+    },
+    {
+      "name": "recent local failure beats the home wifi name",
+      "fn": "pick",
+      "input": {
+        "local": "http://127.0.0.1:9",
+        "remote": "https://x.ui.nabu.casa",
+        "homeSSIDs": [
+          "Otthon"
+        ],
+        "ssid": "Otthon",
+        "localFailedAgoMs": 10000,
+        "path": null
+      },
+      "expected": {
+        "url": "https://x.ui.nabu.casa",
+        "route": "remote"
+      }
+    },
+    {
+      "name": "failure just under a minute ago still holds",
+      "platforms": [
+        "android"
+      ],
+      "fn": "pick",
+      "input": {
+        "local": "http://ha.local:8123",
+        "remote": "https://x.ui.nabu.casa",
+        "localFailedAgoMs": 59999,
+        "probe": true,
+        "path": null
+      },
+      "expected": {
+        "url": "https://x.ui.nabu.casa",
+        "route": "remote"
+      }
+    },
+    {
+      "name": "failure a minute ago is tried again",
+      "platforms": [
+        "android"
+      ],
+      "fn": "pick",
+      "input": {
+        "local": "http://ha.local:8123",
+        "remote": "https://x.ui.nabu.casa",
+        "localFailedAgoMs": 60000,
+        "probe": true,
+        "path": null
+      },
+      "expected": {
+        "url": "http://ha.local:8123",
+        "route": "local"
+      }
+    },
+    {
+      "name": "home wifi by name",
+      "fn": "pick",
+      "input": {
+        "local": "http://127.0.0.1:9",
+        "remote": "https://x.ui.nabu.casa",
+        "homeSSIDs": [
+          "Otthon"
+        ],
+        "ssid": "Otthon",
+        "path": null
+      },
+      "expected": {
+        "url": "http://127.0.0.1:9",
+        "route": "local"
+      }
+    },
+    {
+      "name": "home wifi among several",
+      "fn": "pick",
+      "input": {
+        "local": "http://127.0.0.1:9",
+        "remote": "https://x.ui.nabu.casa",
+        "homeSSIDs": [
+          "Otthon",
+          "Otthon 5G"
+        ],
+        "ssid": "Otthon 5G",
+        "path": null
+      },
+      "expected": {
+        "url": "http://127.0.0.1:9",
+        "route": "local"
+      }
+    },
+    {
+      "name": "other wifi goes remote without probing",
+      "fn": "pick",
+      "input": {
+        "local": "http://127.0.0.1:9",
+        "remote": "https://x.ui.nabu.casa",
+        "homeSSIDs": [
+          "Otthon"
+        ],
+        "ssid": "Kávézó",
+        "probe": true,
+        "path": null
+      },
+      "expected": {
+        "url": "https://x.ui.nabu.casa",
+        "route": "remote"
+      }
+    },
+    {
+      "name": "unreadable name and no HA answer goes remote",
+      "fn": "pick",
+      "input": {
+        "local": "http://127.0.0.1:9",
+        "remote": "https://x.ui.nabu.casa",
+        "homeSSIDs": [
+          "Otthon"
+        ],
+        "ssid": null,
+        "probe": false,
+        "path": null
+      },
+      "expected": {
+        "url": "https://x.ui.nabu.casa",
+        "route": "remote"
+      }
+    },
+    {
+      "name": "unreadable name but HA answers is local",
+      "platforms": [
+        "android"
+      ],
+      "fn": "pick",
+      "input": {
+        "local": "http://ha.local:8123",
+        "remote": "https://x.ui.nabu.casa",
+        "homeSSIDs": [
+          "Otthon"
+        ],
+        "ssid": null,
+        "probe": true,
+        "path": null
+      },
+      "expected": {
+        "url": "http://ha.local:8123",
+        "route": "local"
+      }
+    },
+    {
+      "name": "no home names: the probe decides, local",
+      "platforms": [
+        "android"
+      ],
+      "fn": "pick",
+      "input": {
+        "local": "http://ha.local:8123",
+        "remote": "https://x.ui.nabu.casa",
+        "ssid": "Whatever",
+        "probe": true,
+        "path": null
+      },
+      "expected": {
+        "url": "http://ha.local:8123",
+        "route": "local"
+      }
+    },
+    {
+      "name": "no home names: the probe decides, remote",
+      "fn": "pick",
+      "input": {
+        "local": "http://127.0.0.1:9",
+        "remote": "https://x.ui.nabu.casa",
+        "ssid": "Otthon",
+        "probe": false,
+        "path": null
+      },
+      "expected": {
+        "url": "https://x.ui.nabu.casa",
+        "route": "remote"
+      }
+    },
+    {
+      "name": "cellular goes remote without probing",
+      "platforms": [
+        "android"
+      ],
+      "fn": "pick",
+      "input": {
+        "local": "http://ha.local:8123",
+        "remote": "https://x.ui.nabu.casa",
+        "homeSSIDs": [
+          "Otthon"
+        ],
+        "ssid": "Otthon",
+        "probe": true,
+        "path": {
+          "satisfied": true,
+          "wifi": false,
+          "ethernet": false,
+          "cellular": true
+        }
+      },
+      "expected": {
+        "url": "https://x.ui.nabu.casa",
+        "route": "remote"
+      }
+    },
+    {
+      "name": "wifi path continues to the name check",
+      "platforms": [
+        "android"
+      ],
+      "fn": "pick",
+      "input": {
+        "local": "http://ha.local:8123",
+        "remote": "https://x.ui.nabu.casa",
+        "homeSSIDs": [
+          "Otthon"
+        ],
+        "ssid": "Otthon",
+        "path": {
+          "satisfied": true,
+          "wifi": true,
+          "ethernet": false,
+          "cellular": false
+        }
+      },
+      "expected": {
+        "url": "http://ha.local:8123",
+        "route": "local"
+      }
+    },
+    {
+      "name": "ethernet path continues to the probe",
+      "platforms": [
+        "android"
+      ],
+      "fn": "pick",
+      "input": {
+        "local": "http://ha.local:8123",
+        "remote": "https://x.ui.nabu.casa",
+        "probe": true,
+        "path": {
+          "satisfied": true,
+          "wifi": false,
+          "ethernet": true,
+          "cellular": false
+        }
+      },
+      "expected": {
+        "url": "http://ha.local:8123",
+        "route": "local"
+      }
+    },
+    {
+      "name": "an unsatisfied path says nothing",
+      "platforms": [
+        "android"
+      ],
+      "fn": "pick",
+      "input": {
+        "local": "http://ha.local:8123",
+        "remote": "https://x.ui.nabu.casa",
+        "homeSSIDs": [
+          "Otthon"
+        ],
+        "ssid": "Otthon",
+        "path": {
+          "satisfied": false,
+          "wifi": false,
+          "ethernet": false,
+          "cellular": true
+        }
+      },
+      "expected": {
+        "url": "http://ha.local:8123",
+        "route": "local"
+      }
+    },
+    {
+      "name": "cellular with only a remote address",
+      "platforms": [
+        "android"
+      ],
+      "fn": "pick",
+      "input": {
+        "remote": "https://x.ui.nabu.casa",
+        "path": {
+          "satisfied": true,
+          "wifi": false,
+          "ethernet": false,
+          "cellular": true
+        }
+      },
+      "expected": {
+        "url": "https://x.ui.nabu.casa",
+        "route": "remote"
+      }
+    }
+  ]
+}
