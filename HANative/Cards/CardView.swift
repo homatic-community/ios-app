@@ -16,10 +16,27 @@ struct CardBackground: ViewModifier {
     private let scale = UIScale()
 
     func body(content: Content) -> some View {
-        content
-            .padding(padding * scale.value)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-            .glassBackground(RoundedRectangle(cornerRadius: 20, style: .continuous), interactive: interactive, tint: tint)
+        AtLeastIdealHeight {
+            content
+                .padding(padding * scale.value)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        }
+        .glassBackground(RoundedRectangle(cornerRadius: 20, style: .continuous), interactive: interactive, tint: tint)
+    }
+}
+
+/// Fills the offered height, but never less than the content's ideal one: a container that squeezes the card
+/// (fixed-height parents, square grid cells) gets a taller card instead of text spilling out of the glass.
+struct AtLeastIdealHeight: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let v = subviews.first else { return .zero }
+        let ideal = v.sizeThatFits(.init(width: proposal.width, height: nil))
+        let offered = proposal.height.map { v.sizeThatFits(.init(width: proposal.width, height: $0)).height } ?? ideal.height
+        return CGSize(width: proposal.width ?? ideal.width, height: max(offered, ideal.height))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: bounds.origin, proposal: .init(width: bounds.width, height: bounds.height))
     }
 }
 
@@ -275,7 +292,11 @@ struct GridCard: View {
                             if i >= cards.count {
                                 Color.clear
                             } else if square {
-                                Color.clear.aspectRatio(1, contentMode: .fit).overlay { CardView(config: cards[i]) }
+                                // At least square; a card that needs more height grows the row instead of overlapping the next.
+                                ZStack {
+                                    Color.clear.aspectRatio(1, contentMode: .fit)
+                                    CardView(config: cards[i])
+                                }
                             } else {
                                 CardView(config: cards[i])
                             }

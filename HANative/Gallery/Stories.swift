@@ -333,6 +333,14 @@ enum Stories {
                                                        "primary": "{{ states('sensor.nappali_homerseklet') }} °C",
                                                        "secondary": "Nappali", "icon": "mdi:thermometer", "icon_color": "red"],
               states: home),
+        // TestFlight 2026-12-22: icon and state spilled out of vertical room cards in cells shorter than their content.
+        Story("Sablonok", "Függőleges template tile-ok szűk négyzetes gridben", ["type": "grid", "columns": 4, "cards": .array(
+            ["Nappali", "Konyha", "Háló", "Fürdő", "Előszoba"].map { room -> JSON in
+                ["type": "custom:mushroom-template-card", "layout": "vertical", "primary": .string(room),
+                 "secondary": "{{ states('sensor.nappali_homerseklet') }} °C · 66 % · ⚡ 0 W",
+                 "icon": "mdi:radiator", "icon_color": "green"]
+            })],
+              states: home),
     ]
 
     static let graphs: [Story] = [
