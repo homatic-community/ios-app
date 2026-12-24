@@ -20,6 +20,8 @@ struct ApexSpec {
         let inLegend: Bool
         let inChart: Bool
         let dataLabels: Bool
+        /// Shown among the header states (`show.in_header`, default on).
+        let inHeader: Bool
         /// The series has a `statistics:` block.
         let statSource: Bool
     }
@@ -58,6 +60,8 @@ struct ApexSpec {
     }
 
     let title: String?
+    /// The header's big per-series values (`header.show_states`; on whenever the header is, like the web card here).
+    let showStates: Bool
     let series: [Series]
     let axes: [Axis]
     let span: Duration
@@ -68,6 +72,7 @@ struct ApexSpec {
 
     init(_ c: JSON) {
         title = c["header"]?["show"]?.bool == false ? nil : c["header"]?["title"]?.string
+        showStates = c["header"]?["show"]?.bool != false && c["header"]?["show_states"]?.bool != false && c["header"] != nil
         span = Duration.parse(c["graph_span"]?.string) ?? Duration(value: 1, unit: .day)
         spanEnd = c["span"]?["end"]?.string
         stacked = c["stacked"]?.bool ?? false
@@ -86,6 +91,7 @@ struct ApexSpec {
                           groupFunc: s["group_by"]?["func"]?.string, groupBy: Duration.parse(s["group_by"]?["duration"]?.string),
                           inLegend: s["show"]?["in_legend"]?.bool ?? true, inChart: s["show"]?["in_chart"]?.bool ?? true,
                           dataLabels: s["show"]?["datalabels"]?.bool ?? false,
+                          inHeader: s["show"]?["in_header"]?.bool ?? true,
                           statSource: st != nil)
         }
     }
@@ -208,7 +214,7 @@ struct ApexChartsCard: View {
                     .opensStatistics(title: t, entities: spec.series.map { ($0.entity, $0.name) },
                                      hours: spec.window().1.timeIntervalSince(spec.window().0) / 3600, config: config)
             }
-            legend(spec)
+            if spec.showStates && loaded { headerStates(spec) } else { legend(spec) }
             if !loaded {
                 ProgressView().frame(maxWidth: .infinity, minHeight: 140)
             } else {
@@ -224,6 +230,37 @@ struct ApexChartsCard: View {
 
     private func name(_ s: ApexSpec.Series) -> String { s.name ?? store.entity(s.entity).name }
     private func color(_ spec: ApexSpec, _ i: Int) -> Color { spec.series[i].color ?? chartPalette[i % chartPalette.count] }
+
+    /// Each series' last value, big and in its color, its name under it; tap toggles the series like the legend does.
+    private func headerStates(_ spec: ApexSpec) -> some View {
+        FlowLayout(spacing: 18) {
+            ForEach(Array(spec.series.enumerated()).filter { $0.element.inHeader && $0.element.inChart }, id: \.offset) { i, s in
+                Button {
+                    if hidden.contains(i) { hidden.remove(i) } else { hidden.insert(i) }
+                } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack(alignment: .firstTextBaseline, spacing: 2) {
+                            Text(data[i]?.last.map { Self.valueText($0.1, precision: s.precision) } ?? "–")
+                                .font(Typo.bigValue).foregroundStyle(color(spec, i))
+                            if let u = s.unit ?? store.entity(s.entity).unit {
+                                Text(u).font(.caption).foregroundStyle(.secondary)
+                            }
+                        }
+                        HStack(spacing: 4) {
+                            Circle().fill(color(spec, i)).frame(width: 7, height: 7)
+                            Text(name(s)).font(Typo.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                    .opacity(hidden.contains(i) ? 0.35 : 1)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    static func valueText(_ v: Double, precision: Int?) -> String {
+        v.formatted(.number.precision(.fractionLength(precision ?? (abs(v) >= 100 ? 0 : 2))))
+    }
 
     private func legend(_ spec: ApexSpec) -> some View {
         FlowLayout(spacing: 12) {
@@ -377,7 +414,7 @@ struct ApexChartsCard: View {
             let s = spec.series[i]
             guard let v = data[i]?.first(where: { Self.floor($0.0, unit) == d })?.1 else { return nil }
             let u = s.unit ?? store.entity(s.entity).unit
-            let text = v.formatted(.number.precision(.fractionLength(s.precision ?? (abs(v) >= 100 ? 0 : 2))))
+            let text = Self.valueText(v, precision: s.precision)
             return (color(spec, i), "\(name(s)): \(text)\(u.map { " " + $0 } ?? "")")
         }
         return SelectionBubble(date: d, span: 0, lines: lines, format: xFormat(unit))

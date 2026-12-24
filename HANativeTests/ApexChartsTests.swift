@@ -161,3 +161,23 @@ import Testing
         #expect(ApexSpec(["yaxis": [["min": 1]], "series": []]).axes.first?.log == false)
     }
 }
+
+@Suite struct ApexHeaderTests {
+    @Test func statesFollowTheHeader() {
+        #expect(ApexSpec(["header": ["title": "T"], "series": []]).showStates)
+        #expect(!ApexSpec(["header": ["title": "T", "show_states": false], "series": []]).showStates)
+        #expect(!ApexSpec(["header": ["show": false], "series": []]).showStates)
+        #expect(!ApexSpec(["series": []]).showStates)
+    }
+
+    @Test func seriesCanLeaveTheHeader() {
+        let s = ApexSpec(["header": ["title": "T"], "series": [["entity": "sensor.a", "show": ["in_header": false]], ["entity": "sensor.b"]]])
+        #expect(!s.series[0].inHeader && s.series[1].inHeader)
+    }
+
+    @Test func valueText() {
+        #expect(ApexChartsCard.valueText(2318.3, precision: nil) == 2318.formatted(.number.precision(.fractionLength(0))))
+        #expect(ApexChartsCard.valueText(2.48, precision: nil) == 2.48.formatted(.number.precision(.fractionLength(2))))
+        #expect(ApexChartsCard.valueText(13.34, precision: 1) == 13.3.formatted(.number.precision(.fractionLength(1))))
+    }
+}
