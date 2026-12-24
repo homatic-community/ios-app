@@ -447,15 +447,18 @@ struct SelectionBubble: View {
     /// Daily bars: the day, no time.
     var dayOnly = false
     let lines: [(Color, String)]
+    /// Overrides the span-based date format (e.g. just the year for yearly buckets).
+    var format: Date.FormatStyle? = nil
 
-    private var format: Date.FormatStyle {
+    private var dateFormat: Date.FormatStyle {
+        if let format { return format }
         if dayOnly { return .dateTime.weekday(.abbreviated).month(.abbreviated).day() }
         return span > 36 * 3600 ? .dateTime.month(.abbreviated).day().hour().minute() : .dateTime.hour().minute()
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(date.formatted(format))
+            Text(date.formatted(dateFormat))
                 .font(.caption2).foregroundStyle(.secondary)
             ForEach(Array(lines.enumerated()), id: \.offset) { _, l in
                 HStack(spacing: 4) {

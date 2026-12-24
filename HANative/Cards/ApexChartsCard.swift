@@ -73,7 +73,7 @@ struct ApexSpec {
         stacked = c["stacked"]?.bool ?? false
         axes = (c["yaxis"]?.array ?? []).map {
             Axis(id: $0["id"]?.string, min: $0["min"]?.double, max: $0["max"]?.double, decimals: $0["decimals"]?.double.map(Int.init),
-                 log: $0["logarithmic"]?.bool ?? false)
+                 log: $0["logarithmic"]?.bool ?? $0["apex_config"]?["logarithmic"]?.bool ?? false)
         }
         series = (c["series"]?.array ?? []).compactMap { s in
             guard let e = s["entity"]?.string else { return nil }
@@ -194,13 +194,20 @@ struct ApexChartsCard: View {
     @State private var data: [Int: [(Date, Double)]] = [:]
     @State private var loaded = false
     @State private var hidden: Set<Int> = []
+    /// The tapped bucket: a bubble with every series' value in it (the values aren't printed on the marks).
+    @State private var selected: Date?
 
     private var spec: ApexSpec { ApexSpec(config) }
 
     var body: some View {
         let spec = self.spec
         VStack(alignment: .leading, spacing: 10) {
-            if let t = spec.title { Text(t).font(Typo.cardTitle) }
+            if let t = spec.title {
+                // the chart itself answers taps with the value bubble; the statistics screen opens from the title
+                Text(t).font(Typo.cardTitle).frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+                    .opensStatistics(title: t, entities: spec.series.map { ($0.entity, $0.name) },
+                                     hours: spec.window().1.timeIntervalSince(spec.window().0) / 3600, config: config)
+            }
             legend(spec)
             if !loaded {
                 ProgressView().frame(maxWidth: .infinity, minHeight: 140)
@@ -212,8 +219,6 @@ struct ApexChartsCard: View {
             }
         }
         .card()
-        .opensStatistics(title: spec.title, entities: spec.series.map { ($0.entity, $0.name) },
-                         hours: spec.window().1.timeIntervalSince(spec.window().0) / 3600, config: config)
         .task(id: store.epoch) { await load(spec) }
     }
 
@@ -282,7 +287,8 @@ struct ApexChartsCard: View {
         let unitLabel = units.count == 1 ? units.first.flatMap { $0.isEmpty ? nil : $0 } : nil
         VStack(alignment: .leading, spacing: 10) {
         if let u = unitLabel { Text(u).font(.caption2).foregroundStyle(.tertiary) }
-        Chart(marks) { m in
+        Chart {
+            ForEach(marks) { m in
             switch m.kind {
             case "column":
                 if spec.stacked {
@@ -317,8 +323,29 @@ struct ApexChartsCard: View {
                     .foregroundStyle(by: .value("Series", m.series))
                     .symbolSize(28)
             }
+            }
+            if let sel = selected, x.contains(sel) {
+                RuleMark(x: .value("Time", sel, unit: unit))
+                    .foregroundStyle(.secondary.opacity(0.5))
+                    .lineStyle(StrokeStyle(lineWidth: 1))
+                    .annotation(position: .top, spacing: 0, overflowResolution: .init(x: .fit(to: .chart), y: .fit(to: .chart))) {
+                        bubble(spec, series: shown, at: sel, unit: unit)
+                    }
+            }
         }
         .chartForegroundStyleScale(domain: names, range: colors)
+        .chartOverlay { proxy in
+            GeometryReader { geo in
+                Rectangle().fill(.clear).contentShape(Rectangle())
+                    .onTapGesture { p in
+                        guard let plot = proxy.plotFrame else { return }
+                        let px = p.x - geo[plot].origin.x
+                        guard px >= 0, px <= geo[plot].width, let d: Date = proxy.value(atX: px) else { selected = nil; return }
+                        let b = Self.floor(d, unit)
+                        selected = selected == b ? nil : b
+                    }
+            }
+        }
         .chartLegend(.hidden)
         .chartXScale(domain: x)
         .chartYScale(domain: domain, type: log ? .log : .linear)
@@ -342,6 +369,18 @@ struct ApexChartsCard: View {
         .frame(height: first ? 180 : 110)
         }
         .padding(.top, first ? 0 : 8)
+    }
+
+    /// The tapped bucket's values for this panel's series.
+    private func bubble(_ spec: ApexSpec, series: [Int], at d: Date, unit: Calendar.Component) -> some View {
+        let lines: [(Color, String)] = series.compactMap { i in
+            let s = spec.series[i]
+            guard let v = data[i]?.first(where: { Self.floor($0.0, unit) == d })?.1 else { return nil }
+            let u = s.unit ?? store.entity(s.entity).unit
+            let text = v.formatted(.number.precision(.fractionLength(s.precision ?? (abs(v) >= 100 ? 0 : 2))))
+            return (color(spec, i), "\(name(s)): \(text)\(u.map { " " + $0 } ?? "")")
+        }
+        return SelectionBubble(date: d, span: 0, lines: lines, format: xFormat(unit))
     }
 
     private func yDomain(_ axis: ApexSpec.Axis?, _ marks: [Mark]) -> ClosedRange<Double> {

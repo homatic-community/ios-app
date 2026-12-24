@@ -152,3 +152,12 @@ import Testing
         #expect(ApexSpec.logAxis([], min: nil, max: nil).0 == 1...10)
     }
 }
+
+@Suite struct ApexConfigTests {
+    @Test func logarithmicFromApexConfig() {
+        // apexcharts-card only accepts it inside apex_config; the root key is the native shorthand
+        #expect(ApexSpec(["yaxis": [["apex_config": ["logarithmic": true]]], "series": []]).axes.first?.log == true)
+        #expect(ApexSpec(["yaxis": [["logarithmic": true]], "series": []]).axes.first?.log == true)
+        #expect(ApexSpec(["yaxis": [["min": 1]], "series": []]).axes.first?.log == false)
+    }
+}
