@@ -73,6 +73,16 @@ enum Stories {
     static let select = st("Komfort", ["friendly_name": "Fűtési mód", "options": ["Komfort", "Eco", "Távol"]])
     static let scene = st("2026-12-01T18:00:00+00:00", ["friendly_name": "Mozi mód"])
 
+    /// Heat pump energy counters, a COP and an outdoor sensor for the apexcharts statistics stories.
+    static let apexEnergy: [String: JSON] = [
+        "sensor.hp_aram_hmv": st("2318.3", ["friendly_name": "Hőszivattyú áram – melegvíz", "unit_of_measurement": "kWh",
+                                            "device_class": "energy", "state_class": "total_increasing"]),
+        "sensor.hp_aram_futes": st("5308.6", ["friendly_name": "Hőszivattyú áram – fűtés", "unit_of_measurement": "kWh",
+                                              "device_class": "energy", "state_class": "total_increasing"]),
+        "sensor.hp_cop": st("2.5", ["friendly_name": "COP", "state_class": "measurement"]),
+        "sensor.kinti": temp("13.6", name: "Kinti hőmérséklet"),
+    ]
+
     /// A small "home" used by the multi-card stories.
     static let home: [String: JSON] = [
         "light.nappali": lightOn, "light.konyha": st("off", ["friendly_name": "Konyha lámpa"]),
@@ -339,6 +349,29 @@ enum Stories {
                                            "series": [["entity": "sensor.nappali_homerseklet", "name": "Bent"],
                                                       ["entity": "sensor.kinti", "name": "Kint"]]],
               states: home.merging(["sensor.kinti": temp("4.2", name: "Kinti hőmérséklet")]) { $1 }),
+        Story("Grafikonok", "ApexCharts statisztika évenként", [
+            "type": "custom:apexcharts-card", "graph_span": "5y", "span": ["end": "year"], "header": ["title": "Hőszivattyú évente"],
+            "yaxis": [["logarithmic": true]],
+            "series": [
+                ["entity": "sensor.hp_aram_hmv", "name": "Melegvíz", "type": "column", "color": "#2a78d6", "show": ["datalabels": true],
+                 "statistics": ["type": "change", "period": "month"], "group_by": ["func": "sum", "duration": "1y"]],
+                ["entity": "sensor.hp_aram_futes", "name": "Fűtés", "type": "column", "color": "#eb6834", "show": ["datalabels": true],
+                 "statistics": ["type": "change", "period": "month"], "group_by": ["func": "sum", "duration": "1y"]],
+                ["entity": "sensor.hp_cop", "name": "COP", "type": "column", "color": "#1baf7a", "float_precision": 2,
+                 "show": ["datalabels": true],
+                 "statistics": ["type": "mean", "period": "month"], "group_by": ["func": "avg", "duration": "1y"]],
+                ["entity": "sensor.kinti", "name": "Kint °C", "type": "column", "color": "#7a7974", "float_precision": 1,
+                 "show": ["datalabels": true],
+                 "statistics": ["type": "mean", "period": "month"], "group_by": ["func": "avg", "duration": "1y"]],
+            ]],
+              states: apexEnergy),
+        Story("Grafikonok", "ApexCharts havi oszlop, egymásra", [
+            "type": "custom:apexcharts-card", "graph_span": "6month", "stacked": true, "header": ["title": "Áram havonta"],
+            "series": [
+                ["entity": "sensor.hp_aram_hmv", "name": "Melegvíz", "type": "column", "statistics": ["type": "change", "period": "month"]],
+                ["entity": "sensor.hp_aram_futes", "name": "Fűtés", "type": "column", "statistics": ["type": "change", "period": "month"]],
+            ]],
+              states: apexEnergy),
         Story("Grafikonok", "Energy hálózati semlegesség", ["type": "energy-grid-neutrality-gauge"], states: [:]),
     ]
 

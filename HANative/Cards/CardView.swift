@@ -106,6 +106,8 @@ struct CardView: View {
             HistoryGraphCard(title: config["title"]?.string,
                              entities: entityList(config["entities"]),
                              hours: config["hours_to_show"]?.double ?? 24, config: config)
+        case "custom:apexcharts-card" where ApexSpec(config).usesStatistics:
+            ApexChartsCard(config: config)
         case "custom:apexcharts-card":
             HistoryGraphCard(title: config["header"]?["title"]?.string,
                              entities: (config["series"]?.array ?? []).compactMap { s in
