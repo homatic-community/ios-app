@@ -342,3 +342,33 @@ import Testing
         withExtendedLifetime(s) {}
     }
 }
+
+@Suite struct SeekBarTests {
+    @Test func clampsToTheTrack() {
+        #expect(SeekBar.clamp(84, 369) == 84)
+        #expect(SeekBar.clamp(400, 369) == 369)
+        #expect(SeekBar.clamp(-3, 369) == 0)
+        #expect(SeekBar.clamp(.nan, 369) == 0 && SeekBar.clamp(.infinity, 369) == 0)
+    }
+}
+
+@Suite struct MusicPendingTests {
+    @Test func keysPerPlayerAndService() {
+        #expect(MusicModel.pendingKey("media_play_pause", "media_player.a") == "music:media_play_pause:media_player.a")
+        #expect(MusicModel.pendingKey("volume_mute", "media_player.a") == MusicModel.pendingKey("volume_set", "media_player.a"))
+        #expect(MusicModel.pendingKey("media_seek", "media_player.a") != MusicModel.pendingKey("media_seek", "media_player.b"))
+    }
+
+    @Test @MainActor func slowControlSpinsUntilItEnds() async {
+        let mock = MockBackend(states: ["media_player.a": st("playing", ["friendly_name": "A"])])
+        mock.serviceBehavior = .delay(ms: 1000)
+        let store = await connectedStore(mock)
+        let key = MusicModel.pendingKey("media_play_pause", "media_player.a")
+        store.music.control("media_play_pause", on: "media_player.a")
+        #expect(!store.slow.contains(key)) // under 300 ms
+        #expect(await waitUntil { store.slow.contains(key) })
+        #expect(store.music.pending(in: store.slow))
+        #expect(await waitUntil { store.slow.isEmpty })
+        #expect(store.toast == nil)
+    }
+}

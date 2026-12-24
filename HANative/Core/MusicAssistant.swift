@@ -734,9 +734,21 @@ final class MusicModel {
         store.callService("music_assistant", "play_media", entityID: p.id, data: data)
     }
 
+    /// Transport, seek and volume as a user action: a slow Music Assistant shows a spinner on the play / pause button
+    /// after 300 ms (`pending`), a failure (no answer in time, no connection) a snackbar.
     func control(_ service: String, data: [String: JSON] = [:], on id: String? = nil) {
         guard let id = id ?? player?.id else { return }
-        store.callService("media_player", service, entityID: id, data: data)
+        store.perform("media_player", service, entityID: id, data: data, source: Self.pendingKey(service, id))
+    }
+
+    /// The control's `HAStore.slow` key: per player and service; volume_set and volume_mute share one.
+    nonisolated static func pendingKey(_ service: String, _ id: String) -> String {
+        "music:\(service.hasPrefix("volume_") ? "volume" : service):\(id)"
+    }
+
+    /// Any control still slow: the play / pause button shows it (`slow` passed in so the view observes it).
+    func pending(in slow: Set<String>) -> Bool {
+        slow.contains { $0.hasPrefix("music:") }
     }
 
     func favouriteCurrent() {

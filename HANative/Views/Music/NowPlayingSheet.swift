@@ -11,7 +11,6 @@ struct NowPlayingSheet: View {
     var openArtist: ((MAItem) -> Void)? = nil
     @Environment(HAStore.self) private var store
     @State private var queue = MAQueue()
-    @State private var seekValue: Double?
 
     var body: some View {
         NavigationStack {
@@ -92,26 +91,20 @@ struct NowPlayingSheet: View {
 
     @ViewBuilder private func progress(_ p: EntityModel) -> some View {
         if let duration = p.attributes["media_duration"]?.double, duration > 0 {
-            TimelineView(.periodic(from: .now, by: 1)) { ctx in
-                let pos = seekValue ?? MediaClock.position(p, at: ctx.date) ?? 0
-                VStack(spacing: 2) {
-                    Slider(value: Binding(get: { min(pos, duration) }, set: { seekValue = $0 }), in: 0...duration) { editing in
-                        if !editing, let v = seekValue {
-                            store.music.control("media_seek", data: ["seek_position": .number(v.rounded())], on: p.id)
-                            Task { try? await Task.sleep(nanoseconds: 1_500_000_000); seekValue = nil }
-                        }
-                    }
-                    .tint(.primary.opacity(0.8))
-                    HStack {
-                        Text(MediaClock.format(pos))
-                        Spacer()
-                        Text(verbatim: "-" + MediaClock.format(duration - pos))
-                    }
-                    .font(Typo.caption.monospacedDigit())
-                    .foregroundStyle(.secondary)
-                }
-            }
+            SeekBar(player: p, duration: duration).id(p.id)
         }
+    }
+
+    /// While Music Assistant is slow to answer any control (seek, volume, skip…): the circle stays, a spinner instead
+    /// of the glyph – the one place that shows it.
+    private func playPause(_ p: EntityModel) -> some View {
+        let pending = store.music.pending(in: store.slow)
+        return Image(systemName: pending ? "circle.fill" : p.state == "playing" ? "pause.circle.fill" : "play.circle.fill")
+            .font(.system(size: 64)).contentTransition(.symbolEffect(.replace))
+            .overlay {
+                if pending { PendingSpinner(size: .large).tint(Color(.systemBackground)).foregroundStyle(Color(.systemBackground)) }
+            }
+            .animation(.easeInOut(duration: 0.2), value: pending)
     }
 
     private func transport(_ p: EntityModel) -> some View {
@@ -122,14 +115,15 @@ struct NowPlayingSheet: View {
                 Image(systemName: "shuffle").font(.title3).foregroundStyle(shuffle ? Theme.accent : .secondary)
             }
             Spacer()
-            Button { store.music.control("media_previous_track", on: p.id) } label: { Image(systemName: "backward.fill").font(.title) }
-            Spacer()
-            Button { Actions.haptic(); store.music.control("media_play_pause", on: p.id) } label: {
-                Image(systemName: p.state == "playing" ? "pause.circle.fill" : "play.circle.fill")
-                    .font(.system(size: 64)).contentTransition(.symbolEffect(.replace))
+            Button { store.music.control("media_previous_track", on: p.id) } label: {
+                Image(systemName: "backward.fill").font(.title)
             }
             Spacer()
-            Button { store.music.control("media_next_track", on: p.id) } label: { Image(systemName: "forward.fill").font(.title) }
+            Button { Actions.haptic(); store.music.control("media_play_pause", on: p.id) } label: { playPause(p) }
+            Spacer()
+            Button { store.music.control("media_next_track", on: p.id) } label: {
+                Image(systemName: "forward.fill").font(.title)
+            }
             Spacer()
             Button {
                 let next = ["off": "all", "all": "one"][repeatMode] ?? "off"
@@ -169,20 +163,75 @@ struct NowPlayingSheet: View {
     }
 }
 
+/// Progress + seek, a view of its own: dragging re-renders only the bar, not the whole sheet. The value it shows and
+/// the one it stores are the same clamped number: a getter clamping what the setter stored could let the Slider write a
+/// different value back on every update – the likely cause of the sheet locking up in layout (watchdog kill, build 26).
+/// After letting go the dragged position stays until HA reports the new one (or 3 s); a new drag cancels that.
+struct SeekBar: View {
+    let player: EntityModel
+    let duration: Double
+    @Environment(HAStore.self) private var store
+    @State private var held: Double?
+    @State private var editing = false
+    @State private var release: Task<Void, Never>?
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { ctx in
+            let pos = Self.clamp(held ?? MediaClock.position(player, at: ctx.date) ?? 0, duration)
+            VStack(spacing: 2) {
+                Slider(value: Binding(get: { pos }, set: { v in
+                    let v = Self.clamp(v, duration)
+                    if held.map({ abs($0 - v) >= 0.01 }) ?? true { held = v }
+                }), in: 0...duration) { isEditing in
+                    editing = isEditing
+                    release?.cancel()
+                    if !isEditing, let v = held {
+                        store.music.control("media_seek", data: ["seek_position": .number(v.rounded())], on: player.id)
+                        release = Task {
+                            try? await Task.sleep(nanoseconds: 3_000_000_000)
+                            if !Task.isCancelled { held = nil }
+                        }
+                    }
+                }
+                .tint(.primary.opacity(0.8))
+                HStack {
+                    Text(MediaClock.format(pos))
+                    Spacer()
+                    Text(verbatim: "-" + MediaClock.format(duration - pos))
+                }
+                .font(Typo.caption.monospacedDigit())
+                .foregroundStyle(.secondary)
+            }
+        }
+        .onChange(of: player.attributes["media_position_updated_at"]?.string) {
+            guard !editing, held != nil else { return }
+            release?.cancel(); held = nil
+        }
+        .onDisappear { release?.cancel() }
+    }
+
+    static func clamp(_ v: Double, _ duration: Double) -> Double {
+        v.isFinite ? min(max(v, 0), duration) : 0
+    }
+}
+
 /// Volume: the dashboard's slider (drag, tap → +/-) + mute.
 struct VolumeRow: View {
     let entity: EntityModel
     @Environment(HAStore.self) private var store
     @State private var model = SliderModel()
 
-    private static let spec = SliderSpec(["type": "media-player-volume-slider"])!
+    /// The dashboard's volume slider, sent as a music control (spinner while slow).
+    private static let spec = SliderSpec(read: { $0.attributes["volume_level"]?.double ?? 0 }, step: 0.02) { store, e, v in
+        store.music.control("volume_set", data: ["volume_level": .number((v * 100).rounded() / 100)], on: e.id)
+    }
 
     var body: some View {
         if entity.attributes["volume_level"]?.double != nil {
             let muted = entity.attributes["is_volume_muted"]?.bool ?? false
             HStack(spacing: 10) {
                 Button {
-                    store.callService("media_player", "volume_mute", entityID: entity.id, data: ["is_volume_muted": .bool(!muted)])
+                    store.music.control("volume_mute", data: ["is_volume_muted": .bool(!muted)], on: entity.id)
                 } label: {
                     Image(systemName: muted ? "speaker.slash.fill" : "speaker.wave.2.fill")
                         .foregroundStyle(muted ? .orange : .secondary)
@@ -247,7 +296,7 @@ struct PlayerVolume: View {
         let muted = members.allSatisfy { $0.attributes["is_volume_muted"]?.bool ?? false }
         return Button {
             for m in members {
-                store.callService("media_player", "volume_mute", entityID: m.id, data: ["is_volume_muted": .bool(!muted)])
+                store.music.control("volume_mute", data: ["is_volume_muted": .bool(!muted)], on: m.id)
             }
         } label: {
             Image(systemName: muted ? "speaker.slash.fill" : "speaker.wave.2.fill")
@@ -267,7 +316,7 @@ struct PlayerVolume: View {
             let avg = average()
             for (m, old) in zip(members, volumes()) {
                 let v = avg > 0.005 ? min(1, old * value / avg) : value
-                store.callService("media_player", "volume_set", entityID: m.id, data: ["volume_level": .number((v * 100).rounded() / 100)])
+                store.music.control("volume_set", data: ["volume_level": .number((v * 100).rounded() / 100)], on: m.id)
             }
         }
     }

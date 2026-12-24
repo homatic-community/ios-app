@@ -14,22 +14,27 @@ struct PendingIndicator: ViewModifier {
             .opacity(pending ? 0 : 1)
             .overlay {
                 if pending {
-                    spinner.transition(.opacity)
+                    PendingSpinner().transition(.opacity)
                 }
             }
             .animation(.easeInOut(duration: 0.2), value: pending)
     }
+}
 
-    @ViewBuilder private var spinner: some View {
+/// The spinner itself.
+struct PendingSpinner: View {
+    var size: ControlSize = .small
+
+    var body: some View {
         #if DEBUG
         // Screenshots: a still frame – a spinning one differs on every shot.
         if case .story = GalleryLaunch.current {
             Image(systemName: "progress.indicator").foregroundStyle(.secondary)
         } else {
-            ProgressView().controlSize(.small)
+            ProgressView().controlSize(size)
         }
         #else
-        ProgressView().controlSize(.small)
+        ProgressView().controlSize(size)
         #endif
     }
 }

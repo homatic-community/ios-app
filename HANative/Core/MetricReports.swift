@@ -82,29 +82,49 @@ final class MetricReports: NSObject, MXMetricManagerSubscriber, @unchecked Senda
         URL.applicationSupportDirectory.appendingPathComponent("MetricKit", isDirectory: true)
     }
 
-    /// Wrapped as {kind, begin, end, summary, payload}: the list reads the header, sharing gives the whole file.
+    /// Wrapped as {kind, begin, end, summary, payload}: sharing gives the whole file; the list reads the small
+    /// `.header` file next to it. The payload's bytes go in as they are: its call stack trees nest hundreds of levels
+    /// deep, and re-serialising them (recursive, on MetricKit's small background stack) overflowed the stack.
     private func save(_ kind: Report.Kind, _ payload: Data, begin: Date, end: Date, summary: String) {
         guard Self.isEnabled else { return }
         AppLog.metrics.notice("\(kind.rawValue, privacy: .public) report: \(summary, privacy: .public)")
-        let payloadJSON = (try? JSONSerialization.jsonObject(with: payload)) ?? [:]
-        let wrapped: [String: Any] = ["kind": kind.rawValue, "begin": begin.timeIntervalSince1970,
-                                      "end": end.timeIntervalSince1970, "summary": summary, "payload": payloadJSON]
+        let header: [String: Any] = ["kind": kind.rawValue, "begin": begin.timeIntervalSince1970,
+                                     "end": end.timeIntervalSince1970, "summary": summary]
         do {
             try FileManager.default.createDirectory(at: Self.directory, withIntermediateDirectories: true)
-            let name = "\(kind.rawValue)-\(Int(end.timeIntervalSince1970))-\(UUID().uuidString.prefix(6)).json"
-            let data = try JSONSerialization.data(withJSONObject: wrapped, options: [.prettyPrinted, .sortedKeys])
-            try data.write(to: Self.directory.appendingPathComponent(name), options: [.atomic, .completeFileProtection])
-            for old in Self.reports().dropFirst(Self.keep) { try? FileManager.default.removeItem(at: old.url) }
+            let name = "\(kind.rawValue)-\(Int(end.timeIntervalSince1970))-\(UUID().uuidString.prefix(6))"
+            let headerData = try JSONSerialization.data(withJSONObject: header, options: [.sortedKeys])
+            let url = Self.directory.appendingPathComponent(name + ".json")
+            try Self.wrap(headerData, payload).write(to: url, options: [.atomic, .completeFileProtection])
+            try headerData.write(to: Self.headerURL(url), options: [.atomic, .completeFileProtection])
+            for old in Self.reports().dropFirst(Self.keep) {
+                try? FileManager.default.removeItem(at: old.url)
+                try? FileManager.default.removeItem(at: Self.headerURL(old.url))
+            }
         } catch {
             AppLog.metrics.error("saving the report failed: \(error.localizedDescription, privacy: .public)")
         }
+    }
+
+    /// `{header…, "payload": <payload bytes>}` without parsing the payload.
+    static func wrap(_ header: Data, _ payload: Data) -> Data {
+        var out = header.dropLast()   // the closing }
+        out.append(contentsOf: Array(#","payload":"#.utf8))
+        out.append(payload.isEmpty ? Data("{}".utf8) : payload)
+        out.append(UInt8(ascii: "}"))
+        return Data(out)
+    }
+
+    private static func headerURL(_ report: URL) -> URL {
+        report.deletingPathExtension().appendingPathExtension("header")
     }
 
     /// Kept reports, newest first.
     static func reports() -> [Report] {
         let files = (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []
         return files.filter { $0.pathExtension == "json" }.compactMap { url -> Report? in
-            guard let data = try? Data(contentsOf: url),
+            // Reports saved before the header files: the whole file.
+            guard let data = (try? Data(contentsOf: headerURL(url))) ?? (try? Data(contentsOf: url)),
                   let j = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                   let kind = (j["kind"] as? String).flatMap(Report.Kind.init),
                   let begin = j["begin"] as? Double, let end = j["end"] as? Double else { return nil }

@@ -421,6 +421,8 @@ struct MiniPlayer: View {
                 if p.hasMedia {
                     Button { store.music.control("media_play_pause", on: p.id) } label: {
                         Image(systemName: p.state == "playing" ? "pause.fill" : "play.fill").font(.title3)
+                            .pendingIndicator()
+                            .environment(\.actionPending, store.music.pending(in: store.slow))
                             .frame(width: 40, height: 40).contentShape(Rectangle())
                     }
                     Button { store.music.control("media_next_track", on: p.id) } label: {

@@ -53,7 +53,9 @@ enum MusicMock {
     // MARK: States
 
     /// `groups`: leader first; `playing`: the one with music on.
-    static func states(groups: [[String]] = [], playing: String = "media_player.nappali", paused: Bool = false) -> [String: JSON] {
+    /// `position`: past the track's end too (a stale state) – the seek bar clamps it.
+    static func states(groups: [[String]] = [], playing: String = "media_player.nappali", paused: Bool = false,
+                       position: Double = 84) -> [String: JSON] {
         let volumes: [String: Double] = ["media_player.nappali": 0.32, "media_player.konyha": 0.24, "media_player.terasz": 0.45,
                                          "media_player.szauna": 0.18, "media_player.furdo": 0.3, "media_player.hifi": 0.4]
         var out: [String: JSON] = [:]
@@ -69,7 +71,7 @@ enum MusicMock {
                 a["media_artist"] = "Daft Punk"
                 a["media_album_name"] = "Random Access Memories"
                 a["media_duration"] = 369
-                a["media_position"] = 84
+                a["media_position"] = .number(position)
                 a["shuffle"] = false
                 a["repeat"] = "off"
             }
@@ -232,11 +234,17 @@ enum MusicMock {
               kind: .music(MusicStory(screen: .grouping))),
         Story(group: "Zene", title: "Most szól", config: [:],
               variants: [.init(name: "egy hangszóró", states: states()), .init(name: "két hangszóró", states: states(groups: pair)),
-                         .init(name: "négy hangszóró", states: states(groups: four))],
+                         .init(name: "négy hangszóró", states: states(groups: four)),
+                         .init(name: "pozíció a szám végén túl", states: states(position: 400))],
               kind: .music(MusicStory(screen: .nowPlaying(volumeExpanded: false), height: 760))),
         Story(group: "Zene", title: "Most szól – hangerők lenyitva", config: [:],
               variants: [.init(name: "alap", states: states(groups: four))],
               kind: .music(MusicStory(screen: .nowPlaying(volumeExpanded: true), height: 900))),
+        // Music Assistant slow to answer (here a speaker's volume): the spinner is on the play / pause button only.
+        Story(group: "Zene", title: "Most szól – lassú Music Assistant", config: [:],
+              variants: [.init(name: "alap", states: states(groups: pair))],
+              kind: .music(MusicStory(screen: .nowPlaying(volumeExpanded: true), height: 900)))
+            .with(behavior: .delay(ms: 1500), slow: [MusicModel.pendingKey("volume_set", "media_player.konyha")]),
     ]
 }
 #endif
