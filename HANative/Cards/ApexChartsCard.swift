@@ -214,7 +214,7 @@ struct ApexChartsCard: View {
                     .opensStatistics(title: t, entities: spec.series.map { ($0.entity, $0.name) },
                                      hours: spec.window().1.timeIntervalSince(spec.window().0) / 3600, config: config)
             }
-            if spec.showStates && loaded { headerStates(spec) } else { legend(spec) }
+            if spec.showStates && loaded { headerStates(spec).padding(.bottom, 10) } else { legend(spec) }
             if !loaded {
                 ProgressView().frame(maxWidth: .infinity, minHeight: 140)
             } else {
