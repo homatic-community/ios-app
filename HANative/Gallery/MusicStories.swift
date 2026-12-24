@@ -8,7 +8,7 @@ struct MusicStory {
         case settings
         case sources
         case grouping
-        case nowPlaying(volumeExpanded: Bool)
+        case nowPlaying(volumeExpanded: Bool, expanded: Bool = true)
         /// Album / playlist page.
         case detail(MAItem)
     }
@@ -31,7 +31,7 @@ struct MusicStoryScreen: View {
         // In the app the settings page has loaded the sources by the time this opens.
         case .sources: NavigationStack { MusicSourcesView() }.task { await store.music?.refreshPlayers() }
         case .grouping: NavigationStack { MusicGroupingView() }
-        case .nowPlaying(let volumeExpanded): NowPlayingSheet(expanded: true, volumeExpanded: volumeExpanded)
+        case .nowPlaying(let volumeExpanded, let expanded): NowPlayingSheet(expanded: expanded, volumeExpanded: volumeExpanded)
         case .detail(let item): NavigationStack { MusicDetail(item: item) }
         }
     }
@@ -237,6 +237,10 @@ enum MusicMock {
                          .init(name: "négy hangszóró", states: states(groups: four)),
                          .init(name: "pozíció a szám végén túl", states: states(position: 400))],
               kind: .music(MusicStory(screen: .nowPlaying(volumeExpanded: false), height: 760))),
+        // Half height (the sheet's first detent): no big cover, small one next to the title.
+        Story(group: "Zene", title: "Most szól – félmagas", config: [:],
+              variants: [.init(name: "alap", states: states())],
+              kind: .music(MusicStory(screen: .nowPlaying(volumeExpanded: false, expanded: false), height: 420))),
         Story(group: "Zene", title: "Most szól – hangerők lenyitva", config: [:],
               variants: [.init(name: "alap", states: states(groups: four))],
               kind: .music(MusicStory(screen: .nowPlaying(volumeExpanded: true), height: 900))),
