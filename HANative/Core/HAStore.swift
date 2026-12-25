@@ -322,10 +322,10 @@ final class HAStore {
         musicEntryID = entries?.array?.first(where: { $0["state"]?.string == "loaded" })?["entry_id"]?.string
         if hasMusic {
             let panels = try? await connection.command(["type": "get_panels"])
-            let slug = panels?.object?.keys.sorted().first { $0.hasSuffix("music_assistant") } ?? "music-assistant"
-            list.append(DashboardInfo(urlPath: slug, title: String(localized: "Music"), icon: "mdi:music", kind: .music))
-            // An ingress panel's path is the add-on slug.
-            music.reset(addonSlug: slug)
+            let addon = panels?.object?.keys.sorted().first { $0.hasSuffix("music_assistant") }
+            list.append(DashboardInfo(urlPath: addon ?? "music-assistant", title: String(localized: "Music"), icon: "mdi:music", kind: .music))
+            // An ingress panel's path is the add-on slug. No panel: MA runs outside HA (no ingress) → HA services only.
+            music.reset(addonSlug: addon)
         }
         let sidebar = try? await connection.command(["type": "frontend/get_user_data", "key": "sidebar"])
         let order = (sidebar?["value"]?["panelOrder"]?.array ?? []).compactMap(\.string)

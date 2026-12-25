@@ -18,6 +18,14 @@ final class MAClient {
 
     init(connection: HAConnection) { self.connection = connection }
 
+    /// Reachable at all: only through an add-on's ingress (MA running outside HA has none).
+    var available: Bool {
+        #if DEBUG
+        if connection.mock != nil { return true }
+        #endif
+        return addonSlug != nil
+    }
+
     /// Drops the socket (HA reconnected / route changed); the next command connects again.
     func reset() {
         task?.cancel(with: .goingAway, reason: nil)

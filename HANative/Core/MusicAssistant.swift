@@ -280,6 +280,7 @@ final class MusicModel {
 
     /// MA API call; nil when it isn't reachable (then the caller falls back to HA services). Retries after a minute.
     private func viaAPI<T>(_ f: () async throws -> T) async -> T? {
+        guard api.available else { return nil }
         if let t = apiFailedAt, Date().timeIntervalSince(t) < 60 { return nil }
         do { return try await f() } catch {
             if !(error is CancellationError) { AppLog.actions.error("Music Assistant API: \(error.localizedDescription, privacy: .public)"); apiFailedAt = Date() }
