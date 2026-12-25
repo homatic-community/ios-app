@@ -411,15 +411,20 @@ struct GaugeCard: View {
         let maxV = config["max"]?.double ?? 100
         let v = e.numericState ?? minV
         VStack(spacing: 6) {
+            // The ring is scaled up on its own; the number sits on top at its own (smaller) scale.
             Gauge(value: min(max(v, minV), maxV), in: minV...maxV) {
                 EmptyView()
-            } currentValueLabel: {
-                Text(Format.numberText(v, raw: e.state)).font(Typo.cardTitle.monospacedDigit())
             }
             .gaugeStyle(.accessoryCircular)
             .tint(Gradient(colors: [.green, .yellow, .red]))
-            .scaleEffect(1.3)
-            .frame(height: 70)
+            .scaleEffect(1.75)
+            .overlay {
+                Text(Format.numberText(v, raw: e.state)).font(Typo.cardTitle.monospacedDigit())
+                    .lineLimit(1).minimumScaleFactor(0.5)
+                    .frame(width: 44)
+                    .scaleEffect(1.24)
+            }
+            .frame(height: 94)
             Text(config["name"]?.string ?? e.name).font(Typo.caption).lineLimit(1)
         }
         .frame(maxWidth: .infinity)
