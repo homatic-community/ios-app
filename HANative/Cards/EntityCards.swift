@@ -100,7 +100,16 @@ struct TileCard: View {
     }
 
     private func holdDrag(_ phase: GesturePhase, _ dx: CGFloat, entity e: EntityModel, feature: JSON) {
-        guard let spec = SliderSpec(feature) else { return }
+        guard let spec = SliderSpec(feature) else {
+            // Nothing to drag (trend graph): a plain hold runs hold_action.
+            if phase == .began {
+                Actions.haptic()
+                suppressTapUntil = Date().addingTimeInterval(0.4)
+                Actions.perform(config["hold_action"], defaultAction: "more-info", entityID: e.id, store: store, ctx: ctx,
+                                icon: config["icon"]?.string, source: source)
+            }
+            return
+        }
         switch phase {
         case .began:
             guard !e.isUnavailable else { return }
@@ -430,44 +439,6 @@ struct GaugeCard: View {
         .frame(maxWidth: .infinity)
         .card()
         .lovelaceActions(config, entityID: id)
-    }
-}
-
-struct WeatherCard: View {
-    let config: JSON
-    @Environment(HAStore.self) private var store
-
-    var body: some View {
-        let id = config["entity"]?.string ?? ""
-        let e = store.entity(id)
-        HStack(spacing: 12) {
-            Image(systemName: weatherSymbol(e.state)).symbolRenderingMode(.multicolor).font(.system(size: 34))
-            VStack(alignment: .leading) {
-                Text(Format.stateWord(e.state)).font(Typo.cardTitle)
-                Text(config["name"]?.string ?? e.name).font(Typo.caption).foregroundStyle(.secondary)
-            }
-            Spacer()
-            if let t = e.attributes["temperature"]?.double {
-                Text(verbatim: "\(Format.numberText(t, raw: e.attributes["temperature"]?.string ?? "")) °C").font(Typo.bigValue)
-            }
-        }
-        .card()
-        .lovelaceActions(config, entityID: id)
-    }
-
-    private func weatherSymbol(_ s: String) -> String {
-        switch s {
-        case "sunny": return "sun.max.fill"
-        case "clear-night": return "moon.stars.fill"
-        case "partlycloudy": return "cloud.sun.fill"
-        case "cloudy": return "cloud.fill"
-        case "rainy", "pouring": return "cloud.rain.fill"
-        case "snowy", "snowy-rainy": return "cloud.snow.fill"
-        case "fog": return "cloud.fog.fill"
-        case "lightning", "lightning-rainy": return "cloud.bolt.rain.fill"
-        case "windy", "windy-variant": return "wind"
-        default: return "cloud.sun.fill"
-        }
     }
 }
 

@@ -3,7 +3,7 @@ import UIKit
 
 /// Tile `features` that can be rendered natively (others are skipped).
 enum TileFeatures {
-    static let supported: Set<String> = ["light-brightness", "media-player-volume-slider", "cover-position"]
+    static let supported: Set<String> = ["light-brightness", "media-player-volume-slider", "cover-position", "trend-graph"]
 
     /// Features of a tile config; mushroom light cards' `show_brightness_control` maps to light-brightness.
     /// With an entity: the volume slider is left out while the player is off.
@@ -21,6 +21,10 @@ enum TileFeatures {
         }
         if let entity, entity.domain == "media_player", ["off", "standby", "unavailable", "unknown"].contains(entity.state) {
             list.removeAll { $0["type"]?.string == "media-player-volume-slider" }
+        }
+        // HA draws the trend graph only for numeric sensors.
+        if let entity, entity.domain != "sensor" || entity.attributes["unit_of_measurement"] == nil {
+            list.removeAll { $0["type"]?.string == "trend-graph" }
         }
         return list
     }
@@ -148,6 +152,10 @@ struct TileFeatureView: View {
     var body: some View {
         if let spec = SliderSpec(feature) {
             FeatureSlider(entity: entity, spec: spec, color: color, model: model ?? ownModel)
+        } else if feature["type"]?.string == "trend-graph" {
+            // Last `hours_to_show` of the tile's own sensor: just the curve (no axes), like HA's trend graph feature.
+            SparkChart(series: [(entity.id, color)], hours: feature["hours_to_show"]?.double ?? 24, height: 36)
+                .allowsHitTesting(false)
         } else if let t = feature["type"]?.string, case .installed(let plugin) = store.plugins.status(forType: t, mount: .feature) {
             PluginCardView(config: Self.pluginConfig(feature, entity: entity.id), plugin: plugin, placement: .feature, entity: entity.id)
         }
