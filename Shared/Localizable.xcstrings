@@ -484,6 +484,16 @@
         }
       }
     },
+    "Favorites" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kedvencek"
+          }
+        }
+      }
+    },
     "Forgotten albums" : {
       "localizations" : {
         "hu" : {
@@ -670,6 +680,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A kártya kameráinak Frigate-eseményei (észlelések, pillanatképek, klipek) olvashatók és kedvencnek jelölhetők."
+          }
+        }
+      }
+    },
+    "Remove from favorites" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eltávolítás a kedvencekből"
           }
         }
       }

@@ -46,6 +46,7 @@ struct NowPlayingSheet: View {
         }
         .task(id: "\(store.music.player?.id ?? "")|\(store.music.player?.attributes["media_content_id"]?.string ?? "")") {
             queue = (try? await store.music.queue()) ?? MAQueue()
+            store.music.settleFavorites(queue)
         }
     }
 
@@ -66,19 +67,34 @@ struct NowPlayingSheet: View {
                 if let q = queue.streamQuality, p.hasMedia { QualityBadge(quality: q).padding(.top, 2) }
             }
             Spacer()
-            if store.musicFavouriteButton[p.id] != nil, p.hasMedia {
-                Button { store.music.favouriteCurrent() } label: {
-                    Image(systemName: "heart").font(.title2).foregroundStyle(.pink)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Add to favorites")
-            }
+            if store.music.canFavorite(p), p.hasMedia { favoriteButton }
         }
+    }
+
+    /// The track that's on, from the queue (nil until it has loaded).
+    private var currentItem: MAItem? {
+        queue.currentIndex.flatMap { queue.items.indices.contains($0) ? queue.items[$0].item : nil }
+    }
+
+    /// Filled when the track is a favourite; tap adds / removes it. Without MA's own API it can only add.
+    private var favoriteButton: some View {
+        let m = store.music!
+        let item = currentItem
+        let on = m.isFavorite(item)
+        return Button { m.setFavorite(!on, item: item) } label: {
+            Image(systemName: on ? "heart.fill" : "heart").font(.title2).foregroundStyle(.pink)
+                .contentTransition(.symbolEffect(.replace))
+                .frame(width: 44, height: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(on && !m.canUnfavorite)
+        .animation(.snappy(duration: 0.2), value: on)
+        .accessibilityLabel(on ? String(localized: "Remove from favorites") : String(localized: "Add to favorites"))
     }
 
     /// The playing track's artist(s) from the queue; one opens straight away, several from a menu.
     @ViewBuilder private func artistLine(_ name: String) -> some View {
-        let artists = queue.currentIndex.flatMap { queue.items.indices.contains($0) ? queue.items[$0].item?.artists : nil } ?? []
+        let artists = currentItem?.artists ?? []
         let label = Text(name).font(.body).foregroundStyle(Theme.accent).lineLimit(1)
         if let open = openArtist, artists.count == 1 {
             Button { open(artists[0]) } label: { label }.buttonStyle(.plain)

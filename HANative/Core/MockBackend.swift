@@ -461,6 +461,12 @@ final class MockBackend {
         if domain == "calendar", service == "get_events" {
             return ["context": ["id": "mock"], "response": .object(Dictionary(uniqueKeysWithValues: ids.map { ($0, ["events": .array(Self.events($0))]) }))]
         }
+        if domain == "music_assistant", service == "get_queue", let queue = musicAssistant?.queue, !queue.isEmpty {
+            let offset = data["offset"]?.int ?? 0, limit = data["limit"]?.int ?? 50
+            let q: JSON = ["current_index": 0, "items": .number(Double(queue.count)),
+                           "queue_items": .array(Array(queue.dropFirst(offset).prefix(limit)))]
+            return ["context": ["id": "mock"], "response": .object(Dictionary(uniqueKeysWithValues: ids.map { ($0, q) }))]
+        }
         if domain == "todo", service == "get_items", msg["return_response"]?.bool == true {
             return ["context": ["id": "mock"], "response": .object(Dictionary(uniqueKeysWithValues: ids.map { ($0, ["items": .array(todoList($0))]) }))]
         }
@@ -561,6 +567,8 @@ final class MockBackend {
         /// `music/browse` by path.
         var browse: [String: [JSON]] = [:]
         var search: JSON = [:]
+        /// `music_assistant.get_queue` items (current first); empty: no queue answer, like a player without one.
+        var queue: [JSON] = []
     }
 
     func maCommand(_ command: String, _ args: [String: JSON]) throws -> JSON {

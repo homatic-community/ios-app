@@ -79,9 +79,10 @@ struct Story: Identifiable {
             m.pluginRegistry = MockBackend.pluginRegistry(p.registry)
         case .view(let fixture):
             m = (try? MockBackend.loadFixture(fixture)).map { MockBackend(fixture: $0) } ?? MockBackend()
-        case .music:
+        case .music(let music):
             m = MockBackend(states: v.states, registry: MusicMock.registry)
             m.musicAssistant = MusicMock.api
+            if music.queue { m.musicAssistant?.queue = MusicMock.queue(favorite: music.favorite) }
         case .profile:
             m = MockBackend(states: v.states)
         case .siri, .loading, .onboarding, .connection:

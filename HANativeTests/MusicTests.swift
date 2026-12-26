@@ -372,3 +372,53 @@ import Testing
         #expect(store.toast == nil)
     }
 }
+
+@Suite struct FeatureSliderTests {
+    /// HA reported 1.4 for an Arcam through MA: the fill must never be asked to outgrow the slider (build 27 layout loop).
+    @Test func unitRange() {
+        #expect(FeatureSlider.unit(0.34) == 0.34)
+        #expect(FeatureSlider.unit(1.4) == 1 && FeatureSlider.unit(-0.2) == 0)
+        #expect(FeatureSlider.unit(.nan) == 0 && FeatureSlider.unit(.infinity) == 0)
+    }
+}
+
+@Suite @MainActor struct MusicFavoriteTests {
+    private func lucky(favorite: Bool) -> MAItem {
+        MAItem(ma: MusicMock.queue(favorite: favorite)[0]["media_item"]!, image: { _ in nil })!
+    }
+
+    private func musicStore(api: Bool = true) async -> HAStore {
+        let mock = MockBackend(states: MusicMock.states(), registry: MusicMock.registry)
+        if api { mock.musicAssistant = MusicMock.api }
+        let store = await connectedStore(mock)
+        store.music.preset(selected: "media_player.nappali", hidden: [])
+        return store
+    }
+
+    @Test func heartShowsAtOnceAndSettlesOnTheQueue() async {
+        let store = await musicStore()
+        let m = store.music!
+        let item = lucky(favorite: false)
+        #expect(!m.isFavorite(item))
+        m.setFavorite(true, item: item)
+        #expect(m.isFavorite(item))
+        #expect(await waitUntil { store.slow.isEmpty })
+        #expect(store.toast == nil)
+        // The reloaded queue says the same: what was set here goes, MA's word stays.
+        m.settleFavorites(MAQueue(items: [.init(id: "q0", item: lucky(favorite: true), name: "", duration: nil, imageURL: nil)]))
+        #expect(m.favoriteOverrides.isEmpty)
+        #expect(m.isFavorite(lucky(favorite: true)))
+        m.setFavorite(false, item: lucky(favorite: true))
+        #expect(!m.isFavorite(lucky(favorite: true)))
+    }
+
+    @Test func failureTurnsTheHeartBack() async {
+        let store = await musicStore(api: false) // the mock MA answers nothing: every command fails
+        let m = store.music!
+        let item = lucky(favorite: false)
+        m.setFavorite(true, item: item)
+        #expect(m.isFavorite(item))
+        #expect(await waitUntil { store.toast != nil })
+        #expect(!m.isFavorite(item))
+    }
+}

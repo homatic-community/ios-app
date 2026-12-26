@@ -255,7 +255,7 @@ struct MoreInfoSheet: View {
                 .buttonStyle(.borderless)
                 .font(.title3)
                 if let v = e.attributes["volume_level"]?.double {
-                    Slider(value: Binding(get: { v }, set: { nv in
+                    Slider(value: Binding(get: { FeatureSlider.unit(v) }, set: { nv in
                         store.callService("media_player", "volume_set", entityID: e.id, data: ["volume_level": .number(nv)]) }), in: 0...1)
                 }
             }

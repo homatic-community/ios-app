@@ -752,10 +752,65 @@ final class MusicModel {
         slow.contains { $0.hasPrefix("music:") }
     }
 
-    func favouriteCurrent() {
-        guard let p = player, let b = store.musicFavouriteButton[p.id] else { return }
+    // MARK: - Favourites
+
+    /// Hearts set or cleared here, by item uri, until the queue reports the new state (the HA button gives no answer).
+    private(set) var favoriteOverrides: [String: Bool] = [:]
+
+    /// The current track's heart: what was set here, else what MA reports.
+    func isFavorite(_ item: MAItem?) -> Bool {
+        guard let item else { return false }
+        return favoriteOverrides[item.uri] ?? item.favorite
+    }
+
+    /// A reloaded queue reports the heart itself: drop what was only set here.
+    func settleFavorites(_ queue: MAQueue) {
+        for i in queue.items.compactMap(\.item) where favoriteOverrides[i.uri] == i.favorite { favoriteOverrides[i.uri] = nil }
+    }
+
+    /// The heart can be set: through MA's own API, or the player's "favourite current song" button.
+    func canFavorite(_ p: EntityModel) -> Bool { api.available || store.musicFavouriteButton[p.id] != nil }
+
+    /// Clearing needs MA's own API: the HA button only adds.
+    var canUnfavorite: Bool { api.available }
+
+    /// Heart on / off for what's playing (`item`: its queue item, nil when the queue isn't known yet). Shown at once;
+    /// a failure turns it back and shows a snackbar.
+    func setFavorite(_ on: Bool, item: MAItem?) {
+        guard let p = player else { return }
+        let button = store.musicFavouriteButton[p.id]
+        guard on || canUnfavorite, api.available || button != nil else { return }
         Actions.haptic()
-        store.callService("button", "press", entityID: b)
+        if let item { favoriteOverrides[item.uri] = on }
+        let qid = playerIDs[p.id]
+        store.run(source: "music:favorite:\(p.id)", label: String(localized: "Favorites")) { [weak self] in
+            guard let self else { return }
+            do {
+                if !self.api.available, let button {
+                    try await self.store.connection.performService("button", "press", entityID: button)
+                } else if on {
+                    if let item {
+                        _ = try await self.api.command("music/favorites/add_item", ["item": .string(item.uri)])
+                    } else if let qid {
+                        _ = try await self.api.command("players/add_currently_playing_to_favorites", ["player_id": .string(qid)])
+                    }
+                } else if let item, let id = try await self.libraryID(item) {
+                    _ = try await self.api.command("music/favorites/remove_item",
+                                                   ["media_type": .string(item.type), "library_item_id": .string(id)])
+                }
+            } catch {
+                if let item { self.favoriteOverrides[item.uri] = nil }
+                throw error
+            }
+        }
+    }
+
+    /// Library id of an item: from a `library://` uri, else asked from MA (only library items can be favourites).
+    private func libraryID(_ item: MAItem) async throws -> String? {
+        if let r = item.ref, r.provider == "library" { return r.itemID }
+        let j = try await api.command("music/item_by_uri", ["uri": .string(item.uri)])
+        guard j["provider"]?.string == "library" else { return nil }
+        return j["item_id"]?.string ?? j["item_id"]?.int.map(String.init)
     }
 
     func rememberSearch(_ q: String) {

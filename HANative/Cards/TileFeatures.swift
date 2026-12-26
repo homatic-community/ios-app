@@ -175,11 +175,14 @@ struct FeatureSlider: View {
 
     var body: some View {
         let current = spec.read(entity)
-        let v = model.value(current)
+        let v = Self.unit(model.value(current))
         ZStack(alignment: .leading) {
             Self.shape.fill(.primary.opacity(0.08))
+            // Scaled, not sized from the measured width: a frame of `width * v` fed the measured width back into the
+            // layout, and HA reporting a volume above 1 (Arcam via MA: 1.4) grew it every pass – the Now Playing sheet
+            // locked up in layout (build 26 watchdog kill, build 27 frozen at 90 % CPU).
             Rectangle().fill(color.opacity(model.steppers ? 0.45 : 0.85))
-                .frame(width: width * v)
+                .scaleEffect(x: v, y: 1, anchor: .leading)
             if model.steppers {
                 HStack {
                     stepButton("minus", -1)
@@ -224,6 +227,9 @@ struct FeatureSlider: View {
         .allowsHitTesting(!entity.isUnavailable)
         .onChange(of: current) { _, _ in model.entityChanged() }
     }
+
+    /// 0…1 whatever HA reports (out-of-range or NaN volumes, brightness).
+    static func unit(_ v: Double) -> Double { v.isFinite ? min(max(v, 0), 1) : 0 }
 
     private func stepButton(_ symbol: String, _ dir: Double) -> some View {
         Button {
