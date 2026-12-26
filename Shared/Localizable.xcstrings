@@ -264,6 +264,16 @@
         }
       }
     },
+    "Cloud coverage" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Felhőzet"
+          }
+        }
+      }
+    },
     "Compatibility: %lld / %lld cards (%lld%%)" : {
       "localizations" : {
         "hu" : {
@@ -354,6 +364,16 @@
         }
       }
     },
+    "Daily" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Napi"
+          }
+        }
+      }
+    },
     "Daily metrics" : {
       "localizations" : {
         "hu" : {
@@ -380,6 +400,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dashboardok"
+          }
+        }
+      }
+    },
+    "Details" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Részletek"
+          }
+        }
+      }
+    },
+    "Dew point %@ %@" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Harmatpont %1$@ %2$@"
           }
         }
       }
@@ -494,6 +534,26 @@
         }
       }
     },
+    "Feels like" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hőérzet"
+          }
+        }
+      }
+    },
+    "Forecast" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Előrejelzés"
+          }
+        }
+      }
+    },
     "Forgotten albums" : {
       "localizations" : {
         "hu" : {
@@ -544,6 +604,16 @@
         }
       }
     },
+    "Gusts %@ %@" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Széllökés %1$@ %2$@"
+          }
+        }
+      }
+    },
     "Hide speakers" : {
       "localizations" : {
         "hu" : {
@@ -580,6 +650,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Otthoni hálózat"
+          }
+        }
+      }
+    },
+    "Hourly" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Óránként"
           }
         }
       }
@@ -624,6 +704,16 @@
         }
       }
     },
+    "Night" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Éjjel"
+          }
+        }
+      }
+    },
     "No Home Assistant? Explore a shared demo home." : {
       "localizations" : {
         "hu" : {
@@ -650,6 +740,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "VPN-en át a .local nevek általában nem működnek – add meg a szerver IP-címét (pl. http://192.168.1.10:8123)."
+          }
+        }
+      }
+    },
+    "Pressure" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Légnyomás"
           }
         }
       }
@@ -724,6 +824,16 @@
         }
       }
     },
+    "Temperature (24 hours)" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hőmérséklet (24 óra)"
+          }
+        }
+      }
+    },
     "The app loads radar images from RainViewer for the area shown" : {
       "localizations" : {
         "hu" : {
@@ -790,6 +900,182 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Demó otthon kipróbálása"
+          }
+        }
+      }
+    },
+    "Twice daily" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Napszakonként"
+          }
+        }
+      }
+    },
+    "UV index" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UV-index"
+          }
+        }
+      }
+    },
+    "Visibility" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Látótávolság"
+          }
+        }
+      }
+    },
+    "Wind" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szél"
+          }
+        }
+      }
+    },
+    "compass.e" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "E"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "K"
+          }
+        }
+      }
+    },
+    "compass.n" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "N"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "É"
+          }
+        }
+      }
+    },
+    "compass.ne" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "NE"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ÉK"
+          }
+        }
+      }
+    },
+    "compass.nw" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "NW"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ÉNy"
+          }
+        }
+      }
+    },
+    "compass.s" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "S"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D"
+          }
+        }
+      }
+    },
+    "compass.se" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "SE"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DK"
+          }
+        }
+      }
+    },
+    "compass.sw" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "SW"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DNy"
+          }
+        }
+      }
+    },
+    "compass.w" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "W"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ny"
           }
         }
       }
@@ -1390,6 +1676,91 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kicsinyítés"
+          }
+        }
+      }
+    },
+    "uv.extreme" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Extreme"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extrém"
+          }
+        }
+      }
+    },
+    "uv.high" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "High"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Magas"
+          }
+        }
+      }
+    },
+    "uv.low" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Low"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alacsony"
+          }
+        }
+      }
+    },
+    "uv.moderate" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Moderate"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mérsékelt"
+          }
+        }
+      }
+    },
+    "uv.very_high" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Very high"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nagyon magas"
           }
         }
       }

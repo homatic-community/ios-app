@@ -853,6 +853,16 @@ final class MockBackend {
             }
             return pts
         }
+        // Weather: the condition stays, the temperature attribute follows a daily wave around the current one.
+        if id.hasPrefix("weather."), attributes, let baseT = cur["a"]?["temperature"]?.double {
+            let step = max(600, (span / 144 / 600).rounded(.down) * 600)
+            var t = (s / step).rounded(.down) * step, pts: [JSON] = []
+            while t <= e {
+                pts.append(["s": .string(state), "lu": .number(max(t, s)), "a": ["temperature": .number(Self.wave(id, base: baseT, at: t))]])
+                t += step
+            }
+            return pts
+        }
         if id.hasPrefix("humidifier."), state != "unavailable" {
             let step = max(600, (span / 144 / 600).rounded(.down) * 600)
             let baseH = cur["a"]?["current_humidity"]?.double ?? 45

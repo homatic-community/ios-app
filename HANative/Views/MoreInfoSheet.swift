@@ -7,6 +7,8 @@ struct MoreInfoSheet: View {
     var icon: String?
     @Environment(HAStore.self) private var store
     @State private var logbook = LogbookModel()
+    @State private var forecast = ForecastModel()
+    @State private var forecastType: String?
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     private var activities: LiveActivities { .shared }
 
@@ -39,6 +41,9 @@ struct MoreInfoSheet: View {
                         }
                         .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
                         .listRowBackground(Color.clear)
+                    } else if e.domain == "weather" {
+                        WeatherMoreInfoHeader(entity: e, today: forecastType == "hourly" ? nil : forecast.items.first)
+                            .listRowBackground(Color.clear)
                     } else {
                         VStack(spacing: 10) {
                             EntityIcon(symbol: Icons.symbol(mdi: icon, entity: e),
@@ -52,30 +57,15 @@ struct MoreInfoSheet: View {
                     }
                 }
                 controls(e)
-                if e.domain == "climate" || e.domain == "water_heater" || e.domain == "humidifier" {
-                    Section("History (24 hours)") {
-                        ClimateHistoryChart(entityID: e.id, hours: 24, humidity: e.domain == "humidifier")
-                            .padding(.vertical, 4)
-                        statisticsLink(e)
+                if e.domain == "weather" {
+                    WeatherMoreInfoSections(entity: e, forecast: forecast, type: Binding(
+                        get: { forecastType ?? WeatherCard.forecastType([:], entity: e) }, set: { forecastType = $0 }))
+                    Section {
+                        if let a = e.attributes["attribution"]?.string { LabeledContent("Source", value: a) }
+                        LabeledContent("Entity", value: e.id)
                     }
-                } else if Self.historyDomains.contains(e.domain) {
-                    Section("History (24 hours)") {
-                        HistoryChart(entities: [(e.id, nil)], hours: 24)
-                            .padding(.vertical, 4)
-                        statisticsLink(e)
-                    }
-                } else if !Self.noStatistics.contains(e.domain) {
-                    Section { statisticsLink(e) }
-                }
-                if showsLogbook(e) {
-                    EntityLogbookSections(entity: e, model: logbook)
-                }
-                liveActivity(e)
-                Section("Attributes") {
-                    ForEach(e.attributes.keys.sorted().filter { !hidden.contains($0) }, id: \.self) { k in
-                        LabeledContent(Format.humanize(k), value: Format.attributeText(e, k) ?? e.attributes[k]?.displayString ?? "")
-                    }
-                    LabeledContent("Entity", value: e.id)
+                } else {
+                    standardSections(e)
                 }
             }
             .actionPending(e.id, store: store)
@@ -83,9 +73,42 @@ struct MoreInfoSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             // Reload on every new state (and reconnect) so the newest change shows up at the top.
             .task(id: "\(e.lastChanged.timeIntervalSince1970)|\(store.epoch)") {
-                guard showsLogbook(e) else { return }
+                guard showsLogbook(e), e.domain != "weather" else { return }
                 await logbook.load(store, entityID: e.id, hours: 48)
             }
+            .task(id: "\(store.epoch)|\(forecastType ?? "")|\(e.isUnavailable)") {
+                guard e.domain == "weather", !e.isUnavailable else { return }
+                await forecast.subscribe(entity: e.id, type: forecastType ?? WeatherCard.forecastType([:], entity: e), store: store)
+            }
+            .onDisappear { forecast.cancel(store: store) }
+        }
+    }
+
+    @ViewBuilder private func standardSections(_ e: EntityModel) -> some View {
+        if e.domain == "climate" || e.domain == "water_heater" || e.domain == "humidifier" {
+            Section("History (24 hours)") {
+                ClimateHistoryChart(entityID: e.id, hours: 24, humidity: e.domain == "humidifier")
+                    .padding(.vertical, 4)
+                statisticsLink(e)
+            }
+        } else if Self.historyDomains.contains(e.domain) {
+            Section("History (24 hours)") {
+                HistoryChart(entities: [(e.id, nil)], hours: 24)
+                    .padding(.vertical, 4)
+                statisticsLink(e)
+            }
+        } else if !Self.noStatistics.contains(e.domain) {
+            Section { statisticsLink(e) }
+        }
+        if showsLogbook(e) {
+            EntityLogbookSections(entity: e, model: logbook)
+        }
+        liveActivity(e)
+        Section("Attributes") {
+            ForEach(e.attributes.keys.sorted().filter { !hidden.contains($0) }, id: \.self) { k in
+                LabeledContent(Format.humanize(k), value: Format.attributeText(e, k) ?? e.attributes[k]?.displayString ?? "")
+            }
+            LabeledContent("Entity", value: e.id)
         }
     }
 

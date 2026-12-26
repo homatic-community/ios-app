@@ -40,7 +40,16 @@ enum MoreInfoStories {
         return s
     }
 
+    static let weather = st("partlycloudy", ["friendly_name": "Kismaros", "temperature": -1.6, "apparent_temperature": -4.2,
+                                             "dew_point": -3.6, "humidity": 87, "pressure": 1028, "wind_speed": 6.2,
+                                             "wind_gust_speed": 11.1, "wind_bearing": 45, "visibility": 24.1, "uv_index": 1,
+                                             "cloud_coverage": 22, "temperature_unit": "°C", "pressure_unit": "hPa",
+                                             "wind_speed_unit": "km/h", "visibility_unit": "km",
+                                             "attribution": "Data provided by AccuWeather", "supported_features": 3])
+
     static let controls: [Story] = [
+        story("Időjárás", "weather.kismaros", [("napi", weather),
+                                               ("nem elérhető", st("unavailable", ["friendly_name": "Kismaros"]))], height: 1700),
         story("Párásító", "humidifier.gyerekszoba", [("be", humidifier("on")), ("ki", humidifier("off", mode: "normal")),
                                                      ("nem elérhető", humidifier("unavailable"))]),
         story("Ventilátor", "fan.halo", [

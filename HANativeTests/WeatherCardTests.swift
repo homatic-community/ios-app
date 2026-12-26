@@ -50,4 +50,31 @@ import Testing
         light.state = "on"
         #expect(TileFeatures.list(config, entity: light).isEmpty)
     }
+
+    @Test func compassAndUV() {
+        #expect(WeatherDetailsGrid.compass(0) == WeatherDetailsGrid.compass(360))
+        #expect(WeatherDetailsGrid.compass(44) == WeatherDetailsGrid.compass(46))
+        #expect(WeatherDetailsGrid.compass(44) != WeatherDetailsGrid.compass(0))
+        #expect(WeatherDetailsGrid.compass(-90) == WeatherDetailsGrid.compass(270))
+        #expect(WeatherDetailsGrid.uvLevel(1) != WeatherDetailsGrid.uvLevel(7))
+        #expect(WeatherDetailsGrid.uvLevel(11) == WeatherDetailsGrid.uvLevel(14))
+    }
+
+    /// Chart labels every 6 hours on the clock, never within 1.5 h of either edge.
+    @Test func temperatureChartTicks() {
+        let now = Date.current
+        let ticks = WeatherTemperatureChart.ticks(now: now)
+        #expect(!ticks.isEmpty && ticks.count <= 4)
+        for t in ticks {
+            #expect(Calendar.current.component(.hour, from: t) % 6 == 0 && Calendar.current.component(.minute, from: t) == 0)
+            #expect(now.timeIntervalSince(t) > 5400 && t.timeIntervalSince(now.addingTimeInterval(-86400)) > 5400)
+        }
+    }
+
+    @Test func supportedForecastTypes() {
+        #expect(WeatherMoreInfoSections.supportedTypes(weather(features: 3)) == ["daily", "hourly"])
+        #expect(WeatherMoreInfoSections.supportedTypes(weather(features: 4)) == ["twice_daily"])
+        #expect(WeatherMoreInfoSections.supportedTypes(weather(features: nil)) == ["daily"])
+        #expect(WeatherMoreInfoSections.supportedTypes(weather(features: 0)) == ["daily"])
+    }
 }
