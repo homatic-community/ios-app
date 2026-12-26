@@ -82,6 +82,20 @@ enum CardStories {
                                                  "elements": [["type": "icon", "icon": "mdi:door-open", "style": ["top": "80%", "left": "85%"]]]],
                                             ]],
               states: Stories.home),
+        Story("Képek", "Picture elements képréteg", ["type": "picture-elements", "image": "/local/alaprajz.png",
+                                                     "elements": [
+                                                         ["type": "conditional",
+                                                          "conditions": [["condition": "numeric_state", "entity": "sensor.nappali_homerseklet", "above": 25]],
+                                                          "elements": [["type": "image", "image": "/local/goz.png",
+                                                                        "style": ["top": "35%", "left": "25%", "width": "30%"]]]],
+                                                         ["type": "image", "image": "/local/kep.png", "style": ["top": "70%", "left": "75%", "width": "120px"]],
+                                                         ["type": "state-label", "entity": "sensor.nappali_homerseklet", "prefix": "fent ",
+                                                          "style": ["top": "60%", "left": "25%"]],
+                                                     ]],
+              variants: [
+                  ("meleg", ["sensor.nappali_homerseklet": Stories.temp("38.2")]),
+                  ("hideg", ["sensor.nappali_homerseklet": Stories.temp("4.8")]),
+              ]),
     ]
 
     static let info: [Story] = [

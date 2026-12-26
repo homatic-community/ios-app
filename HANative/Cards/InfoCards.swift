@@ -301,7 +301,7 @@ struct PictureElementsCard: View {
         let camera = config["camera_image"]?.string.flatMap { store.entity($0).attributes["entity_picture"]?.string }
         RemoteImage(path: camera ?? config["image"]?.string, overlay: GeometryReader { geo in
             ForEach(Array(elements(config["elements"]).enumerated()), id: \.offset) { _, el in
-                element(el)
+                element(el, in: geo.size)
                     .position(x: geo.size.width * percent(el["style"]?["left"], 50), y: geo.size.height * percent(el["style"]?["top"], 50))
             }
         })
@@ -332,10 +332,32 @@ struct PictureElementsCard: View {
         return v / 100
     }
 
-    @ViewBuilder private func element(_ el: JSON) -> some View {
+    /// `style.width` as points: a percentage of the card or plain px.
+    private func length(_ j: JSON?, of total: CGFloat) -> CGFloat? {
+        guard let s = j?.string?.trimmingCharacters(in: .whitespaces) else { return j?.double.map { CGFloat($0) } }
+        if s.hasSuffix("%"), let v = Double(s.dropLast()) { return total * v / 100 }
+        return Double(s.hasSuffix("px") ? String(s.dropLast(2)) : s).map { CGFloat($0) }
+    }
+
+    @ViewBuilder private func element(_ el: JSON, in size: CGSize) -> some View {
         let id = el["entity"]?.string
         let e = id.map { store.entity($0) }
         switch el["type"]?.string {
+        case "image":
+            // An overlay picture (state_image per state, else image / the camera still), centred on left/top like HA.
+            let path = e.flatMap { el["state_image"]?[$0.state]?.string }
+                ?? el["camera_image"]?.string.flatMap { store.entity($0).attributes["entity_picture"]?.string }
+                ?? el["image"]?.string
+            if let path, let url = store.connection.absolute(path) {
+                HAAsyncImage(url: url, transaction: .init(animation: .easeInOut)) { phase in
+                    if let img = phase.image { img.resizable().scaledToFit() } else { Color.clear }
+                }
+                .frame(width: length(el["style"]?["width"], of: size.width) ?? size.width,
+                       height: length(el["style"]?["height"], of: size.height))
+                .opacity(el["style"]?["opacity"]?.string.flatMap(Double.init) ?? el["style"]?["opacity"]?.double ?? 1)
+                .allowsHitTesting(id != nil || el["tap_action"] != nil)
+                .lovelaceActions(el, entityID: id, defaultTap: id == nil ? "none" : "more-info")
+            }
         case "state-icon":
             Image(systemName: Icons.symbol(mdi: el["icon"]?.string, entity: e))
                 .font(.title3)
