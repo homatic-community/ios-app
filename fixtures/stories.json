@@ -671,6 +671,88 @@
     },
     {
       "config" : {
+        "entity" : "sensor.nappali_homerseklet",
+        "features" : [
+          {
+            "hours_to_show" : 24,
+            "type" : "trend-graph"
+          }
+        ],
+        "features_position" : "inline",
+        "name" : "Kint",
+        "type" : "tile"
+      },
+      "group" : "Tile",
+      "id" : "tile-szenzor-trend-gorbevel",
+      "kind" : {
+        "type" : "card"
+      },
+      "title" : "Szenzor trend görbével",
+      "variants" : [
+        {
+          "name" : "inline",
+          "shot" : "tile-szenzor-trend-gorbevel",
+          "states" : {
+            "sensor.nappali_homerseklet" : {
+              "a" : {
+                "device_class" : "temperature",
+                "friendly_name" : "Nappali hőmérséklet",
+                "state_class" : "measurement",
+                "unit_of_measurement" : "°C"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "-1.6"
+            }
+          }
+        }
+      ],
+      "widths" : [
+        390
+      ]
+    },
+    {
+      "config" : {
+        "entity" : "sensor.nappali_homerseklet",
+        "features" : [
+          {
+            "type" : "trend-graph"
+          }
+        ],
+        "features_position" : "bottom",
+        "type" : "tile"
+      },
+      "group" : "Tile",
+      "id" : "tile-szenzor-trend-gorbe-alul",
+      "kind" : {
+        "type" : "card"
+      },
+      "title" : "Szenzor trend görbe alul",
+      "variants" : [
+        {
+          "name" : "alap",
+          "shot" : "tile-szenzor-trend-gorbe-alul",
+          "states" : {
+            "sensor.nappali_homerseklet" : {
+              "a" : {
+                "device_class" : "temperature",
+                "friendly_name" : "Nappali hőmérséklet",
+                "state_class" : "measurement",
+                "unit_of_measurement" : "°C"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "21.46"
+            }
+          }
+        }
+      ],
+      "widths" : [
+        390
+      ]
+    },
+    {
+      "config" : {
         "entity" : "light.nappali",
         "state_content" : [
           "state",
@@ -1062,7 +1144,7 @@
           "states" : {
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -1240,7 +1322,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -1335,7 +1417,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -1473,7 +1555,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -1568,7 +1650,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -1755,7 +1837,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -1850,7 +1932,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -2134,7 +2216,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -2229,7 +2311,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -2408,7 +2490,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -2503,7 +2585,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -2787,7 +2869,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -2882,7 +2964,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -3038,7 +3120,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -3133,7 +3215,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -3271,7 +3353,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -3359,7 +3441,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -3632,6 +3714,123 @@
     },
     {
       "config" : {
+        "entity" : "weather.otthon",
+        "forecast_slots" : 6,
+        "forecast_type" : "hourly",
+        "type" : "weather-forecast"
+      },
+      "group" : "Kártyák",
+      "id" : "kartyak-weather-orankent",
+      "kind" : {
+        "type" : "card"
+      },
+      "title" : "Weather óránként",
+      "variants" : [
+        {
+          "name" : "alap",
+          "shot" : "kartyak-weather-orankent",
+          "states" : {
+            "weather.otthon" : {
+              "a" : {
+                "friendly_name" : "Otthon",
+                "humidity" : 81,
+                "temperature" : 7.4,
+                "temperature_unit" : "°C",
+                "wind_speed" : 12.2
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "partlycloudy"
+            }
+          }
+        }
+      ],
+      "widths" : [
+        390
+      ]
+    },
+    {
+      "config" : {
+        "entity" : "weather.otthon",
+        "forecast_type" : "twice_daily",
+        "type" : "weather-forecast"
+      },
+      "group" : "Kártyák",
+      "id" : "kartyak-weather-ejjel",
+      "kind" : {
+        "type" : "card"
+      },
+      "title" : "Weather éjjel",
+      "variants" : [
+        {
+          "name" : "alap",
+          "shot" : "kartyak-weather-ejjel",
+          "states" : {
+            "sun.sun" : {
+              "a" : {
+                "friendly_name" : "Sun"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "below_horizon"
+            },
+            "weather.otthon" : {
+              "a" : {
+                "friendly_name" : "Kismaros",
+                "supported_features" : 1,
+                "temperature" : -1.6,
+                "temperature_unit" : "°C"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "clear-night"
+            }
+          }
+        }
+      ],
+      "widths" : [
+        390
+      ]
+    },
+    {
+      "config" : {
+        "entity" : "weather.otthon",
+        "secondary_info_attribute" : "humidity",
+        "show_forecast" : false,
+        "type" : "weather-forecast"
+      },
+      "group" : "Kártyák",
+      "id" : "kartyak-weather-csak-aktualis",
+      "kind" : {
+        "type" : "card"
+      },
+      "title" : "Weather csak aktuális",
+      "variants" : [
+        {
+          "name" : "alap",
+          "shot" : "kartyak-weather-csak-aktualis",
+          "states" : {
+            "weather.otthon" : {
+              "a" : {
+                "friendly_name" : "Otthon",
+                "humidity" : 81,
+                "temperature" : 7.4,
+                "temperature_unit" : "°C",
+                "wind_speed" : 12.2
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "partlycloudy"
+            }
+          }
+        }
+      ],
+      "widths" : [
+        390
+      ]
+    },
+    {
+      "config" : {
         "entity" : "camera.bejarat",
         "type" : "picture-entity"
       },
@@ -3648,7 +3847,7 @@
           "states" : {
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -3681,7 +3880,7 @@
           "states" : {
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -3848,7 +4047,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -3943,7 +4142,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -4113,7 +4312,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -4208,7 +4407,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -4372,7 +4571,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -4467,7 +4666,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -4635,7 +4834,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -4730,7 +4929,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -4909,7 +5108,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -5004,7 +5203,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -5187,7 +5386,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -5282,7 +5481,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -5465,7 +5664,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -5560,7 +5759,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -5743,7 +5942,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -5838,7 +6037,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -6089,7 +6288,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -6184,7 +6383,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -6321,7 +6520,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -6416,7 +6615,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -6626,7 +6825,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -6721,7 +6920,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -6915,7 +7114,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -7010,7 +7209,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -7207,7 +7406,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -7302,7 +7501,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -7465,7 +7664,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -7560,7 +7759,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -7720,7 +7919,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -7815,7 +8014,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -7975,7 +8174,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -8070,7 +8269,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -8238,7 +8437,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -8333,7 +8532,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -9301,7 +9500,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -9396,7 +9595,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -9990,7 +10189,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -10085,7 +10284,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -10310,7 +10509,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -10405,7 +10604,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -10703,7 +10902,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -10798,7 +10997,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -10953,7 +11152,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -11048,7 +11247,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -11209,7 +11408,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -11304,7 +11503,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -11460,7 +11659,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -11555,7 +11754,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -11807,7 +12006,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -11902,7 +12101,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -12996,7 +13195,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -13091,7 +13290,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -13257,7 +13456,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -13352,7 +13551,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -13539,7 +13738,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -13634,7 +13833,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -13799,7 +13998,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -13894,7 +14093,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -14063,7 +14262,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -14158,7 +14357,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -14322,7 +14521,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -14417,7 +14616,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -14580,7 +14779,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -14675,7 +14874,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -14842,7 +15041,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -14937,7 +15136,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -15101,7 +15300,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -15196,7 +15395,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -16405,7 +16604,7 @@
           "states" : {
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -22281,7 +22480,7 @@
           "states" : {
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -22328,7 +22527,7 @@
           "states" : {
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -22364,7 +22563,7 @@
           "states" : {
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -22400,12 +22599,75 @@
           "states" : {
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/BB1743FF-CADA-4CFA-8213-3579FEEAC941/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/B25B6548-C5C3-47BA-A38C-BE61F5B3784D/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
               "lu" : 1796114460,
               "s" : "idle"
+            }
+          }
+        }
+      ],
+      "widths" : [
+        390
+      ]
+    },
+    {
+      "config" : {
+        "entity" : "weather.kismaros"
+      },
+      "group" : "Részletek",
+      "id" : "reszletek-idojaras",
+      "kind" : {
+        "height" : 1700,
+        "landscape" : false,
+        "type" : "moreInfo"
+      },
+      "title" : "Időjárás",
+      "variants" : [
+        {
+          "name" : "napi",
+          "shot" : "reszletek-idojaras@napi",
+          "states" : {
+            "weather.kismaros" : {
+              "a" : {
+                "apparent_temperature" : -4.2,
+                "attribution" : "Data provided by AccuWeather",
+                "cloud_coverage" : 22,
+                "dew_point" : -3.6,
+                "friendly_name" : "Kismaros",
+                "humidity" : 87,
+                "pressure" : 1028,
+                "pressure_unit" : "hPa",
+                "supported_features" : 3,
+                "temperature" : -1.6,
+                "temperature_unit" : "°C",
+                "uv_index" : 1,
+                "visibility" : 24.1,
+                "visibility_unit" : "km",
+                "wind_bearing" : 45,
+                "wind_gust_speed" : 11.1,
+                "wind_speed" : 6.2,
+                "wind_speed_unit" : "km/h"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "partlycloudy"
+            }
+          }
+        },
+        {
+          "name" : "nem elérhető",
+          "shot" : "reszletek-idojaras@nem-elerheto",
+          "states" : {
+            "weather.kismaros" : {
+              "a" : {
+                "friendly_name" : "Kismaros"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "unavailable"
             }
           }
         }

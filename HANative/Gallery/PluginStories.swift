@@ -261,7 +261,24 @@ enum PluginStories {
                                                                    "secondary": "{{ states('sensor.nappali_homerseklet') }} °C"]])
     }
 
+    /// The `entities.prefixes` (SDK 0.2.3) and `entities.devices` (SDK 0.2.4) consent lines.
+    static func deviceConsentPreview(_ store: HAStore) {
+        let entry: JSON = ["id": "story-dev", "version": "1.0.0", "name": "Nyomtató", "description": "Story plugin",
+                           "author": ["name": "Homatic"], "license": "MIT", "source": "https://homatic.app",
+                           "cardTypes": ["custom:story-dev-card"], "sdk": "^0.2.4",
+                           "path": "plugins/story-dev/1.0.0/plugin.tgz", "sha256": .string(String(repeating: "a", count: 64)), "size": 1,
+                           "kid": "story", "sig": "story",
+                           "permissions": ["entities": ["prefixes": ["keys": ["prefix"], "domains": ["sensor", "switch"]],
+                                                        "devices": ["keys": ["printer"], "domains": ["sensor", "button", "image"]]],
+                                           "services": ["button.press", "bambu_lab.skip_objects"]]]
+        guard let e = RegistryEntry(entry) else { return }
+        store.plugins.consent = PluginHost.ConsentRequest(entry: e, kind: .install,
+                                                          cards: [["type": "custom:story-dev-card", "prefix": "nappali", "printer": "printer-device"]])
+    }
+
     static let screens: [Story] = [
+        plugin("Hozzájárulás – eszköz és előtag", ["type": "custom:story-dev-card", "prefix": "nappali"],
+               PluginStory(screen: .consent) { _, store in deviceConsentPreview(store) }),
         plugin("Hozzájárulás – sablonok", ["type": "custom:story-tpl-card", "entity": "light.nappali"],
                PluginStory(screen: .consent) { _, store in templateConsentPreview(store) }),
         plugin("Hozzájárulás – SDK 0.2 jogok", ["type": "custom:story-sdk02-card", "entity": "sensor.nappali_homerseklet"],

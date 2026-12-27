@@ -72,7 +72,7 @@ final class PluginRoot: Identifiable {
     private static func capabilities(session: PluginSession, config: JSON, mountEntity: String?) -> PluginCapabilities {
         let store = session.host?.store
         var caps = PluginCapabilities(manifest: session.manifest, config: config, deviceClass: { store?.entity($0).deviceClass },
-                                      allEntities: store?.entityIDs ?? [])
+                                      allEntities: store?.entityIDs ?? [], deviceOf: { store?.registry[$0]?.deviceID })
         if let mountEntity { caps.grantMountEntity(mountEntity, deviceClass: store?.entity(mountEntity).deviceClass) }
         return caps
     }
@@ -211,6 +211,13 @@ final class PluginRoot: Identifiable {
         if !ents.isEmpty { patch["entities"] = .object(ents) }
         if store.epoch != lastEpoch {
             lastEpoch = store.epoch
+            // (Re)connected: the server's entities and registry may have changed, so store-based grants
+            // (`entities.domains` / `prefixes` / `devices`) are recomputed; what integrations granted stays.
+            if let session {
+                var fresh = Self.capabilities(session: session, config: config, mountEntity: mountEntity)
+                fresh.keepDerived(from: caps)
+                if fresh.readable != caps.readable { caps = fresh; patch["entities"] = .object(entitySnapshot(all: false)) } else { caps = fresh }
+            }
             patch["epoch"] = .number(Double(store.epoch))
             resubscribe()
         }
@@ -355,7 +362,7 @@ final class PluginRoot: Identifiable {
                 let r = try await HARest.post(store.connection, path: path, body: body)
                 return .success(rule.filter(r, caps.entities))
             } catch { return .failure(.failed("rest")) }
-        case "history", "statistics", "logbook", "forecast", "calendar", "action", "areas", "template", "user.match":
+        case "history", "statistics", "logbook", "forecast", "calendar", "action", "areas", "template", "user.match", "device":
             return await handleData(kind: kind, payload: p, store: store, session: session)
         default:
             return .failure(.invalid("kind \(kind)"))

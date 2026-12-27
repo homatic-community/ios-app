@@ -21,6 +21,12 @@ struct PluginCapabilities: Equatable {
     let weatherRadar: Bool
     /// `entities.domains`: every (non-sensitive) entity of these domains / device classes is readable.
     let domainGrants: [DomainGrant]
+    /// `entities.prefixes` (SDK 0.2.3): `<domain>.<prefix>` stems from the config; matching entities are readable.
+    let prefixGrants: [String]
+    /// `entities.devices` (SDK 0.2.4): device ids from the config whose entities (of `deviceDomains`) are readable, and
+    /// which service calls may name as `device_id`.
+    let grantedDevices: Set<String>
+    let deviceDomains: Set<String>
     /// The manifest's own service list (before filtering): `useAction` toggles accept `homeassistant.toggle` there.
     let manifestServices: [String]
     /// `entities.sensitiveDomains` of the manifest.
@@ -86,13 +92,45 @@ struct PluginCapabilities: Equatable {
         }
     }
 
-    /// `deviceClass` reads an entity's device class (covers count as sensitive for garage/gate/door); `allEntities`
-    /// are the server's entity ids (for `entities.domains` grants).
-    init(manifest: PluginManifest, config: JSON, deviceClass: (String) -> String? = { _ in nil }, allEntities: [String] = []) {
-        self.init(pluginID: manifest.id, permissions: manifest.permissions, config: config, deviceClass: deviceClass, allEntities: allEntities)
+    /// `entities.prefixes` keys/domains (malformed ones ignored); sensitive domains never.
+    static func prefixSpec(_ p: JSON) -> (keys: [String], domains: [String]) {
+        let g = p["entities"]?["prefixes"]
+        let keys = Array((g?["keys"]?.array ?? []).compactMap(\.string).filter(isConfigKeyPath).prefix(16))
+        let domains = Array((g?["domains"]?.array ?? []).compactMap(\.string)
+            .filter { $0.range(of: "^[a-z_]{2,32}$", options: .regularExpression) != nil && !sensitiveDomains.contains($0) && $0 != "cover" }.prefix(8))
+        return (keys, domains)
     }
 
-    init(pluginID: String, permissions p: JSON, config: JSON, deviceClass: (String) -> String? = { _ in nil }, allEntities: [String] = []) {
+    /// `entities.devices` keys/domains, same rules as prefixes.
+    static func deviceSpec(_ p: JSON) -> (keys: [String], domains: [String]) {
+        let g = p["entities"]?["devices"]
+        let keys = Array((g?["keys"]?.array ?? []).compactMap(\.string).filter(isConfigKeyPath).prefix(16))
+        let domains = Array((g?["domains"]?.array ?? []).compactMap(\.string)
+            .filter { $0.range(of: "^[a-z_]{2,32}$", options: .regularExpression) != nil && !sensitiveDomains.contains($0) && $0 != "cover" }.prefix(8))
+        return (keys, domains)
+    }
+
+    /// An entity id prefix from the config, like `parseEntityPrefix` in `@homatic/testing`: `jk_bms` or `sensor.jk_bms`
+    /// (that domain only), at least 4 characters; the stem ends with `_`.
+    static func parsePrefix(_ v: String) -> (domain: String?, prefix: String)? {
+        let s = v.trimmingCharacters(in: .whitespaces)
+        guard let m = s.wholeMatch(of: #/(?:([a-z_][a-z0-9_]*)\.)?([a-z0-9_]{4,200})/#) else { return nil }
+        let pre = String(m.2)
+        return (m.1.map(String.init), pre.hasSuffix("_") ? pre : pre + "_")
+    }
+
+    static func isDeviceID(_ s: String) -> Bool { s.range(of: "^[A-Za-z0-9_-]{1,64}$", options: .regularExpression) != nil }
+
+    /// `deviceClass` reads an entity's device class (covers count as sensitive for garage/gate/door); `allEntities`
+    /// are the server's entity ids (for `entities.domains` / `prefixes` / `devices` grants); `deviceOf` an entity's
+    /// registry device.
+    init(manifest: PluginManifest, config: JSON, deviceClass: (String) -> String? = { _ in nil }, allEntities: [String] = [],
+         deviceOf: (String) -> String? = { _ in nil }) {
+        self.init(pluginID: manifest.id, permissions: manifest.permissions, config: config, deviceClass: deviceClass, allEntities: allEntities, deviceOf: deviceOf)
+    }
+
+    init(pluginID: String, permissions p: JSON, config: JSON, deviceClass: (String) -> String? = { _ in nil }, allEntities: [String] = [],
+         deviceOf: (String) -> String? = { _ in nil }) {
         self.pluginID = pluginID
         let manifestServices = (p["services"]?.array ?? []).compactMap(\.string)
         let e = p["entities"]
@@ -119,7 +157,29 @@ struct PluginCapabilities: Equatable {
             }
         }
         domainGrants = grants
-        entities = ids.union(extra).union(byDomain)
+        // Prefix grants: `<domain>.<prefix>` stems; the entity must be longer than the stem. Never sensitive.
+        let ps = Self.prefixSpec(p)
+        var stems: [String] = []
+        for k in ps.keys {
+            for v in Self.scanStrings(config, path: k) {
+                guard let pr = Self.parsePrefix(v) else { continue }
+                for d in ps.domains where pr.domain == nil || pr.domain == d { stems.append("\(d).\(pr.prefix)") }
+            }
+        }
+        prefixGrants = Array(Set(stems)).sorted()
+        // Device grants: entities of the listed domains on a device the config names. Never sensitive.
+        let ds = Self.deviceSpec(p)
+        let devices = Set(ds.keys.flatMap { Self.scanStrings(config, path: $0) }.filter(Self.isDeviceID))
+        grantedDevices = devices
+        deviceDomains = Set(ds.domains)
+        var byStore = Set<String>()
+        if !prefixGrants.isEmpty || !devices.isEmpty {
+            for id in allEntities where Self.isEntityID(id) && !Self.isSensitive(id, deviceClass: deviceClass(id)) {
+                if prefixGrants.contains(where: { id.hasPrefix($0) && id.count > $0.count }) { byStore.insert(id); continue }
+                if deviceDomains.contains(Self.domain(id)), let d = deviceOf(id), devices.contains(d) { byStore.insert(id) }
+            }
+        }
+        entities = ids.union(extra).union(byDomain).union(byStore)
         self.sensitive = sensitive
 
         var svc = Set(manifestServices.filter { s in !Self.neverGranted.contains { s.hasPrefix($0) } })
@@ -199,12 +259,19 @@ struct PluginCapabilities: Equatable {
         if let t = req["target"], !t.isNull {
             guard let to = t.object else { return .failure(.invalid("target")) }
             for (k, v) in to {
-                guard k == "entity_id" else { return .failure(.denied("target \(k)")) }
-                data["entity_id"] = Self.merge(data["entity_id"], v)
+                guard k == "entity_id" || k == "device_id" else { return .failure(.denied("target \(k)")) }
+                data[k] = Self.merge(data[k], v)
             }
         }
         if Self.containsTemplate(.object(data)) { return .failure(.denied("template in service data")) }
-        if let k = data.keys.first(where: Self.targetKeysDenied.contains) { return .failure(.denied("target \(k)")) }
+        // A device target only for a device granted through `entities.devices` (SDK 0.2.4).
+        var deviceTarget = false
+        if let d = data["device_id"] {
+            guard let ids = Self.entityList(d), !ids.isEmpty, ids.allSatisfy(grantedDevices.contains) else { return .failure(.denied("target device_id")) }
+            deviceTarget = true
+        }
+        if let k = data.keys.first(where: { Self.targetKeysDenied.contains($0) && $0 != "device_id" }) { return .failure(.denied("target \(k)")) }
+        if deviceTarget && data["entity_id"] == nil { return .success((domain, service, data)) }
         let targets = Self.entityList(data["entity_id"])
         guard let targets, !targets.isEmpty else { return .failure(.denied("service without an entity target")) }
         if let bad = targets.first(where: { !entities.contains($0) && !derivedEntities.contains($0) }) { return .failure(.denied("target \(bad) not allowed")) }
@@ -226,6 +293,12 @@ struct PluginCapabilities: Equatable {
     /// `useAction` toggle: the entity's `<domain>.toggle` or `homeassistant.toggle` is in the manifest.
     func canToggle(_ id: String) -> Bool {
         canRead(id) && (services.contains("\(Self.domain(id)).toggle") || manifestServices.contains("homeassistant.toggle"))
+    }
+
+    /// After the store's entities or registry changed: keeps what integration responses granted.
+    mutating func keepDerived(from old: PluginCapabilities) {
+        derivedEntities = old.derivedEntities.subtracting(entities)
+        grantedIDs = old.grantedIDs
     }
 
     /// Adds what a response of `profile` granted. Returns true when new entities became readable.

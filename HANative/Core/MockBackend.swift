@@ -25,6 +25,8 @@ final class MockBackend {
     /// `config/area_registry/list` rows ({area_id, name, picture?}).
     var areas: [JSON]
     var floors: [JSON] = []
+    /// `config/device_registry/list` rows ({id, name, name_by_user?, manufacturer?, model?, area_id?}).
+    var devices: [JSON] = []
     /// To-do lists: entity_id → items ({uid, summary, status, due?}). Unlisted lists get a few generated items.
     var todoItems: [String: [JSON]] = [:]
     /// Service calls received, oldest first.
@@ -281,7 +283,7 @@ final class MockBackend {
             let me = states.keys.sorted().filter { $0.hasPrefix("person.") }.compactMap { states[$0]?["a"] }
                 .first { $0["entity_picture"] != nil }?["user_id"]?.string ?? "mock"
             return ["id": .string(me), "name": "Demo", "is_admin": true, "is_owner": true]
-        case "config/device_registry/list": return []
+        case "config/device_registry/list": return .array(devices)
         case "config/floor_registry/list": return .array(floors)
         case "homatic_hello/greeting":
             calls.append("homatic_hello/greeting")

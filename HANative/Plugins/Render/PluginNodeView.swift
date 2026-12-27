@@ -396,7 +396,7 @@ private struct PluginChildCard: View {
             if node.props["as"]?.string == "row" {
                 if let r = PluginConfigPath.row(ctx.config, path: path) { EntitiesCardRow(row: r) }
             } else if let c = PluginConfigPath.card(ctx.config, path: path) {
-                CardView(config: c)
+                CardView(config: PluginConfigPath.applyOverrides(c, node.props["overrides"], readable: { ctx.caps?.canRead($0) ?? false }))
             }
         }
     }
@@ -441,6 +441,90 @@ enum PluginConfigPath {
             cur = v
         }
         return cur
+    }
+
+    // MARK: Overrides (SDK 0.2.3)
+
+    /// Keys an override may not pass through or carry: anything that triggers an action (same as
+    /// `OVERRIDE_ACTION_KEYS` in `@homatic/testing`).
+    static let overrideActionKeys = PrimitiveSchema.Pattern(#"(^|_)action$|^actions$|^perform_action$|^service(_data)?$|^data$|^target$|^confirmation$|^navigation_path$|^url(_path)?$"#)
+    static let maxOverrides = 128
+
+    enum Step: Equatable { case key(String), index(Int) }
+
+    /// A config path as steps (`cards[2].title` → key cards, index 2, key title); nil when malformed.
+    static func steps(_ path: String) -> [Step]? {
+        guard path.utf16.count <= maxLength, pattern.matches(path) else { return nil }
+        var out: [Step] = []
+        var i = path.startIndex
+        while i < path.endIndex {
+            let c = path[i]
+            if c == "." { i = path.index(after: i); continue }
+            if c == "[" {
+                let next = path.index(after: i)
+                if path[next] == "\"" {
+                    guard let q = path[path.index(after: next)...].firstIndex(of: "\"") else { return nil }
+                    out.append(.key(String(path[path.index(after: next)..<q])))
+                    i = path.index(q, offsetBy: 2)
+                } else {
+                    guard let close = path[i...].firstIndex(of: "]"), let n = Int(path[next..<close]) else { return nil }
+                    out.append(.index(n))
+                    i = path.index(after: close)
+                }
+            } else {
+                let end = path[i...].firstIndex { $0 == "." || $0 == "[" } ?? path.endIndex
+                out.append(.key(String(path[i..<end])))
+                i = end
+            }
+        }
+        return out.isEmpty ? nil : out
+    }
+
+    /// An override value: no action keys anywhere, every entity id readable.
+    static func overrideValueOK(_ v: JSON, readable: (String) -> Bool, depth: Int = 0) -> Bool {
+        guard depth <= 12 else { return false }
+        switch v {
+        case .string(let s): return !PluginCapabilities.isEntityID(s) || readable(s)
+        case .array(let a): return a.allSatisfy { overrideValueOK($0, readable: readable, depth: depth + 1) }
+        case .object(let o):
+            return o.allSatisfy { !forbidden.contains($0.key) && !overrideActionKeys.matches($0.key) && overrideValueOK($0.value, readable: readable, depth: depth + 1) }
+        default: return true
+        }
+    }
+
+    /// Replaces `value` at `steps` in `j` when the current value is a string holding `${`; nil when the path is not allowed.
+    private static func replacing(_ j: JSON, _ steps: ArraySlice<Step>, with value: JSON) -> JSON? {
+        guard let first = steps.first else {
+            if case .string(let s) = j, s.contains("${") { return value }
+            return nil
+        }
+        switch (first, j) {
+        case (.key(let k), .object(var o)):
+            guard !forbidden.contains(k), !overrideActionKeys.matches(k), let cur = o[k],
+                  let v = replacing(cur, steps.dropFirst(), with: value) else { return nil }
+            o[k] = v
+            return .object(o)
+        case (.index(let n), .array(var a)):
+            guard a.indices.contains(n), let v = replacing(a[n], steps.dropFirst(), with: value) else { return nil }
+            a[n] = v
+            return .array(a)
+        default: return nil
+        }
+    }
+
+    /// `ChildCard.overrides` (`[{path, json}]`) applied to the child card's config like the SDK mock: an override
+    /// must lead to a templated (`${…}`) string, stay out of action keys, and its value may not hold action keys or
+    /// name an entity the card can't read. Others are dropped; the rest apply in order.
+    static func applyOverrides(_ card: JSON, _ overrides: JSON?, readable: (String) -> Bool) -> JSON {
+        guard let list = overrides?.array, !list.isEmpty else { return card }
+        var out = card
+        for o in list.prefix(maxOverrides) {
+            guard let path = o["path"]?.string, let s = steps(path), let text = o["json"]?.string,
+                  let value = try? JSON.from(data: Data(text.utf8)), overrideValueOK(value, readable: readable),
+                  let next = replacing(out, s[...], with: value) else { continue }
+            out = next
+        }
+        return out
     }
 
     static func card(_ config: JSON, path: String) -> JSON? {

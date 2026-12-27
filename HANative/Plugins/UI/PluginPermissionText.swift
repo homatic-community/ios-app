@@ -80,6 +80,21 @@ enum PluginPermissionText {
                 let what = dc.map { "\(d) (\($0))" } ?? d
                 out.append(PermissionLine(kind: .entities, title: String(localized: "See every \(what) entity"),
                                           detail: domainExamples(d, dc, store: store), isNew: isNew(i)))
+            case .prefixes(_, let domains):
+                // What the prefixes in this plugin's cards cover right now.
+                let stems = Set(cards.flatMap { PluginCapabilities(pluginID: "", permissions: permissions, config: $0).prefixGrants })
+                    .map { String($0.drop { $0 != "." }.dropFirst()) }
+                let detail = stems.isEmpty ? domains.joined(separator: ", ") : "\(Set(stems).sorted().joined(separator: ", ")) (\(domains.joined(separator: ", ")))"
+                out.append(PermissionLine(kind: .entities, title: String(localized: "See the entities whose id starts with the prefix set in the card"),
+                                          detail: detail, isNew: isNew(i)))
+            case .devices(_, let domains):
+                let ids = Set(cards.flatMap { c -> [String] in
+                    let caps = PluginCapabilities(pluginID: "", permissions: permissions, config: c, deviceClass: { store.entity($0).deviceClass },
+                                                  allEntities: store.entityIDs, deviceOf: { store.registry[$0]?.deviceID })
+                    return store.registry.filter { $0.value.deviceID.map(caps.grantedDevices.contains) == true && caps.canRead($0.key) }.map(\.key)
+                })
+                out.append(PermissionLine(kind: .entities, title: String(localized: "See the entities of the device set in the card"),
+                                          detail: deviceExamples(ids, domains: domains, store: store), isNew: isNew(i)))
             case .sensitiveDomain("calendar") where sensitive.isEmpty:
                 out.append(PermissionLine(kind: .sensitive, title: String(localized: "See the events of calendars named in the card"),
                                           detail: nil, isNew: isNew(i)))
@@ -98,6 +113,14 @@ enum PluginPermissionText {
         guard !ids.isEmpty else { return nil }
         let names = ids.prefix(5).map { store.existingEntity($0)?.name ?? $0 }.joined(separator: ", ")
         return ids.count > 5 ? String(localized: "\(names) and \(ids.count - 5) more") : names
+    }
+
+    /// A few entity names of a device grant, or its domains when no card names a device yet.
+    static func deviceExamples(_ ids: Set<String>, domains: [String], store: HAStore) -> String {
+        guard !ids.isEmpty else { return domains.joined(separator: ", ") }
+        let sorted = ids.sorted()
+        let names = sorted.prefix(5).map { store.existingEntity($0)?.name ?? $0 }.joined(separator: ", ")
+        return sorted.count > 5 ? String(localized: "\(names) and \(sorted.count - 5) more") : names
     }
 
     /// "light.turn_off" → "Turn off (light)".

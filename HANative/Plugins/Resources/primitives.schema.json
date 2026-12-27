@@ -2948,6 +2948,32 @@
           ],
           "description": "What the subtree is: a card (default) or an entities-card row (0.2.2)."
         },
+        "overrides": {
+          "x-kind": "data",
+          "x-maxBytes": 32768,
+          "type": "array",
+          "maxItems": 128,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "path": {
+                "type": "string",
+                "maxLength": 256,
+                "pattern": "^([A-Za-z_][A-Za-z0-9_]{0,63}|\\[\"[^\"\\\\]{1,64}\"\\])(\\.[A-Za-z_][A-Za-z0-9_]{0,63}|\\[[0-9]{1,3}\\]|\\[\"[^\"\\\\]{1,64}\"\\])*$"
+              },
+              "json": {
+                "type": "string",
+                "maxLength": 8192
+              }
+            },
+            "required": [
+              "path",
+              "json"
+            ]
+          },
+          "description": "Values (JSON) replacing **templated** strings of the subtree (0.2.3), for config-template-card: `path` is relative to `configPath` and must lead to a string containing `${`. The host drops an override that leads elsewhere, passes through an action key (`tap_action`, `action`, `perform_action`, `service`, `data`, `target`, …), holds such a key, or names an entity id the card can't read."
+        },
         "padding": {
           "type": "number",
           "minimum": 0,

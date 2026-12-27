@@ -8271,6 +8271,26 @@
           }
         }
       }
+    },
+    "See the entities of the device set in the card" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Láthatja a kártyában megadott eszköz entitásait"
+          }
+        }
+      }
+    },
+    "See the entities whose id starts with the prefix set in the card" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Láthatja azokat az entitásokat, amelyek azonosítója a kártyában megadott előtaggal kezdődik"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

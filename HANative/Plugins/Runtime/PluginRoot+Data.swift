@@ -24,6 +24,7 @@ extension PluginRoot {
             case "areas": return .success(try await areas(store: store))
             case "template": return .success(try template(p))
             case "user.match": return .success(try await userMatch(p, store: store))
+            case "device": return .success(try await device(p, store: store))
             default: return .failure(.invalid("kind \(kind)"))
             }
         } catch let e as PluginError {
@@ -355,6 +356,29 @@ extension PluginRoot {
         default:
             throw PluginError.invalid("action \(kind)")
         }
+    }
+
+    // MARK: - Device (SDK 0.2.4)
+
+    /// `{configPath}` → the device whose id the config holds there, with its readable entities. Only devices granted by
+    /// `entities.devices` (the id must be at one of its keys); names come from the user's own registry, sanitized.
+    private func device(_ p: JSON, store: HAStore) async throws -> JSON {
+        guard case .string(let path)? = p["configPath"] else { throw PluginError.invalid("configPath") }
+        guard case .string(let id)? = PluginConfigPath.resolve(config, path: path), caps.grantedDevices.contains(id) else {
+            throw PluginError.denied("device")
+        }
+        let devices = try await store.connection.command(["type": "config/device_registry/list"]).array ?? []
+        guard let d = devices.first(where: { $0["id"]?.string == id }) else { throw PluginError.failed("device") }
+        let text = { (j: JSON?) -> JSON in j?.string.map { .string(PluginText.sanitize($0, max: 100, keepNewlines: false)) } ?? .null }
+        let ents: [JSON] = store.registry.filter { $0.value.deviceID == id && caps.canRead($0.key) }.keys.sorted().map { eid in
+            let r = store.registry[eid]
+            return ["entity_id": .string(eid),
+                    "translation_key": r?.translationKey.map { .string(PluginText.sanitize($0, max: 64, keepNewlines: false)) } ?? .null,
+                    "platform": .string(PluginText.sanitize(r?.platform ?? "unknown", max: 64, keepNewlines: false))]
+        }
+        let name = d["name_by_user"]?.string ?? d["name"]?.string ?? ""
+        return ["id": .string(id), "name": .string(PluginText.sanitize(name, max: 100, keepNewlines: false)),
+                "manufacturer": text(d["manufacturer"]), "model": text(d["model"]), "entities": .array(ents)]
     }
 
     // MARK: - Areas

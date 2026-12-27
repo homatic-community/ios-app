@@ -121,6 +121,14 @@ final class HAStore {
     @ObservationIgnored private var inFlight: [String: Int] = [:]
     /// Hidden or diagnostic / config entities (registry): left out of the Siri catalog.
     @ObservationIgnored private var secondaryEntities: Set<String> = []
+    /// Entity registry rows that plugins look entities up by (`entities.devices` grants, `useDevice`).
+    struct RegistryEntry: Equatable, Sendable {
+        let deviceID: String?
+        let translationKey: String?
+        let platform: String?
+    }
+    /// entity id → its registry device, translation key and integration (from `list_for_display`).
+    @ObservationIgnored private(set) var registry: [String: RegistryEntry] = [:]
     /// Widgets / Live Activities fed from this socket (nil: offline mock store).
     @ObservationIgnored private var widgetSync: WidgetSync?
 
@@ -286,9 +294,11 @@ final class HAStore {
         var playerByDevice: [String: String] = [:]
         var buttonByDevice: [String: String] = [:]
         var secondary: Set<String> = []
-        defer { secondaryEntities = secondary }
+        var reg: [String: RegistryEntry] = [:]
+        defer { secondaryEntities = secondary; registry = reg }
         for e in r["entities"]?.array ?? [] {
             guard let id = e["ei"]?.string else { continue }
+            reg[id] = RegistryEntry(deviceID: e["di"]?.string, translationKey: e["tk"]?.string, platform: e["pl"]?.string)
             if let dp = e["dp"]?.int { entity(id).displayPrecision = dp }
             if e["hb"] != nil || e["ec"] != nil { secondary.insert(id) }
             guard e["pl"]?.string == "music_assistant" else { continue }

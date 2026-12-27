@@ -142,6 +142,10 @@ enum PluginPermissions {
         case weatherRadar
         /// `entities.domains`: domain, optional device class.
         case domain(String, String?)
+        /// `entities.prefixes` (SDK 0.2.3): config keys and the domains they grant.
+        case prefixes(keys: [String], domains: [String])
+        /// `entities.devices` (SDK 0.2.4): config keys and the domains they grant.
+        case devices(keys: [String], domains: [String])
     }
 
     static func integrations(_ p: JSON) -> [String] { (p["integrations"]?.array ?? []).compactMap(\.string) }
@@ -155,6 +159,10 @@ enum PluginPermissions {
         out += (e?["extra"]?.array ?? []).compactMap(\.string).map(Item.entity)
         out += (e?["sensitiveDomains"]?.array ?? []).compactMap(\.string).map(Item.sensitiveDomain)
         out += PluginCapabilities.DomainGrant.parse(p).map { Item.domain($0.domain, $0.deviceClass) }
+        let ps = PluginCapabilities.prefixSpec(p)
+        if !ps.keys.isEmpty, !ps.domains.isEmpty { out.append(.prefixes(keys: ps.keys, domains: ps.domains.sorted())) }
+        let ds = PluginCapabilities.deviceSpec(p)
+        if !ds.keys.isEmpty, !ds.domains.isEmpty { out.append(.devices(keys: ds.keys, domains: ds.domains.sorted())) }
         if p["history"]?.bool == true { out.append(.history) }
         if p["templates"]?.bool == true { out.append(.templates) }
         if p["weatherRadar"]?.bool == true { out.append(.weatherRadar) }
