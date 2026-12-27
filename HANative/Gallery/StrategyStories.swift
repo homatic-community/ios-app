@@ -22,6 +22,7 @@ enum StrategyStories {
             ("emberek", ["zone.home": home, "person.istvan": away, "device_tracker.istvan_iphone": tracker, "person.lilla": lilla]),
             ("senki", ["person.istvan": st("unknown", ["friendly_name": "István"])]),
         ]),
+        story("Nincs beállítva", "original-states", [("alap", [:])]),
         story("Ismeretlen", "energy", [("alap", [:])]),
     ]
 }

@@ -81,6 +81,10 @@ enum Stories {
                                               "device_class": "energy", "state_class": "total_increasing"]),
         "sensor.hp_cop": st("2.5", ["friendly_name": "COP", "state_class": "measurement"]),
         "sensor.kinti": temp("13.6", name: "Kinti hőmérséklet"),
+        // daily "yesterday" values (measurement, unit only in the card): a big heat, a small electric and a near-zero one
+        "sensor.hp_ho_tegnap": st("101.4", ["friendly_name": "Fűtés hő tegnap", "state_class": "measurement"]),
+        "sensor.hp_aram_tegnap": st("29.8", ["friendly_name": "Fűtés áram tegnap", "state_class": "measurement"]),
+        "sensor.hp_hmv_aram_tegnap": st("0.5", ["friendly_name": "HMV áram tegnap", "state_class": "measurement"]),
     ]
 
     /// A small "home" used by the multi-card stories.
@@ -386,6 +390,22 @@ enum Stories {
                  "statistics": ["type": "mean", "period": "month"], "group_by": ["func": "avg", "duration": "1y"]],
                 ["entity": "sensor.kinti", "name": "Kint °C", "type": "column", "color": "#7a7974", "float_precision": 1,
                  "statistics": ["type": "mean", "period": "month"], "group_by": ["func": "avg", "duration": "1y"]],
+            ]],
+              states: apexEnergy),
+        // 14 daily columns on a log axis: labels thin out, values under the bottom (min 0.5) are not drawn below the axis
+        Story("Grafikonok", "ApexCharts napi oszlop, logaritmikus", [
+            "type": "custom:apexcharts-card", "graph_span": "14d", "span": ["end": "day"],
+            "header": ["show": true, "title": "Napi energia (14 nap)"],
+            "yaxis": [["min": 0.5, "max": 200, "decimals": 0, "apex_config": ["logarithmic": true, "tickAmount": 4]]],
+            "series": [
+                ["entity": "sensor.hp_ho_tegnap", "name": "Fűtés hő", "type": "column", "color": "#eb6834", "unit": "kWh",
+                 "statistics": ["type": "mean", "period": "day"]],
+                ["entity": "sensor.hp_aram_tegnap", "name": "Fűtés áram", "type": "column", "color": "#eda100", "unit": "kWh",
+                 "statistics": ["type": "mean", "period": "day"]],
+                ["entity": "sensor.hp_hmv_aram_tegnap", "name": "HMV áram", "type": "column", "color": "#1baf7a", "unit": "kWh",
+                 "statistics": ["type": "mean", "period": "day"]],
+                ["entity": "sensor.hp_cop", "name": "COP", "type": "column", "color": "#008300", "float_precision": 2,
+                 "statistics": ["type": "mean", "period": "day"]],
             ]],
               states: apexEnergy),
         Story("Grafikonok", "ApexCharts havi oszlop, egymásra", [

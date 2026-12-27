@@ -5,6 +5,8 @@ enum HAError: LocalizedError {
     case notConnected
     case authFailed(String)
     case server(String)
+    /// `lovelace/config` on a dashboard with no stored config: the default one nobody took control of yet.
+    case configNotFound
     case timeout
     case notHome
 
@@ -13,6 +15,7 @@ enum HAError: LocalizedError {
         case .notConnected: return String(localized: "Not connected")
         case .authFailed(let m): return String(localized: "Authentication failed: \(m)")
         case .server(let m): return m
+        case .configNotFound: return String(localized: "No config found.")
         case .timeout: return String(localized: "The server is not responding")
         case .notHome: return String(localized: "The local address is unreachable and no remote address is set")
         }

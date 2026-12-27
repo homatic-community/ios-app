@@ -131,6 +131,19 @@ struct ApexSpec {
         return lo...max(lo, last?.end ?? end)
     }
 
+    /// Every n-th x unit gets a label so they fit a phone: 14 daily "dec. 13." labels overlapped. Day/hour labels are
+    /// long (about 5 fit), month/year ones short (7 months fit).
+    static func xLabelStride(_ x: ClosedRange<Date>, unit: Calendar.Component, maxLabels: Int? = nil, cal: Calendar = .current) -> Int {
+        let n = cal.dateComponents([unit], from: x.lowerBound, to: x.upperBound).value(for: unit) ?? 0
+        let fit = maxLabels ?? ([.day, .hour, .minute].contains(unit) ? 5 : 7)
+        return Swift.max(1, Int((Double(n) / Double(Swift.max(fit, 1))).rounded(.up)))
+    }
+
+    /// On a log axis a value under the bottom (e.g. a 0.07 kWh day with min 0.5) has no bar; drawn, it hangs below the axis.
+    static func drawable(_ v: Double, log: Bool, domain: ClosedRange<Double>) -> Bool {
+        !log || v >= domain.lowerBound
+    }
+
     /// A round tick step (1, 2, 2.5, 5 × 10ⁿ) giving about `count` intervals, at least one unit of the last decimal.
     static func step(_ span: Double, count: Int, decimals: Int?) -> Double {
         let raw = span / Double(max(count, 1))
@@ -314,6 +327,7 @@ struct ApexChartsCard: View {
             : ApexSpec.niceAxis(yDomain(axis, marks), count: first ? 4 : 3, decimals: axis?.decimals,
                                 fixedMin: axis?.min != nil, fixedMax: axis?.max != nil)
         let base = log ? domain.lowerBound : 0
+        let drawn = marks.filter { ApexSpec.drawable($0.value, log: log, domain: domain) }
         let frac: (Double) -> Double = { v in
             log ? Foundation.log(v / domain.lowerBound) / Foundation.log(domain.upperBound / domain.lowerBound)
                 : (v - domain.lowerBound) / (domain.upperBound - domain.lowerBound)
@@ -325,7 +339,7 @@ struct ApexChartsCard: View {
         VStack(alignment: .leading, spacing: 10) {
         if let u = unitLabel { Text(u).font(.caption2).foregroundStyle(.tertiary) }
         Chart {
-            ForEach(marks) { m in
+            ForEach(drawn) { m in
             switch m.kind {
             case "column":
                 if spec.stacked {
@@ -398,7 +412,7 @@ struct ApexChartsCard: View {
             }
         }
         .chartXAxis {
-            AxisMarks(values: .stride(by: unit)) { _ in
+            AxisMarks(values: .stride(by: unit, count: ApexSpec.xLabelStride(x, unit: unit))) { _ in
                 AxisGridLine()
                 AxisValueLabel(format: xFormat(unit), centered: true)
             }

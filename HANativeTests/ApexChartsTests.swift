@@ -119,6 +119,19 @@ import Testing
         #expect(d.lowerBound == f.date(from: "2026-05-31T22:00:00Z")!)   // Jun 1 local
         #expect(d.upperBound == f.date(from: "2026-12-31T23:00:00Z")!)   // Jan 1 local
     }
+
+    @Test func xLabelsThinOutOnLongSpans() {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "Europe/Budapest")!
+        let f = ISO8601DateFormatter()
+        let d = { (s: String) in f.date(from: s)! }
+        // 14 days → every 3rd day, 5 labels
+        #expect(ApexSpec.xLabelStride(d("2026-12-12T23:00:00Z")...d("2026-12-26T23:00:00Z"), unit: .day, cal: cal) == 3)
+        #expect(ApexSpec.xLabelStride(d("2026-12-21T23:00:00Z")...d("2026-12-26T23:00:00Z"), unit: .day, cal: cal) == 1)   // 5 days fit
+        #expect(ApexSpec.xLabelStride(d("2021-12-31T23:00:00Z")...d("2026-12-31T23:00:00Z"), unit: .year, cal: cal) == 1)
+        // 6-month span = 7 month buckets: short labels, all of them stay
+        #expect(ApexSpec.xLabelStride(d("2026-05-31T22:00:00Z")...d("2026-12-31T23:00:00Z"), unit: .month, cal: cal) == 1)
+    }
 }
 
 @Suite struct ApexNiceAxisTests {
@@ -144,6 +157,12 @@ import Testing
     @Test func smallValuesAndZeros() {
         let (d, t) = ApexSpec.logAxis([0, -3, 0.4, 5], min: nil, max: nil)
         #expect(d == 0.1...10 && t.values == [0.1, 1, 10] && t.decimals == 1)
+    }
+
+    @Test func valuesUnderTheLogBottomAreNotDrawn() {
+        #expect(!ApexSpec.drawable(0.071, log: true, domain: 0.5...200))        // 12-21 HMV áram hung below the axis
+        #expect(ApexSpec.drawable(0.5, log: true, domain: 0.5...200))
+        #expect(ApexSpec.drawable(-2, log: false, domain: 0...10))
     }
 
     @Test func configBoundsWin() {

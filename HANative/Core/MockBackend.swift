@@ -255,7 +255,7 @@ final class MockBackend {
         switch msg["type"]?.string ?? "" {
         case "lovelace/config":
             let key = msg["url_path"]?.string ?? "lovelace"
-            guard let c = dashboards[key] else { throw HAError.server("Config not found.") }
+            guard let c = dashboards[key] else { throw HAError.configNotFound }
             return c
         case "lovelace/dashboards/list": return .array(dashboardList)
         case "frontend/get_user_data": return ["value": sidebar ?? .null]

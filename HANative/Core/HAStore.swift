@@ -342,10 +342,13 @@ final class HAStore {
         dashboards = list.enumerated().sorted { (rank($0.element), $0.offset) < (rank($1.element), $1.offset) }.map(\.element)
     }
 
+    /// A dashboard with no stored config (the default one nobody took control of) is what the frontend generates with
+    /// the `original-states` strategy, so it comes back as that.
     func dashboardConfig(_ urlPath: String?) async throws -> JSON {
         var msg: [String: JSON] = ["type": "lovelace/config", "force": false]
         msg["url_path"] = urlPath.map { .string($0) } ?? .null
-        return try await connection.command(.object(msg))
+        do { return try await connection.command(.object(msg)) }
+        catch HAError.configNotFound { return ["strategy": ["type": "original-states"]] }
     }
 
     func history(entityIDs: [String], hours: Double) async throws -> [String: [(Date, String)]] {

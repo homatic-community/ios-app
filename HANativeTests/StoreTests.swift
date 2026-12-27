@@ -76,7 +76,7 @@ import Testing
         let store = await connectedStore(MockBackend(dashboards: ["lovelace": ["title": "Otthon"], "x": ["title": "X"]]))
         #expect(try await store.dashboardConfig(nil)["title"] == "Otthon")
         #expect(try await store.dashboardConfig("x")["title"] == "X")
-        await #expect(throws: HAError.self) { try await store.dashboardConfig("nope") }
+        #expect(try await store.dashboardConfig("nope")["strategy"]?["type"] == "original-states")
     }
 }
 
