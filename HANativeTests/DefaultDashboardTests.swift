@@ -38,6 +38,15 @@ struct DefaultDashboardTests {
         #expect(cards.contains { $0["type"]?.string == "energy-distribution" })
     }
 
+    /// Tab bar settings / onboarding: the generated cards count, not "No cards".
+    @Test func compatibilityCountsTheGeneratedCards() async throws {
+        let mock = MockBackend(states: ["light.nappali": ["s": "on", "a": ["friendly_name": "Nappali"]]])
+        let store = await connectedStore(mock)
+        let reports = await DashboardCompatibility.load(store)
+        let id = try #require(store.dashboards.first { $0.urlPath == nil }?.id)
+        #expect((reports[id]?.total ?? 0) > 0)
+    }
+
     @Test func storedConfigIsUntouched() async throws {
         let config: JSON = ["views": [["title": "Otthon", "cards": []]]]
         let store = await connectedStore(MockBackend(dashboards: ["lovelace": config]))

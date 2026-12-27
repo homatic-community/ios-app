@@ -89,7 +89,9 @@ enum DashboardCompatibility {
         return await withTaskGroup(of: (String, Report?).self) { group in
             for d in store.dashboards where d.kind == .lovelace {
                 group.addTask { @MainActor in
-                    (d.id, (try? await store.dashboardConfig(d.urlPath)).map { report(config: $0, plugins: store.plugins.status(forCardType:)) })
+                    // Strategy dashboards count as generated (the default one too); an unsupported strategy has no report.
+                    let config = try? await DashboardStrategy.resolve(await store.dashboardConfig(d.urlPath), store: store)
+                    return (d.id, config.map { report(config: $0, plugins: store.plugins.status(forCardType:)) })
                 }
             }
             var out: [String: Report] = [:]
