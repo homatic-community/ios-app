@@ -90,7 +90,6 @@ enum Telemetry {
             }
         case let e as ASWebAuthenticationSessionError: return "webAuth.\(e.code.rawValue)"
         case is DashboardStrategy.Unsupported: return "unsupportedStrategy"
-        case is DashboardStrategy.NotSetUp: return "dashboardNotSetUp"
         default:
             // Bridged system errors (the web socket's mostly) arrive as plain NSErrors: domain + code, from a fixed
             // list so no unexpected string leaves the app.

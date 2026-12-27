@@ -275,6 +275,12 @@ final class MockBackend {
                                        ["type": "gas", "stat_energy_from": .string(Self.gas)],
                                        ["type": "water", "stat_energy_from": .string(Self.water)]],
                     "device_consumption": .array(Self.devices.map { ["stat_consumption": .string($0.0), "name": .string($0.1)] })]
+        case "frontend/get_translations":
+            // Integration titles (`category: title`) of the common domains, English like a fresh server.
+            let titles = ["light": "Light", "switch": "Switch", "sensor": "Sensor", "binary_sensor": "Binary sensor",
+                          "cover": "Cover", "fan": "Fan", "lock": "Lock", "scene": "Scene", "person": "Person",
+                          "climate": "Climate", "media_player": "Media player", "weather": "Weather", "camera": "Camera"]
+            return ["resources": .object(Dictionary(uniqueKeysWithValues: titles.map { ("component.\($0).title", JSON.string($1)) }))]
         case "todo/item/list":
             return ["items": .array(todoList(msg["entity_id"]?.string ?? ""))]
         case "config/area_registry/list": return .array(areas)

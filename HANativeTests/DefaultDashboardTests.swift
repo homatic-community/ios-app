@@ -1,0 +1,59 @@
+import Foundation
+import Testing
+@testable import HANative
+
+/// The default dashboard nobody took control of has no stored config (`config_not_found`): it comes back as the
+/// frontend's `original-states` strategy and is generated like the frontend does (`fixtures/parity/strategy.json`,
+/// shared with the Android `ParityStrategyTest`).
+@MainActor
+struct DefaultDashboardTests {
+    @Test func parityVectors() throws {
+        let v = try ParityVectors.load("strategy")
+        #expect(!v.cases.isEmpty)
+        for c in v.cases {
+            let actual: JSON
+            switch c.fn {
+            case "generate": actual = DefaultDashboard.generate(c.input)
+            case "compare":
+                actual = .number(Double(DefaultDashboard.compare(c.input["a"]?.string ?? "", c.input["b"]?.string ?? "")))
+            default: Issue.record("unknown fn \(c.fn)"); continue
+            }
+            #expect(ParityVectors.equal(actual, c.expected, tolerance: c.tolerance), "\(c.name) [\(c.fn)]: got \(actual)")
+        }
+    }
+
+    @Test func missingConfigIsGenerated() async throws {
+        let mock = MockBackend(states: ["light.nappali": ["s": "on", "a": ["friendly_name": "Nappali"]],
+                                        "light.kert": ["s": "off", "a": ["friendly_name": "Kert"]]],
+                               registry: [["ei": "light.nappali", "ai": "nappali"]],
+                               areas: [["area_id": "nappali", "name": "Nappali"]])
+        let store = await connectedStore(mock)
+        let raw = try await store.dashboardConfig(nil)
+        #expect(raw["strategy"]?["type"]?.string == "original-states")
+        let cards = try await DashboardStrategy.resolve(raw, store: store)["views"]?[0]?["cards"]?.array ?? []
+        #expect(cards.first == ["type": "entities", "entities": ["light.nappali"], "title": "Nappali"])
+        // The mock's titles (`frontend/get_translations`) name the domain section.
+        #expect(cards.contains(["type": "entities", "entities": ["light.kert"], "title": "Light"]))
+        // Its energy prefs have a grid source.
+        #expect(cards.contains { $0["type"]?.string == "energy-distribution" })
+    }
+
+    @Test func storedConfigIsUntouched() async throws {
+        let config: JSON = ["views": [["title": "Otthon", "cards": []]]]
+        let store = await connectedStore(MockBackend(dashboards: ["lovelace": config]))
+        #expect(try await store.dashboardConfig(nil) == config)
+        #expect(try await DashboardStrategy.resolve(config, store: store) == config)
+    }
+
+    /// Generated people grids: a person without a picture shows initials.
+    @Test func personInitials() {
+        #expect(PictureEntityCard.initials("Kovács István") == "KI")
+        #expect(PictureEntityCard.initials("lilla") == "L")
+        #expect(PictureEntityCard.initials("Anna Mária Béla") == "AM")
+    }
+
+    @Test func otherServerErrorsStayErrors() {
+        #expect(Telemetry.kind(HAError.configNotFound) == "configNotFound")
+        #expect(HAError.server("boom").errorDescription == "boom")
+    }
+}

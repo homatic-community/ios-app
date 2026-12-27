@@ -361,6 +361,33 @@ final class HAStore {
         catch HAError.configNotFound { return ["strategy": ["type": "original-states"]] }
     }
 
+    /// What `DefaultDashboard.generate` builds the `original-states` dashboard from: states, registries, integration
+    /// titles in the app's language, energy prefs. A failed part is left empty – the dashboard is then just plainer.
+    func defaultDashboardInput() async -> JSON {
+        let language = Bundle.main.preferredLocalizations.first ?? "en"
+        async let reg = try? connection.command(["type": "config/entity_registry/list_for_display"])
+        async let areas = try? connection.command(["type": "config/area_registry/list"])
+        async let devices = try? connection.command(["type": "config/device_registry/list"])
+        async let titles = try? connection.command(["type": "frontend/get_translations", "language": .string(language),
+                                                    "category": "title"])
+        async let energy = try? connection.command(["type": "energy/get_prefs"])
+        var states: [String: JSON] = [:]
+        for id in entityIDs {
+            let e = entity(id)
+            states[id] = ["s": .string(e.state), "a": .object(e.attributes)]
+        }
+        var byDomain: [String: JSON] = [:]
+        for (k, v) in await titles?["resources"]?.object ?? [:] {
+            let parts = k.split(separator: ".")
+            if parts.count == 3, parts[0] == "component", parts[2] == "title" { byDomain[String(parts[1])] = v }
+        }
+        return ["states": .object(states), "entities": await reg?["entities"] ?? [], "areas": await areas ?? [],
+                "devices": await devices ?? [], "titles": .object(byDomain), "energy": await energy ?? .null,
+                "strings": ["helpers": .string(String(localized: "Helpers")),
+                            "energy": .string(String(localized: "Energy distribution today")),
+                            "device": .string(String(localized: "Unnamed device"))]]
+    }
+
     func history(entityIDs: [String], hours: Double) async throws -> [String: [(Date, String)]] {
         let end = Date.current
         return try await history(entityIDs: entityIDs, start: end.addingTimeInterval(-hours * 3600), end: end)

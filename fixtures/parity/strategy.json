@@ -1,0 +1,188 @@
+{
+  "area": "strategy",
+  "$comment": "generate: DefaultDashboard.generate (the frontend's original-states strategy). input = {states: id → {s, a}, entities: list_for_display rows, devices, areas, titles: domain → title, energy: energy/get_prefs or null, strings: {helpers, energy, device}}; expected = the generated dashboard config. compare: the shared name collation, input {a, b}, expected -1 / 0 / 1.",
+  "cases": [
+    {
+      "name": "areas, devices and the rest by domain",
+      "fn": "generate",
+      "input": {
+        "states": {
+          "light.nappali": { "s": "on", "a": { "friendly_name": "Nappali lámpa" } },
+          "sensor.nappali_temp": { "s": "21", "a": { "friendly_name": "Nappali hőmérséklet" } },
+          "switch.nappali_tv": { "s": "off", "a": { "friendly_name": "TV" } },
+          "climate.nappali": { "s": "heat", "a": { "friendly_name": "Termosztát", "hvac_modes": ["off", "heat"] } },
+          "light.konyha": { "s": "off", "a": { "friendly_name": "Konyha lámpa" } },
+          "sensor.nappali_rssi": { "s": "-60", "a": { "friendly_name": "RSSI" } },
+          "sensor.hidden": { "s": "1", "a": { "friendly_name": "Rejtett" } },
+          "sensor.phone_battery": { "s": "80", "a": { "friendly_name": "Telefon akku" } },
+          "switch.plug_relay": { "s": "on", "a": { "friendly_name": "Okos dugalj Relé" } },
+          "sensor.plug_power": { "s": "12", "a": { "friendly_name": "Okos dugalj Teljesítmény" } },
+          "light.lone": { "s": "off", "a": { "friendly_name": "Magányos" } },
+          "light.lamp_10": { "s": "off", "a": { "friendly_name": "Lámpa 10" } },
+          "light.lamp_2": { "s": "off", "a": { "friendly_name": "Lámpa 2" } },
+          "light.arany": { "s": "off", "a": { "friendly_name": "Ágy" } },
+          "sensor.kint": { "s": "3", "a": { "friendly_name": "Kinti hőmérséklet" } },
+          "climate.single": { "s": "heat", "a": { "friendly_name": "Egymódú", "hvac_modes": ["heat"] } },
+          "scene.mozi": { "s": "unknown", "a": { "friendly_name": "Mozi" } },
+          "input_number.cel": { "s": "20", "a": { "friendly_name": "Cél" } },
+          "input_boolean.vendeg": { "s": "off", "a": { "friendly_name": "Vendég" } },
+          "person.istvan": { "s": "home", "a": { "friendly_name": "István" } },
+          "automation.reggel": { "s": "on", "a": { "friendly_name": "Reggel" } },
+          "zone.home": { "s": "0", "a": { "friendly_name": "Otthon" } }
+        },
+        "entities": [
+          { "ei": "light.nappali", "ai": "nappali" },
+          { "ei": "sensor.nappali_temp", "ai": "nappali" },
+          { "ei": "switch.nappali_tv", "di": "tv" },
+          { "ei": "climate.nappali", "ai": "nappali" },
+          { "ei": "light.konyha", "ai": "konyha" },
+          { "ei": "sensor.nappali_rssi", "ai": "nappali", "ec": 1 },
+          { "ei": "sensor.hidden", "hb": "user" },
+          { "ei": "sensor.phone_battery", "di": "phone", "pl": "mobile_app" },
+          { "ei": "switch.plug_relay", "di": "plug" },
+          { "ei": "sensor.plug_power", "di": "plug" },
+          { "ei": "light.lone", "di": "lone" }
+        ],
+        "devices": [
+          { "id": "tv", "name": "TV", "area_id": "nappali" },
+          { "id": "phone", "name": "Telefon" },
+          { "id": "plug", "name": "Gyári név", "name_by_user": "Okos dugalj" },
+          { "id": "lone", "name": "Magányos eszköz" }
+        ],
+        "areas": [
+          { "area_id": "konyha", "name": "Konyha" },
+          { "area_id": "nappali", "name": "Nappali" },
+          { "area_id": "ures", "name": "Üres" }
+        ],
+        "titles": { "light": "Light", "sensor": "Sensor", "climate": "Climate", "scene": "Scene", "person": "Person" },
+        "energy": null,
+        "strings": { "helpers": "Helpers", "energy": "Energy distribution today", "device": "Unnamed device" }
+      },
+      "expected": {
+        "views": [
+          {
+            "path": "default_view",
+            "title": "Home",
+            "cards": [
+              { "type": "entities", "entities": ["light.konyha"], "title": "Konyha" },
+              {
+                "type": "grid", "square": false, "columns": 1,
+                "cards": [
+                  { "type": "entities", "entities": ["light.nappali", "switch.nappali_tv", "sensor.nappali_temp"], "title": "Nappali" },
+                  { "type": "thermostat", "entity": "climate.nappali", "features": [{ "type": "climate-hvac-modes", "hvac_modes": ["off", "heat"] }] }
+                ]
+              },
+              { "type": "entities", "entities": ["person.istvan"] },
+              { "type": "thermostat", "entity": "climate.single" },
+              { "type": "entities", "entities": ["input_number.cel", "input_boolean.vendeg"], "title": "Helpers" },
+              { "type": "entities", "entities": ["light.arany", "light.lamp_2", "light.lamp_10", "light.lone"], "title": "Light" },
+              { "type": "entities", "entities": ["scene.mozi"], "title": "Scene" },
+              { "type": "entities", "entities": ["sensor.kint"], "title": "Sensor" },
+              {
+                "type": "entities",
+                "entities": [{ "entity": "switch.plug_relay", "name": "Relé" }, { "entity": "sensor.plug_power", "name": "Teljesítmény" }],
+                "title": "Okos dugalj"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "people grid, energy, a title without translation, scenes in the footer",
+      "fn": "generate",
+      "input": {
+        "states": {
+          "person.b": { "s": "home", "a": { "friendly_name": "Béla", "entity_picture": "/api/image/b.jpg" } },
+          "person.a": { "s": "not_home", "a": { "friendly_name": "Anna" } },
+          "fan.mennyezet": { "s": "off", "a": { "friendly_name": "Mennyezeti ventilátor" } },
+          "scene.este": { "s": "unknown", "a": { "friendly_name": "Este" } },
+          "light.halo": { "s": "on", "a": { "friendly_name": "Hálószoba" } },
+          "media_player.tv": { "s": "off", "a": { "friendly_name": "TV" } },
+          "camera.kapu": { "s": "idle", "a": { "friendly_name": "Kapu" } },
+          "weather.otthon": { "s": "sunny", "a": { "friendly_name": "Otthon" } }
+        },
+        "entities": [
+          { "ei": "scene.este", "ai": "halo" },
+          { "ei": "light.halo", "ai": "halo" },
+          { "ei": "media_player.tv", "ai": "halo" }
+        ],
+        "devices": [],
+        "areas": [{ "area_id": "halo", "name": "Hálószoba" }],
+        "titles": { "camera": "Camera", "weather": "Weather" },
+        "energy": { "energy_sources": [{ "type": "solar", "stat_energy_from": "sensor.solar" }, { "type": "grid", "flow_from": [{ "stat_energy_from": "sensor.grid" }] }] },
+        "strings": { "helpers": "Segítők", "energy": "Mai energiaelosztás", "device": "Névtelen eszköz" }
+      },
+      "expected": {
+        "views": [
+          {
+            "path": "default_view",
+            "title": "Home",
+            "cards": [
+              {
+                "type": "grid", "square": false, "columns": 1,
+                "cards": [
+                  {
+                    "type": "entities", "entities": ["light.halo"], "title": "Hálószoba",
+                    "footer": { "type": "buttons", "entities": [{ "entity": "scene.este", "show_icon": true, "show_name": true }] }
+                  },
+                  { "type": "media-control", "entity": "media_player.tv" }
+                ]
+              },
+              { "title": "Mai energiaelosztás", "type": "energy-distribution", "link_dashboard": true },
+              {
+                "type": "grid", "square": true, "columns": 3,
+                "cards": [
+                  { "type": "picture-entity", "entity": "person.a", "aspect_ratio": "1", "show_name": false },
+                  { "type": "picture-entity", "entity": "person.b", "aspect_ratio": "1", "show_name": false, "image": "/api/image/b.jpg" }
+                ]
+              },
+              { "type": "picture-entity", "entity": "camera.kapu" },
+              { "type": "entities", "entities": ["fan.mennyezet"], "title": "fan" },
+              { "type": "weather-forecast", "entity": "weather.otthon", "show_forecast": false }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "groups take their members",
+      "fn": "generate",
+      "input": {
+        "states": {
+          "group.lent": { "s": "on", "a": { "friendly_name": "Lent", "entity_id": ["light.a", "light.b", "light.missing"], "control": "hidden" } },
+          "group.fent": { "s": "on", "a": { "friendly_name": "Fent", "entity_id": ["switch.c"], "order": 1 } },
+          "light.a": { "s": "on", "a": { "friendly_name": "A" } },
+          "light.b": { "s": "on", "a": { "friendly_name": "B" } },
+          "switch.c": { "s": "on", "a": { "friendly_name": "C" } },
+          "light.d": { "s": "on", "a": { "friendly_name": "D" } }
+        },
+        "entities": [], "devices": [], "areas": [], "titles": {}, "energy": null, "strings": {}
+      },
+      "expected": {
+        "views": [
+          {
+            "path": "default_view",
+            "title": "Home",
+            "cards": [
+              { "type": "entities", "entities": ["switch.c"], "title": "Fent", "show_header_toggle": true },
+              { "type": "entities", "entities": ["light.a", "light.b"], "title": "Lent", "show_header_toggle": false },
+              { "type": "entities", "entities": ["light.d"], "title": "light" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "nothing to show",
+      "fn": "generate",
+      "input": { "states": { "sun.sun": { "s": "above_horizon", "a": {} } }, "entities": [], "devices": [], "areas": [], "titles": {}, "energy": null, "strings": {} },
+      "expected": { "views": [{ "path": "default_view", "title": "Home", "cards": [] }] }
+    },
+    { "name": "numbers by value", "fn": "compare", "input": { "a": "Lámpa 2", "b": "Lámpa 10" }, "expected": -1 },
+    { "name": "accents and case folded", "fn": "compare", "input": { "a": "Ágy", "b": "agy" }, "expected": 0 },
+    { "name": "leading zeros", "fn": "compare", "input": { "a": "x007", "b": "x7" }, "expected": 0 },
+    { "name": "prefix first", "fn": "compare", "input": { "a": "Konyha", "b": "Konyha lámpa" }, "expected": -1 },
+    { "name": "letters", "fn": "compare", "input": { "a": "b", "b": "A" }, "expected": 1 }
+  ]
+}

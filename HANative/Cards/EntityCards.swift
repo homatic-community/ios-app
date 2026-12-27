@@ -316,6 +316,13 @@ struct EntitiesCard: View {
             ForEach(Array((config["entities"]?.array ?? []).enumerated()), id: \.offset) { _, row in
                 EntitiesCardRow(row: row)
             }
+            // A `buttons` footer (scenes on the generated default dashboard): its entities as rows below a divider.
+            if let footer = config["footer"]?["entities"]?.array, !footer.isEmpty {
+                Divider().padding(.vertical, 4)
+                ForEach(Array(footer.enumerated()), id: \.offset) { _, row in
+                    if let id = row.string ?? row["entity"]?.string { EntityRow(id: id, config: ["entity": .string(id)]) }
+                }
+            }
         }
         .card()
     }
@@ -370,6 +377,10 @@ struct EntityRow: View {
                             .contentShape(Rectangle())
                             .onTapGesture { store.toggle(e); Actions.haptic() }
                     }
+            } else if ["button", "input_button", "script", "scene"].contains(e.domain), !e.isUnavailable, config["attribute"] == nil {
+                // Like the frontend's scene / script / button rows: a button instead of the last-triggered time.
+                Button { store.toggle(e); Actions.haptic() } label: { Text("Run").font(Typo.rowValue) }
+                    .buttonStyle(.bordered).controlSize(.small)
             } else if let attr = config["attribute"]?.string {
                 Text(Format.attributeText(e, attr) ?? "–").font(Typo.rowValue).foregroundStyle(.secondary).lineLimit(1)
             } else {
@@ -454,8 +465,13 @@ struct PictureEntityCard: View {
             Rectangle().fill(.quaternary)
                 .aspectRatio(ratio, contentMode: .fit)
                 .overlay {
-                    CameraFeed(entityID: id, contain: config["fit_mode"]?.string == "contain",
-                               live: config["camera_view"]?.string == "live")
+                    if e.domain == "person", e.attributes["entity_picture"] == nil {
+                        // A person without a picture: initials, like the frontend's generated avatar.
+                        Text(Self.initials(e.name)).font(.system(size: 34, weight: .semibold)).foregroundStyle(.secondary)
+                    } else {
+                        CameraFeed(entityID: id, contain: config["fit_mode"]?.string == "contain",
+                                   live: config["camera_view"]?.string == "live")
+                    }
                 }
                 .clipped()
             if config["show_name"]?.bool != false {
@@ -470,10 +486,17 @@ struct PictureEntityCard: View {
         .lovelaceActions(config, entityID: id)
     }
 
-    /// `aspect_ratio`: "1:1", "16x9", "16:9" or "50%" (height / width) → width / height. Default 16:9.
+    /// First letters of the first two words ("Kovács István" → "KI").
+    static func initials(_ name: String) -> String {
+        name.split(separator: " ").prefix(2).compactMap { $0.first.map { String($0).uppercased() } }.joined()
+    }
+
+    /// `aspect_ratio`: "1:1", "16x9", "16:9", "50%" (height / width) or a plain ratio ("1", "1.78") → width / height.
+    /// Default 16:9.
     private var ratio: CGFloat {
         guard let s = config["aspect_ratio"]?.string else { return 16 / 9 }
         if s.hasSuffix("%"), let p = Double(s.dropLast()), p > 0 { return 100 / p }
+        if let r = Double(s), r > 0 { return r }
         let n = s.split(whereSeparator: { $0 == ":" || $0 == "x" }).compactMap { Double($0) }
         if n.count == 2, n[0] > 0, n[1] > 0 { return n[0] / n[1] }
         return 16 / 9
