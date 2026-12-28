@@ -624,6 +624,16 @@
         }
       }
     },
+    "Grid balance" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hálózati egyenleg"
+          }
+        }
+      }
+    },
     "Grouping" : {
       "localizations" : {
         "hu" : {
@@ -774,6 +784,26 @@
         }
       }
     },
+    "No power right now" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Most nincs teljesítmény"
+          }
+        }
+      }
+    },
+    "No power sensors in the Energy settings" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nincs teljesítmény-szenzor az Energia beállításokban"
+          }
+        }
+      }
+    },
     "Over VPN the local address is required" : {
       "localizations" : {
         "hu" : {
@@ -884,6 +914,16 @@
         }
       }
     },
+    "Specify an entity from within the %@ domains" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Válassz entitást ezekből a domainekből: %@"
+          }
+        }
+      }
+    },
     "Temperature (24 hours)" : {
       "localizations" : {
         "hu" : {
@@ -970,6 +1010,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Napszakonként"
+          }
+        }
+      }
+    },
+    "Untracked" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nem mért"
+          }
+        }
+      }
+    },
+    "Usage" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fogyasztás"
           }
         }
       }

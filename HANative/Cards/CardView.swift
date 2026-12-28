@@ -76,7 +76,8 @@ enum CardSupport {
         "energy-usage-graph", "energy-solar-graph", "energy-gas-graph", "energy-water-graph", "energy-devices-detail-graph",
         "energy-devices-graph", "energy-sources-table", "energy-distribution", "energy-solar-consumed-gauge",
         "energy-self-sufficiency-gauge", "energy-carbon-consumed-gauge", "custom:button-card", "custom:mini-graph-card",
-        "custom:layout-card", "distribution",
+        "custom:layout-card", "distribution", "entity-button", "alert", "energy-grid-balance", "power-sources-graph",
+        "power-sankey",
     ]
 }
 
@@ -105,7 +106,7 @@ struct CardView: View {
             TileCard(config: config)
         case "sensor":
             SensorCard(config: config)
-        case "button":
+        case "button", "entity-button":
             ButtonCard(config: config)
         case "heading":
             HeadingCard(config: config)
@@ -222,6 +223,14 @@ struct CardView: View {
             LayoutCard(config: config)
         case "distribution":
             DistributionCard(config: config)
+        case "alert":
+            AlertCard(config: config)
+        case "energy-grid-balance":
+            GridBalanceCard(config: config)
+        case "power-sources-graph":
+            PowerSourcesGraphCard(config: config)
+        case "power-sankey":
+            PowerSankeyCard(config: config)
         default:
             if case .installed(let plugin) = store.plugins.status(forCardType: type) {
                 PluginCardView(config: config, plugin: plugin)

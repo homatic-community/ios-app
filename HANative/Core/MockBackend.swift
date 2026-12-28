@@ -270,11 +270,13 @@ final class MockBackend {
         case "logbook/get_events": return logbookResponse(msg)
         case "energy/get_prefs":
             return ["energy_sources": [["type": "grid", "stat_energy_from": .string(Self.gridImport),
-                                        "stat_energy_to": .string(Self.gridExport)],
-                                       ["type": "solar", "stat_energy_from": .string(Self.solar)],
+                                        "stat_energy_to": .string(Self.gridExport), "stat_rate": .string(Self.gridPower)],
+                                       ["type": "solar", "stat_energy_from": .string(Self.solar), "stat_rate": .string(Self.solarPower)],
                                        ["type": "gas", "stat_energy_from": .string(Self.gas)],
                                        ["type": "water", "stat_energy_from": .string(Self.water)]],
-                    "device_consumption": .array(Self.devices.map { ["stat_consumption": .string($0.0), "name": .string($0.1)] })]
+                    "device_consumption": .array(Self.devices.map {
+                        ["stat_consumption": .string($0.0), "name": .string($0.1), "stat_rate": .string($0.0 + "_power")]
+                    })]
         case "frontend/get_translations":
             // Integration titles (`category: title`) of the common domains, English like a fresh server.
             let titles = ["light": "Light", "switch": "Switch", "sensor": "Sensor", "binary_sensor": "Binary sensor",
@@ -726,6 +728,9 @@ final class MockBackend {
     static let gridImport = "sensor.mock_grid_import"
     static let gridExport = "sensor.mock_grid_export"
     static let solar = "sensor.mock_solar"
+    /// Power sensors (`stat_rate`) of the grid / solar sources; devices' are their energy id + `_power`.
+    static let gridPower = "sensor.mock_grid_power"
+    static let solarPower = "sensor.mock_solar_power"
     static let gas = "sensor.mock_gas"
     static let water = "sensor.mock_water"
     static let devices = [("sensor.mock_device_washer", "Mosógép"), ("sensor.mock_device_fridge", "Hűtő"), ("sensor.mock_device_tv", "TV")]

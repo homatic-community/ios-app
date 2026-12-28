@@ -5,7 +5,7 @@ import SwiftUI
 /// custom cards button-card / mini-graph-card / layout-card.
 @MainActor
 enum CardStories {
-    static var all: [Story] { dials + panels + lists + pictures + info + energy + custom + filters }
+    static var all: [Story] { dials + panels + lists + pictures + info + alerts + energy + powerCards + custom + filters }
 
     static func humidifier(_ state: String) -> JSON {
         st(state, ["friendly_name": "Hálószoba párásító", "humidity": 50, "current_humidity": 44, "min_humidity": 30,
@@ -168,6 +168,62 @@ enum CardStories {
         ]),
         Story("Energia", "Eszközök", ["type": "energy-devices-graph"], states: [:]),
         Story("Energia", "Eszközök részletes", ["type": "energy-devices-detail-graph"], states: [:]),
+        Story("Energia", "Hálózati egyenleg", ["type": "energy-grid-balance"], states: [:]),
+        Story("Energia", "Hálózati egyenleg címmel", ["type": "energy-grid-balance", "title": "Mai egyenleg"], states: [:]),
+    ]
+
+    static func door(_ state: String) -> JSON {
+        st(state, ["friendly_name": "Bejárati ajtó", "device_class": "door"], ago: 300)
+    }
+
+    static let alerts: [Story] = [
+        Story("Riasztás kártya", "Ajtó", ["type": "alert", "entity": "binary_sensor.bejarati_ajto"], variants: [
+            ("nyitva", ["binary_sensor.bejarati_ajto": door("on")]), ("zárva", ["binary_sensor.bejarati_ajto": door("off")]),
+            ("nem elérhető", ["binary_sensor.bejarati_ajto": st("unavailable", ["friendly_name": "Bejárati ajtó"])]),
+        ]),
+        Story("Riasztás kártya", "Saját színek", ["type": "alert", "entity": "binary_sensor.bejarati_ajto", "alert_color": "orange",
+                                                  "clear_color": "green", "name": "Ajtó"], variants: [
+            ("nyitva", ["binary_sensor.bejarati_ajto": door("on")]), ("zárva", ["binary_sensor.bejarati_ajto": door("off")]),
+        ]),
+        Story("Riasztás kártya", "Zár", ["type": "alert", "entity": "lock.bejarat", "pulse": true], variants: [
+            ("nyitva", ["lock.bejarat": st("unlocked", ["friendly_name": "Bejárati zár"], ago: 120)]),
+            ("zárva", ["lock.bejarat": st("locked", ["friendly_name": "Bejárati zár"], ago: 120)]),
+        ]),
+        Story("Riasztás kártya", "Riasztó függőleges", ["type": "alert", "entity": "alarm_control_panel.haz", "vertical": true],
+              variants: [
+            ("riaszt", ["alarm_control_panel.haz": st("triggered", ["friendly_name": "Riasztó"], ago: 60)]),
+            ("élesítve", ["alarm_control_panel.haz": st("armed_away", ["friendly_name": "Riasztó"], ago: 60)]),
+        ]),
+        Story("Riasztás kártya", "Állapot nélkül", ["type": "alert", "entity": "cover.garazs", "hide_state": true],
+              states: ["cover.garazs": st("open", ["friendly_name": "Garázskapu", "device_class": "garage"])]),
+        Story("Riasztás kártya", "Rossz domain", ["type": "alert", "entity": "light.nappali"], states: ["light.nappali": Stories.lightOn]),
+        Story("Riasztás kártya", "Régi entity-button", ["type": "entity-button", "entity": "light.nappali"],
+              states: ["light.nappali": Stories.lightOn]),
+    ]
+
+    /// The mock Energy settings' power sensors: grid (+ import / − export), solar and the three devices.
+    static func powerStates(grid: String, solar: String, washer: String = "1850", fridge: String = "120", tv: String = "95")
+        -> [String: JSON] {
+        [MockBackend.gridPower: power("Hálózat", grid), MockBackend.solarPower: power("Napelem", solar),
+         "sensor.mock_device_washer_power": power("Mosógép", washer), "sensor.mock_device_fridge_power": power("Hűtő", fridge),
+         "sensor.mock_device_tv_power": power("TV", tv)]
+    }
+
+    static let powerCards: [Story] = [
+        Story("Teljesítmény", "Források grafikon", ["type": "power-sources-graph"], variants: [
+            ("vételezés", powerStates(grid: "1240", solar: "860")), ("betáplálás", powerStates(grid: "-1500", solar: "3600")),
+        ]),
+        Story("Teljesítmény", "Források grafikon jelmagyarázat nélkül", ["type": "power-sources-graph", "show_legend": false,
+                                                                         "title": "Teljesítmény ma"],
+              states: powerStates(grid: "1240", solar: "860")),
+        Story("Teljesítmény", "Sankey", ["type": "power-sankey"], variants: [
+            ("vételezés", powerStates(grid: "1240", solar: "860")),
+            ("betáplálás", powerStates(grid: "-1500", solar: "3600")),
+            ("csak hálózat", powerStates(grid: "2065", solar: "0")),
+            ("nincs fogyasztás", powerStates(grid: "0", solar: "0", washer: "0", fridge: "0", tv: "0")),
+        ]),
+        Story("Teljesítmény", "Sankey címmel, 2 eszköz", ["type": "power-sankey", "title": "Most", "max_devices": 2],
+              states: powerStates(grid: "1240", solar: "860")),
     ]
 
     static let custom: [Story] = [

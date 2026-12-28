@@ -645,3 +645,78 @@ struct EnergyDistributionCard: View {
         .overlay(alignment: .bottom) { Text(title).font(Typo.caption).foregroundStyle(.secondary).offset(y: 18) }
     }
 }
+
+/// energy-grid-balance: the period's grid import − export = net, as an equation and a two-sided bar
+/// (export grows left, import right from the centre, the net darker on its side).
+struct GridBalanceCard: View {
+    let config: JSON
+    @State private var model = EnergyModel()
+    private let scale = UIScale()
+
+    private static let importColor = HAColor.blue
+    private static let exportColor = HAColor.purple
+
+    var body: some View {
+        let m = model
+        let imported = m.fromGrid, exported = m.toGrid, net = imported - exported
+        let title = config["title"]?.string ?? String(localized: "Grid balance")
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                EntityIcon(symbol: "bolt.fill", color: .secondary, filled: false)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(title).font(Typo.tileName).lineLimit(1)
+                    if !m.loaded {
+                        Text("Loading…").font(Typo.tileValue).foregroundStyle(.secondary)
+                    } else if m.gridFrom.isEmpty && m.gridTo.isEmpty {
+                        Text("Not set up in the Energy settings").font(Typo.tileValue).foregroundStyle(.secondary)
+                    } else {
+                        (Text(kWh(imported)).foregroundStyle(Self.importColor)
+                         + Text(verbatim: " − ").foregroundStyle(.secondary)
+                         + Text(kWh(exported)).foregroundStyle(Self.exportColor)
+                         + Text(verbatim: " = ").foregroundStyle(.secondary)
+                         + Text(kWh(net)).foregroundStyle(net >= 0 ? Self.importColor : Self.exportColor))
+                            .font(Typo.tileValue)
+                            .lineLimit(2)
+                            .contentTransition(.numericText())
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+            if m.loaded, !(m.gridFrom.isEmpty && m.gridTo.isEmpty) {
+                bar(imported: imported, exported: exported)
+                    .accessibilityElement()
+                    .accessibilityLabel(net >= 0 ? String(localized: "Net import from the grid") : String(localized: "Net export to the grid"))
+                    .accessibilityValue(kWh(abs(net)))
+            }
+        }
+        .card(padding: 10)
+        .loadsEnergy(model)
+        .energyStatistics(title, m.gridFromSeries + m.gridToSeries, config: config)
+    }
+
+    private func bar(imported: Double, exported: Double) -> some View {
+        let top = max(imported, exported, 0.000_1)
+        let net = imported - exported
+        let h = 30 * scale.value
+        return GeometryReader { geo in
+            let half = geo.size.width / 2
+            ZStack(alignment: .leading) {
+                RoundedRectangle(cornerRadius: 6, style: .continuous).fill(.secondary.opacity(0.12))
+                // Export: from the centre to the left.
+                RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Self.exportColor.opacity(0.35))
+                    .frame(width: half * exported / top).offset(x: half - half * exported / top)
+                // Import: from the centre to the right.
+                RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Self.importColor.opacity(0.35))
+                    .frame(width: half * imported / top).offset(x: half)
+                // Net on its own side, solid and thinner.
+                let w = half * abs(net) / top
+                RoundedRectangle(cornerRadius: 4, style: .continuous).fill(net >= 0 ? Self.importColor : Self.exportColor)
+                    .frame(width: w, height: h * 0.4)
+                    .offset(x: net >= 0 ? half : half - w)
+                Rectangle().fill(.primary.opacity(0.5)).frame(width: 2).offset(x: half - 1)
+            }
+            .animation(.snappy, value: net)
+        }
+        .frame(height: h)
+    }
+}
