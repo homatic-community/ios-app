@@ -642,6 +642,15 @@ final class MockBackend {
                 if let p = data["brightness_pct"]?.double { a["brightness"] = .number((p * 2.55).rounded()) }
                 else if let b = data["brightness"] { a["brightness"] = b }
                 else if a["brightness"] == nil || a["brightness"]?.isNull == true { a["brightness"] = 255 }
+                if let k = data["color_temp_kelvin"] {
+                    let (r, g, b) = LightColorControls.kelvinRGB(k.double ?? 4000)
+                    a["color_mode"] = "color_temp"; a["color_temp_kelvin"] = k; a["rgb_color"] = [.number(r), .number(g), .number(b)]
+                }
+                if let hs = data["hs_color"], let v = hs.array?.compactMap(\.double), v.count == 2 {
+                    let rgb = UIColor(hue: v[0] / 360, saturation: v[1] / 100, brightness: 1, alpha: 1).cgColor.components ?? [1, 1, 1]
+                    a["color_mode"] = "hs"; a["hs_color"] = hs; a["color_temp_kelvin"] = nil
+                    a["rgb_color"] = .array(rgb.prefix(3).map { .number((Double($0) * 255).rounded()) })
+                }
             }
         }
         func turnOff() {

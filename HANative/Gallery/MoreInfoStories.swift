@@ -47,7 +47,32 @@ enum MoreInfoStories {
                                              "wind_speed_unit": "km/h", "visibility_unit": "km",
                                              "attribution": "Data provided by AccuWeather", "supported_features": 3])
 
+    static func light(_ state: String, modes: [JSON], mode: String? = nil) -> JSON {
+        var a: [String: JSON] = ["friendly_name": "Nappali lámpa", "supported_color_modes": .array(modes),
+                                 "min_color_temp_kelvin": 2202, "max_color_temp_kelvin": 6535]
+        if state == "on" {
+            a["brightness"] = 180
+            a["color_mode"] = mode.map { .string($0) } ?? modes.first ?? "onoff"
+            if mode == "color_temp" {
+                a["color_temp_kelvin"] = 3000
+                a["hs_color"] = [27.8, 56.9]
+                a["rgb_color"] = [255, 177, 110]
+            } else if mode != nil {
+                a["hs_color"] = [210, 70]
+                a["rgb_color"] = [77, 153, 255]
+            }
+        }
+        return st(state, a)
+    }
+
     static let controls: [Story] = [
+        story("Lámpa", "light.nappali", [
+            ("szín + színhő, színes", light("on", modes: ["color_temp", "hs"], mode: "hs")),
+            ("szín + színhő, meleg fehér", light("on", modes: ["color_temp", "hs"], mode: "color_temp")),
+            ("csak színhő", light("on", modes: ["color_temp"], mode: "color_temp")),
+            ("csak fényerő", light("on", modes: ["brightness"])),
+            ("ki", light("off", modes: ["color_temp", "hs"])),
+        ], height: 1100),
         story("Időjárás", "weather.kismaros", [("napi", weather),
                                                ("nem elérhető", st("unavailable", ["friendly_name": "Kismaros"]))], height: 1700),
         story("Párásító", "humidifier.gyerekszoba", [("be", humidifier("on")), ("ki", humidifier("off", mode: "normal")),

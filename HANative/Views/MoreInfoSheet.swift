@@ -156,6 +156,7 @@ struct MoreInfoSheet: View {
                 Toggle("On", isOn: Binding(get: { e.state == "on" }, set: { _ in store.toggle(e) }))
                 if e.state == "on" {
                     BrightnessSlider(entity: e)
+                    LightColorControls(entity: e)
                 }
             }
         case "switch", "input_boolean", "automation", "siren", "remote":

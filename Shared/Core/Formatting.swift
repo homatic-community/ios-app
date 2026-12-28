@@ -276,6 +276,7 @@ enum Format {
         default: break
         }
         guard isActive(e) else { return nil }
+        if let c = lightColor(e) { return c }
         switch e.domain {
         case "light", "switch", "input_boolean", "automation", "script", "group", "remote", "schedule", "calendar", "timer",
              "sun", "camera":
@@ -306,6 +307,15 @@ enum Format {
         case "update": return HAColor.orange
         default: return nil
         }
+    }
+
+    /// A lit light's own colour (`rgb_color`), like HA's icon. Near-white (cool white, unsaturated) stays amber,
+    /// else it would vanish on a light background.
+    static func lightColor(_ e: EntityModel) -> Color? {
+        guard e.domain == "light", e.state == "on",
+              let rgb = e.attributes["rgb_color"]?.array?.compactMap(\.double), rgb.count == 3,
+              rgb.min()! < 200 else { return nil }
+        return Color(red: rgb[0] / 255, green: rgb[1] / 255, blue: rgb[2] / 255)
     }
 
     /// Colour a slider uses even while the entity is off.
