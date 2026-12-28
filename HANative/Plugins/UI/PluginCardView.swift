@@ -183,9 +183,9 @@ struct PluginPlaceholderCard: View {
         case .blocked(let p, let reason):
             PluginErrorCard(name: p.name, message: reason)
         case .incompatible:
-            PlaceholderCard(type: type, note: String(localized: "Needs a newer version of the app"))
+            FallbackCard(type: type, config: config, needsUpdate: true)
         default:
-            PlaceholderCard(type: type)
+            FallbackCard(type: type, config: config)
         }
     }
 }

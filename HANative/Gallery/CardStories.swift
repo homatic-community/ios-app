@@ -5,7 +5,7 @@ import SwiftUI
 /// custom cards button-card / mini-graph-card / layout-card.
 @MainActor
 enum CardStories {
-    static var all: [Story] { dials + panels + lists + pictures + info + alerts + energy + powerCards + custom + filters }
+    static var all: [Story] { dials + panels + lists + pictures + info + alerts + energy + powerCards + fallbacks + custom + filters }
 
     static func humidifier(_ state: String) -> JSON {
         st(state, ["friendly_name": "Hálószoba párásító", "humidity": 50, "current_humidity": 44, "min_humidity": 30,
@@ -199,6 +199,31 @@ enum CardStories {
         Story("Riasztás kártya", "Rossz domain", ["type": "alert", "entity": "light.nappali"], states: ["light.nappali": Stories.lightOn]),
         Story("Riasztás kártya", "Régi entity-button", ["type": "entity-button", "entity": "light.nappali"],
               states: ["light.nappali": Stories.lightOn]),
+    ]
+
+    /// Cards nothing can draw (no native view, no plugin): the stand-in by what their config holds.
+    static let fallbacks: [Story] = [
+        Story("Helyettesítő kártya", "Termosztát", ["type": "custom:simple-thermostat", "entity": "climate.nappali",
+                                                    "sensors": [["entity": "sensor.nappali_paratartalom"]],
+                                                    "control": ["hvac": ["heat": true]]], states: Stories.home),
+        Story("Helyettesítő kártya", "Időjárás", ["type": "custom:weather-card", "entity": "weather.otthon", "details": true],
+              states: Stories.home),
+        Story("Helyettesítő kártya", "Százalék sáv", ["type": "custom:bar-card", "entity": "sensor.nappali_paratartalom",
+                                                      "name": "Páratartalom"], states: Stories.home),
+        Story("Helyettesítő kártya", "Nagy szám", ["type": "custom:bignumber-card", "entity": "sensor.haz_fogyasztas"],
+              states: Stories.home),
+        Story("Helyettesítő kártya", "Lámpa", ["type": "custom:compact-light-card", "entity": "light.nappali"], states: Stories.home),
+        Story("Helyettesítő kártya", "Több entitás", ["type": "custom:room-card-minimalist", "title": "Nappali",
+                                                      "entities": [["entity": "light.nappali", "name": "Mennyezeti"],
+                                                                   "climate.nappali",
+                                                                   ["entity": "media_player.nappali",
+                                                                    "tap_action": ["action": "perform-action",
+                                                                                   "target": ["entity_id": "switch.kavefozo"]]]],
+                                                      "sensor": "sensor.nappali_homerseklet"], states: Stories.home),
+        Story("Helyettesítő kártya", "Entitás nélkül", ["type": "custom:navbar-card",
+                                                        "routes": [["url": "/lovelace/0", "icon": "mdi:home"]]], states: Stories.home),
+        Story("Helyettesítő kártya", "Nem létező entitás", ["type": "custom:simple-thermostat", "entity": "climate.nincs_ilyen"],
+              states: Stories.home),
     ]
 
     /// The mock Energy settings' power sensors: grid (+ import / − export), solar and the three devices.

@@ -50,6 +50,14 @@ struct DashboardScreen: View {
         return ctx.presentedPopup != nil || ctx.moreInfoEntity != nil
     }
 
+    /// This view in HA's web UI: `/<dashboard>/<view path or index>`.
+    private var webPath: String {
+        let views = config?["views"]?.array ?? []
+        let i = min(viewIndex, max(0, views.count - 1))
+        let view = views.indices.contains(i) ? views[i]["path"]?.string ?? String(i) : "0"
+        return "/\(dashboard.urlPath ?? "lovelace")/\(view)"
+    }
+
     private static var moreInfoDetents: Set<PresentationDetent> {
         #if DEBUG
         // Debug launch straight into a sheet (screenshots): open it full height.
@@ -128,6 +136,7 @@ struct DashboardScreen: View {
             }
         }
         .environment(ctx)
+        .environment(\.haWebPath, webPath)
         .modifier(PluginConsentPresenter(isActive: !presentsSheet))
         .navigationTitle(hidesBar ? "" : currentTitle)
         .navigationBarTitleDisplayMode(.inline)

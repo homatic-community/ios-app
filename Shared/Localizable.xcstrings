@@ -754,6 +754,16 @@
         }
       }
     },
+    "Home Assistant" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home Assistant"
+          }
+        }
+      }
+    },
     "Home Assistant settings" : {
       "localizations" : {
         "hu" : {
@@ -884,6 +894,26 @@
         }
       }
     },
+    "Not available in Homatic yet" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Még nem érhető el a Homaticban"
+          }
+        }
+      }
+    },
+    "Open in HA" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Megnyitás HA-ban"
+          }
+        }
+      }
+    },
     "Other areas" : {
       "localizations" : {
         "hu" : {
@@ -984,6 +1014,26 @@
         }
       }
     },
+    "Request" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kérem"
+          }
+        }
+      }
+    },
+    "Requested" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kérve"
+          }
+        }
+      }
+    },
     "Saturation" : {
       "localizations" : {
         "hu" : {
@@ -1020,6 +1070,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Időjárási radartérkép megjelenítése"
+          }
+        }
+      }
+    },
+    "Simplified view · %@" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Egyszerűsített nézet · %@"
+          }
+        }
+      }
+    },
+    "Simplified view · needs a newer app" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Egyszerűsített nézet · újabb app kell"
           }
         }
       }

@@ -266,21 +266,6 @@ func entityList(_ j: JSON?) -> [(String, String?)] {
     }
 }
 
-struct PlaceholderCard: View {
-    let type: String
-    var note: String? = nil
-    var body: some View {
-        HStack(spacing: 10) {
-            Image(systemName: "puzzlepiece.extension").foregroundStyle(.secondary)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(type.replacingOccurrences(of: "custom:", with: "")).font(.subheadline.weight(.medium))
-                Text(note ?? String(localized: "This card isn't implemented natively yet")).font(.caption).foregroundStyle(.secondary)
-            }
-        }
-        .card()
-    }
-}
-
 struct GridCard: View {
     let config: JSON
     @Environment(HAStore.self) private var store
