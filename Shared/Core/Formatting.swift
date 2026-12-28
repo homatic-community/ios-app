@@ -44,10 +44,26 @@ enum Format {
             if let u = e.unit { return u == "%" ? "\(text)%" : "\(text) \(u)" }
             return text
         }
-        if e.domain == "sensor", e.deviceClass == "timestamp", let d = ISO8601DateFormatter().date(from: s) {
+        // Timestamp sensors, and domains whose state is when it was last pressed / activated / fired: "5 minutes ago".
+        if (e.domain == "sensor" && e.deviceClass == "timestamp") || timestampDomains.contains(e.domain), let d = stateDate(s) {
             return relative(d)
         }
         return stateWord(s)
+    }
+
+    /// Domains whose state is a timestamp (the frontend's `TIMESTAMP_STATE_DOMAINS`): a scene's last activation, a
+    /// button's last press, an event's last firing…
+    static let timestampDomains: Set<String> = [
+        "ai_task", "button", "conversation", "event", "image", "infrared", "input_button", "notify", "radio_frequency",
+        "scene", "stt", "tag", "tts", "wake_word", "datetime",
+    ]
+
+    /// HA's state timestamps, with or without fractional seconds ("2026-12-01T20:00:00.123456+00:00").
+    static func stateDate(_ s: String) -> Date? {
+        let f = ISO8601DateFormatter()
+        if let d = f.date(from: s) { return d }
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return f.date(from: s)
     }
 
     /// "5 minutes ago" – against `Date.current`, so a pinned debug clock gives stable text.

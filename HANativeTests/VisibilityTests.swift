@@ -35,6 +35,23 @@ import Testing
         #expect(!check(["condition": "numeric_state", "entity": "light.l", "above": 0])) // not a number
     }
 
+    /// The home strategy's favourites heading only shows with two columns.
+    @Test func viewColumnsConditions() {
+        #expect(check(["condition": "view_columns", "max": 1], width: 400))
+        #expect(!check(["condition": "view_columns", "min": 2], width: 400))
+        #expect(check(["condition": "view_columns", "min": 2], width: 800))
+    }
+
+    /// A dashboard load that fails on the connection waits for it instead of showing an error.
+    @Test func connectionErrorsAreRetried() {
+        #expect(DashboardScreen.isConnectionError(HAError.notConnected))
+        #expect(DashboardScreen.isConnectionError(HAError.timeout))
+        #expect(DashboardScreen.isConnectionError(URLError(.networkConnectionLost)))
+        #expect(DashboardScreen.isConnectionError(NSError(domain: NSPOSIXErrorDomain, code: 53)))
+        #expect(!DashboardScreen.isConnectionError(HAError.server("x")))
+        #expect(!DashboardScreen.isConnectionError(DashboardStrategy.Unsupported(type: "x")))
+    }
+
     @Test func compositeConditions() {
         let on: JSON = ["condition": "state", "entity": "light.l", "state": "on"]
         let off: JSON = ["condition": "state", "entity": "light.l", "state": "off"]

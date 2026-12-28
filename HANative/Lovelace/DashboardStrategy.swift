@@ -18,6 +18,10 @@ enum DashboardStrategy {
             return ["views": [mapView(store: store)]]
         case "original-states":
             return DefaultDashboard.generate(await store.defaultDashboardInput())
+        case "areas":
+            return AreaStrategies.areas(await store.areaStrategyInput(strategy, predictions: false))
+        case "home":
+            return AreaStrategies.home(await store.areaStrategyInput(strategy, predictions: true))
         default:
             throw Unsupported(type: type)
         }

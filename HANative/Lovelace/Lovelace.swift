@@ -138,6 +138,12 @@ enum Visibility {
         switch kind {
         case "screen":
             return mediaQuery(c["media_query"]?.string ?? "", width: width)
+        case "view_columns":
+            // The sections view's column count at this width (`ViewRenderer.columnCount` without the view's max).
+            let n = max(1, min(4, Int(width / 340)))
+            if let lo = c["min"]?.int, n < lo { return false }
+            if let hi = c["max"]?.int, n > hi { return false }
+            return true
         case "state":
             guard let id = c["entity"]?.string else { return true }
             let s = store.entity(id).state

@@ -388,6 +388,40 @@ final class HAStore {
                             "device": .string(String(localized: "Unnamed device"))]]
     }
 
+    /// What `AreaStrategies` builds the `areas` / `home` dashboards from: the default dashboard's input plus floors,
+    /// the usage predictions (home only; null when the integration isn't loaded), the strategy config and headings.
+    func areaStrategyInput(_ strategy: JSON, predictions: Bool) async -> JSON {
+        async let floors = try? connection.command(["type": "config/floor_registry/list"])
+        async let predicted = predictions ? try? connection.command(["type": "usage_prediction/common_control"]) : nil
+        var input = await defaultDashboardInput().object ?? [:]
+        input["floors"] = await floors ?? []
+        input["predicted"] = await predicted?["entities"] ?? .null
+        input["config"] = strategy
+        let name = userName.split(separator: " ").first.map(String.init) ?? ""
+        let strings: [String: String] = [
+            "areas": String(localized: "Areas"), "other_areas": String(localized: "Other areas"),
+            "lights": String(localized: "Lights"), "covers": String(localized: "Covers"),
+            "climate": String(localized: "Climate"), "media_players": String(localized: "Media players"),
+            "security": String(localized: "Security"), "actions": String(localized: "Actions"),
+            "others": String(localized: "Others"), "devices": String(localized: "Devices"),
+            "favorites": String(localized: "Favorites"), "summaries": String(localized: "Summaries"),
+            "weather": String(localized: "Weather"),
+            "welcome": name.isEmpty ? String(localized: "Welcome") : String(localized: "Welcome \(name)"),
+            "welcome_title": String(localized: "No devices here yet"),
+            "welcome_content": String(localized: "Add lights, switches, sensors, or other smart home devices to get started."),
+            "scenes": String(localized: "Scenes"), "automations": String(localized: "Automations"),
+            "unnamed_device": String(localized: "Unnamed device"),
+            "on": String(localized: "On"), "off": String(localized: "Off"),
+            "other_media_players": String(localized: "Other media players"),
+            "no_devices_title": String(localized: "This is a blank canvas"),
+            "no_devices_content": String(localized: "Add your smart lights, switches, or sensors to this area to get started."),
+            "all_organized_title": String(localized: "All devices are organized"),
+            "all_organized_content": String(localized: "There are no unassigned devices left. All devices are organized into areas."),
+        ]
+        input["strings"] = .object(strings.mapValues(JSON.string))
+        return .object(input)
+    }
+
     func history(entityIDs: [String], hours: Double) async throws -> [String: [(Date, String)]] {
         let end = Date.current
         return try await history(entityIDs: entityIDs, start: end.addingTimeInterval(-hours * 3600), end: end)

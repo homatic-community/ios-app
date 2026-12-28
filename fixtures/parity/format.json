@@ -308,19 +308,89 @@
       }
     },
     {
-      "name": "FormatStateTextTests.timestampSensorIsRelative (fractional seconds are not parsed: plain word)",
+      "name": "FormatStateTextTests.timestampSensorIsRelative (fractional seconds)",
       "fn": "stateText",
       "input": {
         "entity": "sensor.ts"
       },
-      "expected": "2026-12-01T09:36:00.123456+00:00",
+      "expected": "5 perccel ezelőtt",
       "context": {
         "entities": {
           "sensor.ts": {
-            "s": "2026-12-01T09:36:00.123456+00:00",
+            "s": "2026-12-01T09:35:59.123456+00:00",
             "a": {
               "device_class": "timestamp"
             }
+          }
+        },
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.timestampDomainsAreRelative (scene, last activation)",
+      "fn": "stateText",
+      "input": {
+        "entity": "scene.mozi"
+      },
+      "expected": "2 órával ezelőtt",
+      "context": {
+        "entities": {
+          "scene.mozi": {
+            "s": "2026-12-01T07:40:59.512345+00:00",
+            "a": {
+              "friendly_name": "Mozi"
+            }
+          }
+        },
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.timestampDomainsAreRelative (button, last press, en)",
+      "fn": "stateText",
+      "input": {
+        "entity": "button.restart"
+      },
+      "expected": "1 minute ago",
+      "context": {
+        "entities": {
+          "button.restart": {
+            "s": "2026-12-01T09:40:00+00:00",
+            "a": {}
+          }
+        },
+        "locale": "en"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.timestampDomainsAreRelative (never activated: unknown)",
+      "fn": "stateText",
+      "input": {
+        "entity": "scene.alvas"
+      },
+      "expected": "Ismeretlen",
+      "context": {
+        "entities": {
+          "scene.alvas": {
+            "s": "unknown",
+            "a": {}
+          }
+        },
+        "locale": "hu"
+      }
+    },
+    {
+      "name": "FormatStateTextTests.timestampDomainsAreRelative (other domains keep the text)",
+      "fn": "stateText",
+      "input": {
+        "entity": "input_text.t"
+      },
+      "expected": "2026-12-01T09:40:00+00:00",
+      "context": {
+        "entities": {
+          "input_text.t": {
+            "s": "2026-12-01T09:40:00+00:00",
+            "a": {}
           }
         },
         "locale": "hu"

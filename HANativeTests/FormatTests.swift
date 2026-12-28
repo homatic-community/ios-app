@@ -41,6 +41,15 @@ import Testing
         #expect(Format.stateText(e) != e.state)
     }
 
+    /// Scenes, buttons, events…: their state is the last activation, shown as a relative time like in HA – also with
+    /// HA's microseconds.
+    @Test func timestampDomainsAreRelative() {
+        let scene = entity("scene.mozi", "2026-12-01T09:35:59.123456+00:00", [:])
+        #expect(Format.stateText(scene) == Format.relative(date("2026-12-01T09:36:00Z")))
+        #expect(Format.stateText(entity("button.b", "2026-12-01T09:36:00+00:00", [:])) == Format.relative(date("2026-12-01T09:36:00Z")))
+        #expect(Format.stateText(entity("input_text.t", "2026-12-01T09:36:00+00:00", [:])) == "2026-12-01T09:36:00+00:00")
+    }
+
     @Test func numberText() {
         #expect(Format.numberText(21.5, raw: "21.5") == "21.5")
         #expect(Format.numberText(21.123456, raw: "21.123456") == "21,12") // float noise dropped (locale format)

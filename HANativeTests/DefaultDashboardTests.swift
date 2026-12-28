@@ -14,6 +14,8 @@ struct DefaultDashboardTests {
             let actual: JSON
             switch c.fn {
             case "generate": actual = DefaultDashboard.generate(c.input)
+            case "areas": actual = AreaStrategies.areas(c.input)
+            case "home": actual = AreaStrategies.home(c.input)
             case "compare":
                 actual = .number(Double(DefaultDashboard.compare(c.input["a"]?.string ?? "", c.input["b"]?.string ?? "")))
             default: Issue.record("unknown fn \(c.fn)"); continue
@@ -45,6 +47,23 @@ struct DefaultDashboardTests {
         let reports = await DashboardCompatibility.load(store)
         let id = try #require(store.dashboards.first { $0.urlPath == nil }?.id)
         #expect((reports[id]?.total ?? 0) > 0)
+    }
+
+    /// The `areas` / `home` strategies come back generated: an overview, then the areas as subviews.
+    @Test func areaStrategiesAreGenerated() async throws {
+        let mock = MockBackend(states: ["light.nappali": ["s": "on", "a": ["friendly_name": "Nappali", "supported_color_modes": ["onoff"]]]],
+                               registry: [["ei": "light.nappali", "ai": "nappali"]],
+                               areas: [["area_id": "nappali", "name": "Nappali"]])
+        let store = await connectedStore(mock)
+        for type in ["areas", "home"] {
+            let views = try await DashboardStrategy.resolve(["strategy": ["type": .string(type)]], store: store)["views"]?.array ?? []
+            #expect(views.first?["subview"] == nil, "\(type)")
+            let area = try #require(views.first { $0["path"]?.string == "areas-nappali" }, "\(type)")
+            #expect(area["subview"]?.bool == true)
+            #expect(area["title"]?.string == "Nappali")
+            let tiles = (area["sections"]?.array ?? []).flatMap { $0["cards"]?.array ?? [] }.filter { $0["type"]?.string == "tile" }
+            #expect(tiles.contains { $0["entity"]?.string == "light.nappali" }, "\(type)")
+        }
     }
 
     @Test func storedConfigIsUntouched() async throws {

@@ -36,6 +36,8 @@ struct DashboardScreen: View {
     @State private var config: JSON?
     @State private var error: String?
     @State private var viewIndex = 0
+    /// Views left for a subview, for its back button.
+    @State private var viewHistory: [Int] = []
     #if DEBUG
     @State private var debugStats: IdentifiedString?
     #endif
@@ -138,7 +140,14 @@ struct DashboardScreen: View {
         }
     }
 
-    private var hidesBar: Bool { isRoot && (config?["views"]?.array?.count ?? 0) <= 1 }
+    private var hidesBar: Bool {
+        isRoot && !inSubview && (config?["views"]?.array ?? []).filter { $0["subview"]?.bool != true }.count <= 1
+    }
+
+    private var inSubview: Bool {
+        guard let views = config?["views"]?.array, !views.isEmpty else { return false }
+        return views[min(viewIndex, views.count - 1)]["subview"]?.bool == true
+    }
 
     private var currentTitle: String {
         guard let views = config?["views"]?.array, !views.isEmpty else { return dashboard.title }
@@ -149,11 +158,22 @@ struct DashboardScreen: View {
 
     @ToolbarContentBuilder
     private func viewPicker(_ views: [JSON]) -> some ToolbarContent {
-        if views.count > 1 {
+        if inSubview {
+            // A subview (an area of a generated dashboard…) isn't in the picker: back to where it was opened from.
+            ToolbarItem(placement: .topBarLeading) {
+                Button {
+                    viewIndex = viewHistory.popLast() ?? views.firstIndex { $0["subview"]?.bool != true } ?? 0
+                } label: {
+                    Image(systemName: "chevron.backward")
+                }
+                .accessibilityLabel(Text("Back"))
+            }
+        }
+        if views.filter({ $0["subview"]?.bool != true }).count > 1 || inSubview {
             ToolbarItem(placement: .principal) {
                 Menu {
-                    ForEach(Array(views.enumerated()), id: \.offset) { i, v in
-                        Button { viewIndex = i } label: {
+                    ForEach(Array(views.enumerated()).filter { $0.element["subview"]?.bool != true }, id: \.offset) { i, v in
+                        Button { viewIndex = i; viewHistory = [] } label: {
                             Label(v["title"]?.string ?? String(localized: "View \(i + 1)"), systemImage: Icons.symbol(mdi: v["icon"]?.string, entity: nil))
                         }
                     }
@@ -168,7 +188,9 @@ struct DashboardScreen: View {
         }
     }
 
-    private func load() async {
+    /// `retry`: a connection error (socket dropped in the background, network switch) waits for the connection and
+    /// loads once more instead of showing an error; a reconnect in the meantime restarts the task anyway.
+    private func load(retry: Bool = true) async {
         guard store.epoch > 0 else { return }
         let path = dashboard.urlPath ?? "lovelace"
         let started = Date()
@@ -193,11 +215,28 @@ struct DashboardScreen: View {
                 error = String(localized: "This dashboard has no views.")
             }
         } catch {
+            if retry, Self.isConnectionError(error) {
+                AppLog.dashboard.notice("\(path, privacy: .public): \(error.localizedDescription, privacy: .public), waiting for the connection")
+                if (try? await store.connection.waitUntilConnected()) == true, !Task.isCancelled {
+                    await load(retry: false)
+                    return
+                }
+            }
+            // Cancelled: a reconnect (new epoch) or another dashboard reloads – not a failure.
+            if Task.isCancelled { return }
             AppLog.dashboard.error("\(path, privacy: .public): load failed: \(error.localizedDescription, privacy: .public)")
             var p = ["kind": Telemetry.kind(error)]
             if let u = error as? DashboardStrategy.Unsupported { p["strategy"] = u.type }
             Telemetry.signal("Dashboard.loadFailed", p)
             self.error = error.localizedDescription
+        }
+    }
+
+    /// No socket, no answer, or the socket failed under the request – worth waiting for the connection.
+    static func isConnectionError(_ error: Error) -> Bool {
+        switch error {
+        case HAError.notConnected, HAError.timeout, is URLError: return true
+        default: return [NSPOSIXErrorDomain, NSURLErrorDomain].contains((error as NSError).domain)
         }
     }
 
@@ -227,8 +266,14 @@ struct DashboardScreen: View {
         return card
     }
 
-    /// "/dashboard-path/view-path" → switch dashboard and/or view.
+    /// "/dashboard-path/view-path" → switch dashboard and/or view; a relative "view-path" (the area links of generated
+    /// dashboards) is a view of this one. The query ("?historyBack=1") doesn't matter here.
     private func navigate(_ path: String) {
+        let path = String(path.prefix { $0 != "?" })
+        if !path.hasPrefix("/"), config?["views"]?.array?.contains(where: { $0["path"]?.string == path }) == true {
+            selectView(path)
+            return
+        }
         let parts = path.split(separator: "/").map(String.init)
         guard let first = parts.first else { return }
         if first == (dashboard.urlPath ?? "lovelace") {
@@ -240,8 +285,10 @@ struct DashboardScreen: View {
 
     private func selectView(_ path: String?) {
         guard let path, let views = config?["views"]?.array else { return }
-        if let i = views.firstIndex(where: { $0["path"]?.string == path }) { viewIndex = i }
-        else if let i = Int(path), i < views.count { viewIndex = i }
+        let i = views.firstIndex { $0["path"]?.string == path } ?? Int(path).flatMap { $0 >= 0 && $0 < views.count ? $0 : nil }
+        guard let i, i != viewIndex else { return }
+        if views[i]["subview"]?.bool == true { viewHistory.append(viewIndex) } else { viewHistory = [] }
+        viewIndex = i
     }
 }
 

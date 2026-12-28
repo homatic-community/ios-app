@@ -182,6 +182,10 @@ enum Icons {
         "weather-pouring": "cloud.heavyrain", "weather-snowy": "cloud.snow", "weather-snowy-rainy": "cloud.sleet", "weather-windy": "wind",
         "weather-windy-variant": "wind", "weight": "scalemass", "window-closed": "window.vertical.closed",
         "window-open": "window.vertical.open", "window-shutter-open": "blinds.horizontal.open",
+        // Headings of the generated areas / home dashboards.
+        "blinds-horizontal": "blinds.horizontal.closed", "multimedia": "play.rectangle.on.rectangle", "shape": "square.on.circle",
+        "devices": "laptopcomputer.and.iphone", "home-floor-0": "building.2", "home-floor-1": "building.2",
+        "home-floor-2": "building.2", "home-floor-3": "building.2", "home-floor-negative-1": "building.2",
     ]
 
     private static let fuzzy: [(String, String)] = [

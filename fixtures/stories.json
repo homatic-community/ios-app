@@ -1144,7 +1144,7 @@
           "states" : {
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -1322,7 +1322,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -1417,7 +1417,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -1555,7 +1555,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -1650,7 +1650,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -1837,7 +1837,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -1932,7 +1932,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -2216,7 +2216,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -2311,7 +2311,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -2490,7 +2490,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -2585,7 +2585,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -2869,7 +2869,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -2964,7 +2964,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -3120,7 +3120,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -3215,7 +3215,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -3353,7 +3353,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -3441,7 +3441,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -3847,7 +3847,7 @@
           "states" : {
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -3880,7 +3880,7 @@
           "states" : {
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -4047,7 +4047,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -4142,7 +4142,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -4312,7 +4312,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -4407,7 +4407,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -4571,7 +4571,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -4666,7 +4666,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -4834,7 +4834,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -4929,7 +4929,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -5108,7 +5108,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -5203,7 +5203,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -5386,7 +5386,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -5481,7 +5481,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -5664,7 +5664,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -5759,7 +5759,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -5942,7 +5942,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -6037,7 +6037,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -6288,7 +6288,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -6383,7 +6383,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -6520,7 +6520,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -6615,7 +6615,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -6825,7 +6825,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -6920,7 +6920,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -7114,7 +7114,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -7209,7 +7209,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -7406,7 +7406,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -7501,7 +7501,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -7664,7 +7664,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -7759,7 +7759,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -7919,7 +7919,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -8014,7 +8014,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -8174,7 +8174,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -8269,7 +8269,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -8437,7 +8437,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -8532,7 +8532,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -9500,7 +9500,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -9595,7 +9595,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -10189,7 +10189,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -10284,7 +10284,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -10509,7 +10509,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -10604,7 +10604,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -10902,7 +10902,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -10997,7 +10997,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -11152,7 +11152,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -11247,7 +11247,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -11408,7 +11408,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -11503,7 +11503,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -11659,7 +11659,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -11754,7 +11754,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -12006,7 +12006,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -12101,7 +12101,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -12701,6 +12701,326 @@
     },
     {
       "config" : {
+        "entity" : "binary_sensor.bejarati_ajto",
+        "type" : "alert"
+      },
+      "group" : "Riasztás kártya",
+      "id" : "riasztas-kartya-ajto",
+      "kind" : {
+        "type" : "card"
+      },
+      "title" : "Ajtó",
+      "variants" : [
+        {
+          "name" : "nyitva",
+          "shot" : "riasztas-kartya-ajto@nyitva",
+          "states" : {
+            "binary_sensor.bejarati_ajto" : {
+              "a" : {
+                "device_class" : "door",
+                "friendly_name" : "Bejárati ajtó"
+              },
+              "lc" : 1796117760,
+              "lu" : 1796117760,
+              "s" : "on"
+            }
+          }
+        },
+        {
+          "name" : "zárva",
+          "shot" : "riasztas-kartya-ajto@zarva",
+          "states" : {
+            "binary_sensor.bejarati_ajto" : {
+              "a" : {
+                "device_class" : "door",
+                "friendly_name" : "Bejárati ajtó"
+              },
+              "lc" : 1796117760,
+              "lu" : 1796117760,
+              "s" : "off"
+            }
+          }
+        },
+        {
+          "name" : "nem elérhető",
+          "shot" : "riasztas-kartya-ajto@nem-elerheto",
+          "states" : {
+            "binary_sensor.bejarati_ajto" : {
+              "a" : {
+                "friendly_name" : "Bejárati ajtó"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "unavailable"
+            }
+          }
+        }
+      ],
+      "widths" : [
+        390
+      ]
+    },
+    {
+      "config" : {
+        "alert_color" : "orange",
+        "clear_color" : "green",
+        "entity" : "binary_sensor.bejarati_ajto",
+        "name" : "Ajtó",
+        "type" : "alert"
+      },
+      "group" : "Riasztás kártya",
+      "id" : "riasztas-kartya-sajat-szinek",
+      "kind" : {
+        "type" : "card"
+      },
+      "title" : "Saját színek",
+      "variants" : [
+        {
+          "name" : "nyitva",
+          "shot" : "riasztas-kartya-sajat-szinek@nyitva",
+          "states" : {
+            "binary_sensor.bejarati_ajto" : {
+              "a" : {
+                "device_class" : "door",
+                "friendly_name" : "Bejárati ajtó"
+              },
+              "lc" : 1796117760,
+              "lu" : 1796117760,
+              "s" : "on"
+            }
+          }
+        },
+        {
+          "name" : "zárva",
+          "shot" : "riasztas-kartya-sajat-szinek@zarva",
+          "states" : {
+            "binary_sensor.bejarati_ajto" : {
+              "a" : {
+                "device_class" : "door",
+                "friendly_name" : "Bejárati ajtó"
+              },
+              "lc" : 1796117760,
+              "lu" : 1796117760,
+              "s" : "off"
+            }
+          }
+        }
+      ],
+      "widths" : [
+        390
+      ]
+    },
+    {
+      "config" : {
+        "entity" : "lock.bejarat",
+        "pulse" : true,
+        "type" : "alert"
+      },
+      "group" : "Riasztás kártya",
+      "id" : "riasztas-kartya-zar",
+      "kind" : {
+        "type" : "card"
+      },
+      "title" : "Zár",
+      "variants" : [
+        {
+          "name" : "nyitva",
+          "shot" : "riasztas-kartya-zar@nyitva",
+          "states" : {
+            "lock.bejarat" : {
+              "a" : {
+                "friendly_name" : "Bejárati zár"
+              },
+              "lc" : 1796117940,
+              "lu" : 1796117940,
+              "s" : "unlocked"
+            }
+          }
+        },
+        {
+          "name" : "zárva",
+          "shot" : "riasztas-kartya-zar@zarva",
+          "states" : {
+            "lock.bejarat" : {
+              "a" : {
+                "friendly_name" : "Bejárati zár"
+              },
+              "lc" : 1796117940,
+              "lu" : 1796117940,
+              "s" : "locked"
+            }
+          }
+        }
+      ],
+      "widths" : [
+        390
+      ]
+    },
+    {
+      "config" : {
+        "entity" : "alarm_control_panel.haz",
+        "type" : "alert",
+        "vertical" : true
+      },
+      "group" : "Riasztás kártya",
+      "id" : "riasztas-kartya-riaszto-fuggoleges",
+      "kind" : {
+        "type" : "card"
+      },
+      "title" : "Riasztó függőleges",
+      "variants" : [
+        {
+          "name" : "riaszt",
+          "shot" : "riasztas-kartya-riaszto-fuggoleges@riaszt",
+          "states" : {
+            "alarm_control_panel.haz" : {
+              "a" : {
+                "friendly_name" : "Riasztó"
+              },
+              "lc" : 1796118000,
+              "lu" : 1796118000,
+              "s" : "triggered"
+            }
+          }
+        },
+        {
+          "name" : "élesítve",
+          "shot" : "riasztas-kartya-riaszto-fuggoleges@elesitve",
+          "states" : {
+            "alarm_control_panel.haz" : {
+              "a" : {
+                "friendly_name" : "Riasztó"
+              },
+              "lc" : 1796118000,
+              "lu" : 1796118000,
+              "s" : "armed_away"
+            }
+          }
+        }
+      ],
+      "widths" : [
+        390
+      ]
+    },
+    {
+      "config" : {
+        "entity" : "cover.garazs",
+        "hide_state" : true,
+        "type" : "alert"
+      },
+      "group" : "Riasztás kártya",
+      "id" : "riasztas-kartya-allapot-nelkul",
+      "kind" : {
+        "type" : "card"
+      },
+      "title" : "Állapot nélkül",
+      "variants" : [
+        {
+          "name" : "alap",
+          "shot" : "riasztas-kartya-allapot-nelkul",
+          "states" : {
+            "cover.garazs" : {
+              "a" : {
+                "device_class" : "garage",
+                "friendly_name" : "Garázskapu"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "open"
+            }
+          }
+        }
+      ],
+      "widths" : [
+        390
+      ]
+    },
+    {
+      "config" : {
+        "entity" : "light.nappali",
+        "type" : "alert"
+      },
+      "group" : "Riasztás kártya",
+      "id" : "riasztas-kartya-rossz-domain",
+      "kind" : {
+        "type" : "card"
+      },
+      "title" : "Rossz domain",
+      "variants" : [
+        {
+          "name" : "alap",
+          "shot" : "riasztas-kartya-rossz-domain",
+          "states" : {
+            "light.nappali" : {
+              "a" : {
+                "brightness" : 180,
+                "color_mode" : "hs",
+                "friendly_name" : "Nappali lámpa",
+                "rgb_color" : [
+                  255,
+                  180,
+                  90
+                ],
+                "supported_color_modes" : [
+                  "hs",
+                  "color_temp"
+                ]
+              },
+              "lc" : 1796117760,
+              "lu" : 1796117760,
+              "s" : "on"
+            }
+          }
+        }
+      ],
+      "widths" : [
+        390
+      ]
+    },
+    {
+      "config" : {
+        "entity" : "light.nappali",
+        "type" : "entity-button"
+      },
+      "group" : "Riasztás kártya",
+      "id" : "riasztas-kartya-regi-entity-button",
+      "kind" : {
+        "type" : "card"
+      },
+      "title" : "Régi entity-button",
+      "variants" : [
+        {
+          "name" : "alap",
+          "shot" : "riasztas-kartya-regi-entity-button",
+          "states" : {
+            "light.nappali" : {
+              "a" : {
+                "brightness" : 180,
+                "color_mode" : "hs",
+                "friendly_name" : "Nappali lámpa",
+                "rgb_color" : [
+                  255,
+                  180,
+                  90
+                ],
+                "supported_color_modes" : [
+                  "hs",
+                  "color_temp"
+                ]
+              },
+              "lc" : 1796117760,
+              "lu" : 1796117760,
+              "s" : "on"
+            }
+          }
+        }
+      ],
+      "widths" : [
+        390
+      ]
+    },
+    {
+      "config" : {
         "type" : "energy-date-selection"
       },
       "group" : "Energia",
@@ -12992,6 +13312,609 @@
     },
     {
       "config" : {
+        "type" : "energy-grid-balance"
+      },
+      "group" : "Energia",
+      "id" : "energia-halozati-egyenleg",
+      "kind" : {
+        "type" : "card"
+      },
+      "title" : "Hálózati egyenleg",
+      "variants" : [
+        {
+          "name" : "alap",
+          "shot" : "energia-halozati-egyenleg",
+          "states" : {
+
+          }
+        }
+      ],
+      "widths" : [
+        390
+      ]
+    },
+    {
+      "config" : {
+        "title" : "Mai egyenleg",
+        "type" : "energy-grid-balance"
+      },
+      "group" : "Energia",
+      "id" : "energia-halozati-egyenleg-cimmel",
+      "kind" : {
+        "type" : "card"
+      },
+      "title" : "Hálózati egyenleg címmel",
+      "variants" : [
+        {
+          "name" : "alap",
+          "shot" : "energia-halozati-egyenleg-cimmel",
+          "states" : {
+
+          }
+        }
+      ],
+      "widths" : [
+        390
+      ]
+    },
+    {
+      "config" : {
+        "type" : "power-sources-graph"
+      },
+      "group" : "Teljesítmény",
+      "id" : "teljesitmeny-forrasok-grafikon",
+      "kind" : {
+        "type" : "card"
+      },
+      "title" : "Források grafikon",
+      "variants" : [
+        {
+          "name" : "vételezés",
+          "shot" : "teljesitmeny-forrasok-grafikon@vetelezes",
+          "states" : {
+            "sensor.mock_device_fridge_power" : {
+              "a" : {
+                "device_class" : "power",
+                "friendly_name" : "Hűtő",
+                "state_class" : "measurement",
+                "unit_of_measurement" : "W"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "120"
+            },
+            "sensor.mock_device_tv_power" : {
+              "a" : {
+                "device_class" : "power",
+                "friendly_name" : "TV",
+                "state_class" : "measurement",
+                "unit_of_measurement" : "W"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "95"
+            },
+            "sensor.mock_device_washer_power" : {
+              "a" : {
+                "device_class" : "power",
+                "friendly_name" : "Mosógép",
+                "state_class" : "measurement",
+                "unit_of_measurement" : "W"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "1850"
+            },
+            "sensor.mock_grid_power" : {
+              "a" : {
+                "device_class" : "power",
+                "friendly_name" : "Hálózat",
+                "state_class" : "measurement",
+                "unit_of_measurement" : "W"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "1240"
+            },
+            "sensor.mock_solar_power" : {
+              "a" : {
+                "device_class" : "power",
+                "friendly_name" : "Napelem",
+                "state_class" : "measurement",
+                "unit_of_measurement" : "W"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "860"
+            }
+          }
+        },
+        {
+          "name" : "betáplálás",
+          "shot" : "teljesitmeny-forrasok-grafikon@betaplalas",
+          "states" : {
+            "sensor.mock_device_fridge_power" : {
+              "a" : {
+                "device_class" : "power",
+                "friendly_name" : "Hűtő",
+                "state_class" : "measurement",
+                "unit_of_measurement" : "W"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "120"
+            },
+            "sensor.mock_device_tv_power" : {
+              "a" : {
+                "device_class" : "power",
+                "friendly_name" : "TV",
+                "state_class" : "measurement",
+                "unit_of_measurement" : "W"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "95"
+            },
+            "sensor.mock_device_washer_power" : {
+              "a" : {
+                "device_class" : "power",
+                "friendly_name" : "Mosógép",
+                "state_class" : "measurement",
+                "unit_of_measurement" : "W"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "1850"
+            },
+            "sensor.mock_grid_power" : {
+              "a" : {
+                "device_class" : "power",
+                "friendly_name" : "Hálózat",
+                "state_class" : "measurement",
+                "unit_of_measurement" : "W"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "-1500"
+            },
+            "sensor.mock_solar_power" : {
+              "a" : {
+                "device_class" : "power",
+                "friendly_name" : "Napelem",
+                "state_class" : "measurement",
+                "unit_of_measurement" : "W"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "3600"
+            }
+          }
+        }
+      ],
+      "widths" : [
+        390
+      ]
+    },
+    {
+      "config" : {
+        "show_legend" : false,
+        "title" : "Teljesítmény ma",
+        "type" : "power-sources-graph"
+      },
+      "group" : "Teljesítmény",
+      "id" : "teljesitmeny-forrasok-grafikon-jelmagyarazat-nelkul",
+      "kind" : {
+        "type" : "card"
+      },
+      "title" : "Források grafikon jelmagyarázat nélkül",
+      "variants" : [
+        {
+          "name" : "alap",
+          "shot" : "teljesitmeny-forrasok-grafikon-jelmagyarazat-nelkul",
+          "states" : {
+            "sensor.mock_device_fridge_power" : {
+              "a" : {
+                "device_class" : "power",
+                "friendly_name" : "Hűtő",
+                "state_class" : "measurement",
+                "unit_of_measurement" : "W"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "120"
+            },
+            "sensor.mock_device_tv_power" : {
+              "a" : {
+                "device_class" : "power",
+                "friendly_name" : "TV",
+                "state_class" : "measurement",
+                "unit_of_measurement" : "W"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "95"
+            },
+            "sensor.mock_device_washer_power" : {
+              "a" : {
+                "device_class" : "power",
+                "friendly_name" : "Mosógép",
+                "state_class" : "measurement",
+                "unit_of_measurement" : "W"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "1850"
+            },
+            "sensor.mock_grid_power" : {
+              "a" : {
+                "device_class" : "power",
+                "friendly_name" : "Hálózat",
+                "state_class" : "measurement",
+                "unit_of_measurement" : "W"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "1240"
+            },
+            "sensor.mock_solar_power" : {
+              "a" : {
+                "device_class" : "power",
+                "friendly_name" : "Napelem",
+                "state_class" : "measurement",
+                "unit_of_measurement" : "W"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "860"
+            }
+          }
+        }
+      ],
+      "widths" : [
+        390
+      ]
+    },
+    {
+      "config" : {
+        "type" : "power-sankey"
+      },
+      "group" : "Teljesítmény",
+      "id" : "teljesitmeny-sankey",
+      "kind" : {
+        "type" : "card"
+      },
+      "title" : "Sankey",
+      "variants" : [
+        {
+          "name" : "vételezés",
+          "shot" : "teljesitmeny-sankey@vetelezes",
+          "states" : {
+            "sensor.mock_device_fridge_power" : {
+              "a" : {
+                "device_class" : "power",
+                "friendly_name" : "Hűtő",
+                "state_class" : "measurement",
+                "unit_of_measurement" : "W"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "120"
+            },
+            "sensor.mock_device_tv_power" : {
+              "a" : {
+                "device_class" : "power",
+                "friendly_name" : "TV",
+                "state_class" : "measurement",
+                "unit_of_measurement" : "W"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "95"
+            },
+            "sensor.mock_device_washer_power" : {
+              "a" : {
+                "device_class" : "power",
+                "friendly_name" : "Mosógép",
+                "state_class" : "measurement",
+                "unit_of_measurement" : "W"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "1850"
+            },
+            "sensor.mock_grid_power" : {
+              "a" : {
+                "device_class" : "power",
+                "friendly_name" : "Hálózat",
+                "state_class" : "measurement",
+                "unit_of_measurement" : "W"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "1240"
+            },
+            "sensor.mock_solar_power" : {
+              "a" : {
+                "device_class" : "power",
+                "friendly_name" : "Napelem",
+                "state_class" : "measurement",
+                "unit_of_measurement" : "W"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "860"
+            }
+          }
+        },
+        {
+          "name" : "betáplálás",
+          "shot" : "teljesitmeny-sankey@betaplalas",
+          "states" : {
+            "sensor.mock_device_fridge_power" : {
+              "a" : {
+                "device_class" : "power",
+                "friendly_name" : "Hűtő",
+                "state_class" : "measurement",
+                "unit_of_measurement" : "W"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "120"
+            },
+            "sensor.mock_device_tv_power" : {
+              "a" : {
+                "device_class" : "power",
+                "friendly_name" : "TV",
+                "state_class" : "measurement",
+                "unit_of_measurement" : "W"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "95"
+            },
+            "sensor.mock_device_washer_power" : {
+              "a" : {
+                "device_class" : "power",
+                "friendly_name" : "Mosógép",
+                "state_class" : "measurement",
+                "unit_of_measurement" : "W"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "1850"
+            },
+            "sensor.mock_grid_power" : {
+              "a" : {
+                "device_class" : "power",
+                "friendly_name" : "Hálózat",
+                "state_class" : "measurement",
+                "unit_of_measurement" : "W"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "-1500"
+            },
+            "sensor.mock_solar_power" : {
+              "a" : {
+                "device_class" : "power",
+                "friendly_name" : "Napelem",
+                "state_class" : "measurement",
+                "unit_of_measurement" : "W"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "3600"
+            }
+          }
+        },
+        {
+          "name" : "csak hálózat",
+          "shot" : "teljesitmeny-sankey@csak-halozat",
+          "states" : {
+            "sensor.mock_device_fridge_power" : {
+              "a" : {
+                "device_class" : "power",
+                "friendly_name" : "Hűtő",
+                "state_class" : "measurement",
+                "unit_of_measurement" : "W"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "120"
+            },
+            "sensor.mock_device_tv_power" : {
+              "a" : {
+                "device_class" : "power",
+                "friendly_name" : "TV",
+                "state_class" : "measurement",
+                "unit_of_measurement" : "W"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "95"
+            },
+            "sensor.mock_device_washer_power" : {
+              "a" : {
+                "device_class" : "power",
+                "friendly_name" : "Mosógép",
+                "state_class" : "measurement",
+                "unit_of_measurement" : "W"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "1850"
+            },
+            "sensor.mock_grid_power" : {
+              "a" : {
+                "device_class" : "power",
+                "friendly_name" : "Hálózat",
+                "state_class" : "measurement",
+                "unit_of_measurement" : "W"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "2065"
+            },
+            "sensor.mock_solar_power" : {
+              "a" : {
+                "device_class" : "power",
+                "friendly_name" : "Napelem",
+                "state_class" : "measurement",
+                "unit_of_measurement" : "W"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "0"
+            }
+          }
+        },
+        {
+          "name" : "nincs fogyasztás",
+          "shot" : "teljesitmeny-sankey@nincs-fogyasztas",
+          "states" : {
+            "sensor.mock_device_fridge_power" : {
+              "a" : {
+                "device_class" : "power",
+                "friendly_name" : "Hűtő",
+                "state_class" : "measurement",
+                "unit_of_measurement" : "W"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "0"
+            },
+            "sensor.mock_device_tv_power" : {
+              "a" : {
+                "device_class" : "power",
+                "friendly_name" : "TV",
+                "state_class" : "measurement",
+                "unit_of_measurement" : "W"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "0"
+            },
+            "sensor.mock_device_washer_power" : {
+              "a" : {
+                "device_class" : "power",
+                "friendly_name" : "Mosógép",
+                "state_class" : "measurement",
+                "unit_of_measurement" : "W"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "0"
+            },
+            "sensor.mock_grid_power" : {
+              "a" : {
+                "device_class" : "power",
+                "friendly_name" : "Hálózat",
+                "state_class" : "measurement",
+                "unit_of_measurement" : "W"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "0"
+            },
+            "sensor.mock_solar_power" : {
+              "a" : {
+                "device_class" : "power",
+                "friendly_name" : "Napelem",
+                "state_class" : "measurement",
+                "unit_of_measurement" : "W"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "0"
+            }
+          }
+        }
+      ],
+      "widths" : [
+        390
+      ]
+    },
+    {
+      "config" : {
+        "max_devices" : 2,
+        "title" : "Most",
+        "type" : "power-sankey"
+      },
+      "group" : "Teljesítmény",
+      "id" : "teljesitmeny-sankey-cimmel-2-eszkoz",
+      "kind" : {
+        "type" : "card"
+      },
+      "title" : "Sankey címmel, 2 eszköz",
+      "variants" : [
+        {
+          "name" : "alap",
+          "shot" : "teljesitmeny-sankey-cimmel-2-eszkoz",
+          "states" : {
+            "sensor.mock_device_fridge_power" : {
+              "a" : {
+                "device_class" : "power",
+                "friendly_name" : "Hűtő",
+                "state_class" : "measurement",
+                "unit_of_measurement" : "W"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "120"
+            },
+            "sensor.mock_device_tv_power" : {
+              "a" : {
+                "device_class" : "power",
+                "friendly_name" : "TV",
+                "state_class" : "measurement",
+                "unit_of_measurement" : "W"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "95"
+            },
+            "sensor.mock_device_washer_power" : {
+              "a" : {
+                "device_class" : "power",
+                "friendly_name" : "Mosógép",
+                "state_class" : "measurement",
+                "unit_of_measurement" : "W"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "1850"
+            },
+            "sensor.mock_grid_power" : {
+              "a" : {
+                "device_class" : "power",
+                "friendly_name" : "Hálózat",
+                "state_class" : "measurement",
+                "unit_of_measurement" : "W"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "1240"
+            },
+            "sensor.mock_solar_power" : {
+              "a" : {
+                "device_class" : "power",
+                "friendly_name" : "Napelem",
+                "state_class" : "measurement",
+                "unit_of_measurement" : "W"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "860"
+            }
+          }
+        }
+      ],
+      "widths" : [
+        390
+      ]
+    },
+    {
+      "config" : {
         "entity" : "light.nappali",
         "label" : "Nappali",
         "show_label" : true,
@@ -13195,7 +14118,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -13290,7 +14213,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -13456,7 +14379,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -13551,7 +14474,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -13738,7 +14661,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -13833,7 +14756,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -13998,7 +14921,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -14093,7 +15016,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -14262,7 +15185,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -14357,7 +15280,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -14521,7 +15444,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -14616,7 +15539,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -14779,7 +15702,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -14874,7 +15797,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -15041,7 +15964,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -15136,7 +16059,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -15300,7 +16223,7 @@
             },
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -15395,7 +16318,7 @@
             },
             "person.istvan" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "István",
                 "user_id" : "u-1"
               },
@@ -16604,7 +17527,7 @@
           "states" : {
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -22536,7 +23459,7 @@
           "states" : {
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -22583,7 +23506,7 @@
           "states" : {
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -22619,7 +23542,7 @@
           "states" : {
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -22655,7 +23578,7 @@
           "states" : {
             "camera.bejarat" : {
               "a" : {
-                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/FF87A998-5A19-45D0-9ACE-AF7CF7E01AD7/tmp/mock-picture.png",
+                "entity_picture" : "file:///Users/istvanmakary/Library/Developer/CoreSimulator/Devices/93F645F4-DF3F-4442-98B6-670242F3C9DD/data/Containers/Data/Application/7C5A4256-5DB9-4C8E-BE52-6E7A3DE1F6FF/tmp/mock-picture.png",
                 "friendly_name" : "Bejárat kamera"
               },
               "lc" : 1796114460,
@@ -23788,7 +24711,7 @@
               },
               "lc" : 1796114460,
               "lu" : 1796114460,
-              "s" : "2026-12-01T22:00:00+00:00"
+              "s" : "2026-11-30T22:00:00+00:00"
             },
             "scene.mozi" : {
               "a" : {
@@ -23796,7 +24719,7 @@
               },
               "lc" : 1796114460,
               "lu" : 1796114460,
-              "s" : "2026-12-01T20:00:00+00:00"
+              "s" : "2026-12-01T07:30:00+00:00"
             },
             "sensor.nappali_homerseklet" : {
               "a" : {
@@ -23831,6 +24754,843 @@
           "shot" : "dashboard-strategy-alap-dashboard@ures",
           "states" : {
 
+          }
+        }
+      ],
+      "widths" : [
+        390
+      ]
+    },
+    {
+      "areas" : [
+        {
+          "area_id" : "nappali",
+          "name" : "Nappali",
+          "temperature_entity_id" : "sensor.nappali_homerseklet"
+        },
+        {
+          "area_id" : "konyha",
+          "name" : "Konyha"
+        },
+        {
+          "area_id" : "kert",
+          "name" : "Kert"
+        }
+      ],
+      "config" : {
+        "strategy" : {
+          "type" : "areas"
+        }
+      },
+      "group" : "Dashboard strategy",
+      "id" : "dashboard-strategy-helyisegek",
+      "kind" : {
+        "height" : 900,
+        "type" : "strategy"
+      },
+      "registry" : [
+        {
+          "ai" : "nappali",
+          "ei" : "light.nappali"
+        },
+        {
+          "ai" : "nappali",
+          "ei" : "light.nappali_led"
+        },
+        {
+          "ai" : "nappali",
+          "ei" : "cover.nappali"
+        },
+        {
+          "ai" : "nappali",
+          "ei" : "climate.nappali"
+        },
+        {
+          "ai" : "nappali",
+          "ei" : "sensor.nappali_homerseklet"
+        },
+        {
+          "ai" : "nappali",
+          "ei" : "media_player.nappali_tv"
+        },
+        {
+          "ai" : "nappali",
+          "ei" : "scene.mozi"
+        },
+        {
+          "ai" : "konyha",
+          "ei" : "light.konyha"
+        },
+        {
+          "ai" : "konyha",
+          "ei" : "lock.bejarat"
+        },
+        {
+          "ai" : "kert",
+          "ei" : "light.kert"
+        }
+      ],
+      "title" : "Helyiségek",
+      "variants" : [
+        {
+          "name" : "lakás",
+          "shot" : "dashboard-strategy-helyisegek",
+          "states" : {
+            "climate.nappali" : {
+              "a" : {
+                "current_temperature" : 22.4,
+                "friendly_name" : "Nappali termosztát",
+                "hvac_modes" : [
+                  "off",
+                  "heat"
+                ],
+                "max_temp" : 30,
+                "min_temp" : 7,
+                "supported_features" : 1,
+                "temperature" : 23
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "heat"
+            },
+            "cover.nappali" : {
+              "a" : {
+                "current_position" : 100,
+                "device_class" : "shutter",
+                "friendly_name" : "Nappali redőny",
+                "supported_features" : 15
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "open"
+            },
+            "light.kert" : {
+              "a" : {
+                "friendly_name" : "Kerti lámpa",
+                "supported_color_modes" : [
+                  "onoff"
+                ]
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "off"
+            },
+            "light.konyha" : {
+              "a" : {
+                "friendly_name" : "Konyha lámpa",
+                "supported_color_modes" : [
+                  "brightness"
+                ]
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "off"
+            },
+            "light.nappali" : {
+              "a" : {
+                "brightness" : 180,
+                "friendly_name" : "Nappali lámpa",
+                "supported_color_modes" : [
+                  "brightness"
+                ]
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "on"
+            },
+            "light.nappali_led" : {
+              "a" : {
+                "friendly_name" : "LED szalag",
+                "supported_color_modes" : [
+                  "onoff"
+                ]
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "off"
+            },
+            "lock.bejarat" : {
+              "a" : {
+                "friendly_name" : "Bejárati zár"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "locked"
+            },
+            "media_player.nappali_tv" : {
+              "a" : {
+                "friendly_name" : "Nappali TV"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "off"
+            },
+            "scene.mozi" : {
+              "a" : {
+                "friendly_name" : "Mozi"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "2026-12-01T07:30:00+00:00"
+            },
+            "sensor.nappali_homerseklet" : {
+              "a" : {
+                "device_class" : "temperature",
+                "friendly_name" : "Nappali hőmérséklet",
+                "unit_of_measurement" : "°C"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "22.4"
+            },
+            "weather.otthon" : {
+              "a" : {
+                "friendly_name" : "Otthon",
+                "temperature" : 3,
+                "temperature_unit" : "°C"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "sunny"
+            },
+            "zone.home" : {
+              "a" : {
+                "friendly_name" : "Otthon"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "2"
+            }
+          }
+        }
+      ],
+      "widths" : [
+        390
+      ]
+    },
+    {
+      "areas" : [
+        {
+          "area_id" : "nappali",
+          "name" : "Nappali",
+          "temperature_entity_id" : "sensor.nappali_homerseklet"
+        },
+        {
+          "area_id" : "konyha",
+          "name" : "Konyha"
+        },
+        {
+          "area_id" : "kert",
+          "name" : "Kert"
+        }
+      ],
+      "config" : {
+        "story_view" : "areas-nappali",
+        "strategy" : {
+          "type" : "areas"
+        }
+      },
+      "group" : "Dashboard strategy",
+      "id" : "dashboard-strategy-helyisegek-nappali",
+      "kind" : {
+        "height" : 1100,
+        "type" : "strategy"
+      },
+      "registry" : [
+        {
+          "ai" : "nappali",
+          "ei" : "light.nappali"
+        },
+        {
+          "ai" : "nappali",
+          "ei" : "light.nappali_led"
+        },
+        {
+          "ai" : "nappali",
+          "ei" : "cover.nappali"
+        },
+        {
+          "ai" : "nappali",
+          "ei" : "climate.nappali"
+        },
+        {
+          "ai" : "nappali",
+          "ei" : "sensor.nappali_homerseklet"
+        },
+        {
+          "ai" : "nappali",
+          "ei" : "media_player.nappali_tv"
+        },
+        {
+          "ai" : "nappali",
+          "ei" : "scene.mozi"
+        },
+        {
+          "ai" : "konyha",
+          "ei" : "light.konyha"
+        },
+        {
+          "ai" : "konyha",
+          "ei" : "lock.bejarat"
+        },
+        {
+          "ai" : "kert",
+          "ei" : "light.kert"
+        }
+      ],
+      "title" : "Helyiségek, nappali",
+      "variants" : [
+        {
+          "name" : "lakás",
+          "shot" : "dashboard-strategy-helyisegek-nappali",
+          "states" : {
+            "climate.nappali" : {
+              "a" : {
+                "current_temperature" : 22.4,
+                "friendly_name" : "Nappali termosztát",
+                "hvac_modes" : [
+                  "off",
+                  "heat"
+                ],
+                "max_temp" : 30,
+                "min_temp" : 7,
+                "supported_features" : 1,
+                "temperature" : 23
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "heat"
+            },
+            "cover.nappali" : {
+              "a" : {
+                "current_position" : 100,
+                "device_class" : "shutter",
+                "friendly_name" : "Nappali redőny",
+                "supported_features" : 15
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "open"
+            },
+            "light.kert" : {
+              "a" : {
+                "friendly_name" : "Kerti lámpa",
+                "supported_color_modes" : [
+                  "onoff"
+                ]
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "off"
+            },
+            "light.konyha" : {
+              "a" : {
+                "friendly_name" : "Konyha lámpa",
+                "supported_color_modes" : [
+                  "brightness"
+                ]
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "off"
+            },
+            "light.nappali" : {
+              "a" : {
+                "brightness" : 180,
+                "friendly_name" : "Nappali lámpa",
+                "supported_color_modes" : [
+                  "brightness"
+                ]
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "on"
+            },
+            "light.nappali_led" : {
+              "a" : {
+                "friendly_name" : "LED szalag",
+                "supported_color_modes" : [
+                  "onoff"
+                ]
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "off"
+            },
+            "lock.bejarat" : {
+              "a" : {
+                "friendly_name" : "Bejárati zár"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "locked"
+            },
+            "media_player.nappali_tv" : {
+              "a" : {
+                "friendly_name" : "Nappali TV"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "off"
+            },
+            "scene.mozi" : {
+              "a" : {
+                "friendly_name" : "Mozi"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "2026-12-01T07:30:00+00:00"
+            },
+            "sensor.nappali_homerseklet" : {
+              "a" : {
+                "device_class" : "temperature",
+                "friendly_name" : "Nappali hőmérséklet",
+                "unit_of_measurement" : "°C"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "22.4"
+            },
+            "weather.otthon" : {
+              "a" : {
+                "friendly_name" : "Otthon",
+                "temperature" : 3,
+                "temperature_unit" : "°C"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "sunny"
+            },
+            "zone.home" : {
+              "a" : {
+                "friendly_name" : "Otthon"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "2"
+            }
+          }
+        }
+      ],
+      "widths" : [
+        390
+      ]
+    },
+    {
+      "areas" : [
+        {
+          "area_id" : "nappali",
+          "name" : "Nappali",
+          "temperature_entity_id" : "sensor.nappali_homerseklet"
+        },
+        {
+          "area_id" : "konyha",
+          "name" : "Konyha"
+        },
+        {
+          "area_id" : "kert",
+          "name" : "Kert"
+        }
+      ],
+      "config" : {
+        "strategy" : {
+          "type" : "home"
+        }
+      },
+      "group" : "Dashboard strategy",
+      "id" : "dashboard-strategy-otthon",
+      "kind" : {
+        "height" : 1000,
+        "type" : "strategy"
+      },
+      "registry" : [
+        {
+          "ai" : "nappali",
+          "ei" : "light.nappali"
+        },
+        {
+          "ai" : "nappali",
+          "ei" : "light.nappali_led"
+        },
+        {
+          "ai" : "nappali",
+          "ei" : "cover.nappali"
+        },
+        {
+          "ai" : "nappali",
+          "ei" : "climate.nappali"
+        },
+        {
+          "ai" : "nappali",
+          "ei" : "sensor.nappali_homerseklet"
+        },
+        {
+          "ai" : "nappali",
+          "ei" : "media_player.nappali_tv"
+        },
+        {
+          "ai" : "nappali",
+          "ei" : "scene.mozi"
+        },
+        {
+          "ai" : "konyha",
+          "ei" : "light.konyha"
+        },
+        {
+          "ai" : "konyha",
+          "ei" : "lock.bejarat"
+        },
+        {
+          "ai" : "kert",
+          "ei" : "light.kert"
+        }
+      ],
+      "title" : "Otthon",
+      "variants" : [
+        {
+          "name" : "lakás",
+          "shot" : "dashboard-strategy-otthon@lakas",
+          "states" : {
+            "climate.nappali" : {
+              "a" : {
+                "current_temperature" : 22.4,
+                "friendly_name" : "Nappali termosztát",
+                "hvac_modes" : [
+                  "off",
+                  "heat"
+                ],
+                "max_temp" : 30,
+                "min_temp" : 7,
+                "supported_features" : 1,
+                "temperature" : 23
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "heat"
+            },
+            "cover.nappali" : {
+              "a" : {
+                "current_position" : 100,
+                "device_class" : "shutter",
+                "friendly_name" : "Nappali redőny",
+                "supported_features" : 15
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "open"
+            },
+            "light.kert" : {
+              "a" : {
+                "friendly_name" : "Kerti lámpa",
+                "supported_color_modes" : [
+                  "onoff"
+                ]
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "off"
+            },
+            "light.konyha" : {
+              "a" : {
+                "friendly_name" : "Konyha lámpa",
+                "supported_color_modes" : [
+                  "brightness"
+                ]
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "off"
+            },
+            "light.nappali" : {
+              "a" : {
+                "brightness" : 180,
+                "friendly_name" : "Nappali lámpa",
+                "supported_color_modes" : [
+                  "brightness"
+                ]
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "on"
+            },
+            "light.nappali_led" : {
+              "a" : {
+                "friendly_name" : "LED szalag",
+                "supported_color_modes" : [
+                  "onoff"
+                ]
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "off"
+            },
+            "lock.bejarat" : {
+              "a" : {
+                "friendly_name" : "Bejárati zár"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "locked"
+            },
+            "media_player.nappali_tv" : {
+              "a" : {
+                "friendly_name" : "Nappali TV"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "off"
+            },
+            "scene.mozi" : {
+              "a" : {
+                "friendly_name" : "Mozi"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "2026-12-01T07:30:00+00:00"
+            },
+            "sensor.nappali_homerseklet" : {
+              "a" : {
+                "device_class" : "temperature",
+                "friendly_name" : "Nappali hőmérséklet",
+                "unit_of_measurement" : "°C"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "22.4"
+            },
+            "weather.otthon" : {
+              "a" : {
+                "friendly_name" : "Otthon",
+                "temperature" : 3,
+                "temperature_unit" : "°C"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "sunny"
+            },
+            "zone.home" : {
+              "a" : {
+                "friendly_name" : "Otthon"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "2"
+            }
+          }
+        },
+        {
+          "name" : "üres",
+          "shot" : "dashboard-strategy-otthon@ures",
+          "states" : {
+
+          }
+        }
+      ],
+      "widths" : [
+        390
+      ]
+    },
+    {
+      "areas" : [
+        {
+          "area_id" : "nappali",
+          "name" : "Nappali",
+          "temperature_entity_id" : "sensor.nappali_homerseklet"
+        },
+        {
+          "area_id" : "konyha",
+          "name" : "Konyha"
+        },
+        {
+          "area_id" : "kert",
+          "name" : "Kert"
+        }
+      ],
+      "config" : {
+        "story_view" : "areas-nappali",
+        "strategy" : {
+          "type" : "home"
+        }
+      },
+      "group" : "Dashboard strategy",
+      "id" : "dashboard-strategy-otthon-nappali",
+      "kind" : {
+        "height" : 1300,
+        "type" : "strategy"
+      },
+      "registry" : [
+        {
+          "ai" : "nappali",
+          "ei" : "light.nappali"
+        },
+        {
+          "ai" : "nappali",
+          "ei" : "light.nappali_led"
+        },
+        {
+          "ai" : "nappali",
+          "ei" : "cover.nappali"
+        },
+        {
+          "ai" : "nappali",
+          "ei" : "climate.nappali"
+        },
+        {
+          "ai" : "nappali",
+          "ei" : "sensor.nappali_homerseklet"
+        },
+        {
+          "ai" : "nappali",
+          "ei" : "media_player.nappali_tv"
+        },
+        {
+          "ai" : "nappali",
+          "ei" : "scene.mozi"
+        },
+        {
+          "ai" : "konyha",
+          "ei" : "light.konyha"
+        },
+        {
+          "ai" : "konyha",
+          "ei" : "lock.bejarat"
+        },
+        {
+          "ai" : "kert",
+          "ei" : "light.kert"
+        }
+      ],
+      "title" : "Otthon, nappali",
+      "variants" : [
+        {
+          "name" : "lakás",
+          "shot" : "dashboard-strategy-otthon-nappali",
+          "states" : {
+            "climate.nappali" : {
+              "a" : {
+                "current_temperature" : 22.4,
+                "friendly_name" : "Nappali termosztát",
+                "hvac_modes" : [
+                  "off",
+                  "heat"
+                ],
+                "max_temp" : 30,
+                "min_temp" : 7,
+                "supported_features" : 1,
+                "temperature" : 23
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "heat"
+            },
+            "cover.nappali" : {
+              "a" : {
+                "current_position" : 100,
+                "device_class" : "shutter",
+                "friendly_name" : "Nappali redőny",
+                "supported_features" : 15
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "open"
+            },
+            "light.kert" : {
+              "a" : {
+                "friendly_name" : "Kerti lámpa",
+                "supported_color_modes" : [
+                  "onoff"
+                ]
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "off"
+            },
+            "light.konyha" : {
+              "a" : {
+                "friendly_name" : "Konyha lámpa",
+                "supported_color_modes" : [
+                  "brightness"
+                ]
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "off"
+            },
+            "light.nappali" : {
+              "a" : {
+                "brightness" : 180,
+                "friendly_name" : "Nappali lámpa",
+                "supported_color_modes" : [
+                  "brightness"
+                ]
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "on"
+            },
+            "light.nappali_led" : {
+              "a" : {
+                "friendly_name" : "LED szalag",
+                "supported_color_modes" : [
+                  "onoff"
+                ]
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "off"
+            },
+            "lock.bejarat" : {
+              "a" : {
+                "friendly_name" : "Bejárati zár"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "locked"
+            },
+            "media_player.nappali_tv" : {
+              "a" : {
+                "friendly_name" : "Nappali TV"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "off"
+            },
+            "scene.mozi" : {
+              "a" : {
+                "friendly_name" : "Mozi"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "2026-12-01T07:30:00+00:00"
+            },
+            "sensor.nappali_homerseklet" : {
+              "a" : {
+                "device_class" : "temperature",
+                "friendly_name" : "Nappali hőmérséklet",
+                "unit_of_measurement" : "°C"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "22.4"
+            },
+            "weather.otthon" : {
+              "a" : {
+                "friendly_name" : "Otthon",
+                "temperature" : 3,
+                "temperature_unit" : "°C"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "sunny"
+            },
+            "zone.home" : {
+              "a" : {
+                "friendly_name" : "Otthon"
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "2"
+            }
           }
         }
       ],

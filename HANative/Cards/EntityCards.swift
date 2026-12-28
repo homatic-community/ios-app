@@ -230,6 +230,7 @@ struct ButtonCard: View {
 struct HeadingCard: View {
     let config: JSON
     @Environment(HAStore.self) private var store
+    @Environment(\.screenWidth) private var width
 
     var body: some View {
         let subtitle = config["heading_style"]?.string == "subtitle"
@@ -247,7 +248,22 @@ struct HeadingCard: View {
             }
             Spacer()
             ForEach(Array((config["badges"]?.array ?? []).enumerated()), id: \.offset) { _, b in
-                if let id = b["entity"]?.string ?? b.string {
+                if !Visibility.isVisible(b["visibility"], store: store, width: width) {
+                    EmptyView()
+                } else if b["type"]?.string == "button" {
+                    // A button badge (generated area views: all lights on / off): icon + text, runs its tap_action.
+                    let color = b["color"]?.string.flatMap(Format.namedColor)
+                    HStack(spacing: 4) {
+                        if let icon = b["icon"]?.string {
+                            Image(systemName: Icons.symbol(mdi: icon, entity: nil)).foregroundStyle(color ?? .secondary)
+                        }
+                        if let text = b["text"]?.string { Text(text) }
+                    }
+                    .font(Typo.caption)
+                    .padding(.horizontal, 10).padding(.vertical, 5)
+                    .glassBackground(Capsule(), interactive: true)
+                    .lovelaceActions(b, entityID: nil, defaultTap: "none")
+                } else if let id = b["entity"]?.string ?? b.string {
                     let e = store.entity(id)
                     HStack(spacing: 3) {
                         if b["show_icon"]?.bool != false {

@@ -1,6 +1,6 @@
 {
   "area": "visibility",
-  "$comment": "Card / section / badge visibility conditions (Visibility). Entities come from the context (state only is used). Every input may carry `width` (screen width in points, default 400). fns: check {c: condition} -> bool; isVisible {conditions: [condition]|null} -> bool (all must hold); isShown {card} -> bool (the card's `visibility`, plus `conditions` for type conditional); mediaQuery {query, width} -> bool ((min-width: Npx) / (max-width: Npx) queries). Translated from VisibilityTests.",
+  "$comment": "Card / section / badge visibility conditions (Visibility). Entities come from the context (state only is used). Every input may carry `width` (screen width in points, default 400). fns: check {c: condition} -> bool; isVisible {conditions: [condition]|null} -> bool (all must hold); isShown {card} -> bool (the card's `visibility`, plus `conditions` for type conditional); mediaQuery {query, width} -> bool ((min-width: Npx) / (max-width: Npx) queries). view_columns: the sections view's column count at the width, max(1, min(4, floor(width / 340))), against min / max. Translated from VisibilityTests.",
   "context": {"entities": {"light.l": {"s": "on", "a": {}}, "sensor.t": {"s": "21.5", "a": {}}, "person.p": {"s": "home", "a": {}}}},
   "cases": [
     {"name": "stateConditions: on", "fn": "check", "input": {"c": {"condition": "state", "entity": "light.l", "state": "on"}}, "expected": true},
@@ -24,6 +24,10 @@
     {"name": "compositeConditions: not true", "fn": "check", "input": {"c": {"condition": "not", "conditions": [{"condition": "state", "entity": "light.l", "state": "on"}, {"condition": "state", "entity": "light.l", "state": "off"}]}}, "expected": true},
     {"name": "compositeConditions: not false", "fn": "check", "input": {"c": {"condition": "not", "conditions": [{"condition": "state", "entity": "light.l", "state": "on"}]}}, "expected": false},
     {"name": "compositeConditions: user unsupported shown", "fn": "check", "input": {"c": {"condition": "user", "users": ["x"]}}, "expected": true},
+    {"name": "view_columns: phone is one column", "fn": "check", "input": {"c": {"condition": "view_columns", "max": 1}, "width": 400}, "expected": true},
+    {"name": "view_columns: phone has no second column", "fn": "check", "input": {"c": {"condition": "view_columns", "min": 2}, "width": 400}, "expected": false},
+    {"name": "view_columns: tablet has two", "fn": "check", "input": {"c": {"condition": "view_columns", "min": 2}, "width": 800}, "expected": true},
+    {"name": "view_columns: tablet is not one column", "fn": "check", "input": {"c": {"condition": "view_columns", "max": 1}, "width": 800}, "expected": false},
     {"name": "screenConditions: mediaQuery '(min-width: 768px)' @800", "fn": "mediaQuery", "input": {"query": "(min-width: 768px)", "width": 800}, "expected": true},
     {"name": "screenConditions: mediaQuery '(min-width: 768px)' @400", "fn": "mediaQuery", "input": {"query": "(min-width: 768px)", "width": 400}, "expected": false},
     {"name": "screenConditions: mediaQuery '(min-width: 0px) and (max-width: 767px)' @400", "fn": "mediaQuery", "input": {"query": "(min-width: 0px) and (max-width: 767px)", "width": 400}, "expected": true},

@@ -576,20 +576,27 @@ final class HAConnection {
         #if DEBUG
         if mock != nil { try await command(.object(msg)); return }
         #endif
-        if status != .connected || busy == .verifying {
-            guard !stopped else { throw HAError.notConnected }
-            // Waiting out a reconnect backoff: try right away instead.
-            if status != .connected, status != .connecting { reconnectNow() }
-            let deadline = Date().addingTimeInterval(route == .local ? 5 : 10)
-            while status != .connected || busy == .verifying, Date() < deadline {
-                try await Task.sleep(nanoseconds: 100_000_000)
-            }
-            guard status == .connected else {
-                note("\(domain).\(service): no connection in time")
-                throw HAError.notConnected
-            }
+        guard try await waitUntilConnected() else {
+            note("\(domain).\(service): no connection in time")
+            throw HAError.notConnected
         }
         try await command(.object(msg), timeout: route == .remote ? 10 : 6)
+    }
+
+    /// Waits up to 5 s (local) / 10 s (remote) for a usable socket – a reconnect, local ↔ remote switch, or checking the
+    /// socket after the app was in the background; skips a running reconnect backoff. False when there is none by then.
+    func waitUntilConnected() async throws -> Bool {
+        #if DEBUG
+        if mock != nil { return true }
+        #endif
+        guard status != .connected || busy == .verifying else { return true }
+        guard !stopped else { return false }
+        if status != .connected, status != .connecting { reconnectNow() }
+        let deadline = Date().addingTimeInterval(route == .local ? 5 : 10)
+        while status != .connected || busy == .verifying, Date() < deadline {
+            try await Task.sleep(nanoseconds: 100_000_000)
+        }
+        return status == .connected
     }
 
     /// Service call with `return_response` – returns the service's `response`.

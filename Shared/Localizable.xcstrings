@@ -114,6 +114,16 @@
         }
       }
     },
+    "Actions" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Műveletek"
+          }
+        }
+      }
+    },
     "Add" : {
       "localizations" : {
         "hu" : {
@@ -124,12 +134,42 @@
         }
       }
     },
+    "Add lights, switches, sensors, or other smart home devices to get started." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adj hozzá lámpákat, kapcsolókat, érzékelőket vagy más okosotthon-eszközöket a kezdéshez."
+          }
+        }
+      }
+    },
+    "Add your smart lights, switches, or sensors to this area to get started." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adj okoslámpákat, kapcsolókat vagy érzékelőket ehhez a helyiséghez a kezdéshez."
+          }
+        }
+      }
+    },
     "Alerts from automations" : {
       "localizations" : {
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Riasztások az automatizmusokból"
+          }
+        }
+      }
+    },
+    "All devices are organized" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minden eszköz a helyén van"
           }
         }
       }
@@ -184,12 +224,32 @@
         }
       }
     },
+    "Areas" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Helyiségek"
+          }
+        }
+      }
+    },
     "Author" : {
       "localizations" : {
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Szerző"
+          }
+        }
+      }
+    },
+    "Automations" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatizálások"
           }
         }
       }
@@ -350,6 +410,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nem sikerült értesítési tokent kapni az Apple-től. Próbáld újra később."
+          }
+        }
+      }
+    },
+    "Covers" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Árnyékolók"
           }
         }
       }
@@ -774,6 +844,16 @@
         }
       }
     },
+    "No devices here yet" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Még nincsenek eszközök"
+          }
+        }
+      }
+    },
     "No Home Assistant? Explore a shared demo home." : {
       "localizations" : {
         "hu" : {
@@ -800,6 +880,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nincs teljesítmény-szenzor az Energia beállításokban"
+          }
+        }
+      }
+    },
+    "Other areas" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Egyéb helyiségek"
+          }
+        }
+      }
+    },
+    "Other media players" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Egyéb médialejátszók"
+          }
+        }
+      }
+    },
+    "Others" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Egyebek"
           }
         }
       }
@@ -884,6 +994,16 @@
         }
       }
     },
+    "Security" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Biztonság"
+          }
+        }
+      }
+    },
     "Set Home Assistant's home location to show the radar" : {
       "localizations" : {
         "hu" : {
@@ -924,6 +1044,16 @@
         }
       }
     },
+    "Summaries" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Összefoglalók"
+          }
+        }
+      }
+    },
     "Temperature (24 hours)" : {
       "localizations" : {
         "hu" : {
@@ -954,6 +1084,16 @@
         }
       }
     },
+    "There are no unassigned devices left. All devices are organized into areas." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nincs több helyiséghez nem rendelt eszköz – minden eszköz helyiségbe van sorolva."
+          }
+        }
+      }
+    },
     "This dashboard has no views." : {
       "localizations" : {
         "hu" : {
@@ -970,6 +1110,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ezt a dashboardot a(z) „%@” strategy generálja, amit az app még nem támogat."
+          }
+        }
+      }
+    },
+    "This is a blank canvas" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez egy üres vászon"
           }
         }
       }
@@ -1060,6 +1210,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Látótávolság"
+          }
+        }
+      }
+    },
+    "Weather" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Időjárás"
+          }
+        }
+      }
+    },
+    "Welcome" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Üdv"
+          }
+        }
+      }
+    },
+    "Welcome %@" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Üdv, %@"
           }
         }
       }

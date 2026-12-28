@@ -1,6 +1,6 @@
 {
   "area": "strategy",
-  "$comment": "generate: DefaultDashboard.generate (the frontend's original-states strategy). input = {states: id → {s, a}, entities: list_for_display rows, devices, areas, titles: domain → title, energy: energy/get_prefs or null, strings: {helpers, energy, device}}; expected = the generated dashboard config. compare: the shared name collation, input {a, b}, expected -1 / 0 / 1.",
+  "$comment": "generate: DefaultDashboard.generate (the frontend's original-states strategy). input = {states: id → {s, a}, entities: list_for_display rows, devices, areas, titles: domain → title, energy: energy/get_prefs or null, strings: {helpers, energy, device}}; expected = the generated dashboard config. compare: the shared name collation, input {a, b}, expected -1 / 0 / 1. areas / home: AreaStrategies.areas / .home (the frontend's areas and home strategies, view strategies expanded). input = the generate input plus floors (floor registry), predicted (usage_prediction/common_control entities or null), config (the dashboard's strategy object), strings (AreaStrategies.stringKeys); expected = the generated dashboard config.",
   "cases": [
     {
       "name": "areas, devices and the rest by domain",
@@ -178,6 +178,1139 @@
       "fn": "generate",
       "input": { "states": { "sun.sun": { "s": "above_horizon", "a": {} } }, "entities": [], "devices": [], "areas": [], "titles": {}, "energy": null, "strings": {} },
       "expected": { "views": [{ "path": "default_view", "title": "Home", "cards": [] }] }
+    },
+    {
+      "name": "areas: floors, display order and hidden areas, group options, tile features",
+      "fn": "areas",
+      "input": {
+        "states": {
+          "light.nappali": { "s": "on", "a": { "friendly_name": "Nappali lámpa", "supported_color_modes": ["color_temp"] } },
+          "light.nappali_led": { "s": "off", "a": { "friendly_name": "Nappali LED", "supported_color_modes": ["onoff"] } },
+          "light.konyha": { "s": "off", "a": { "friendly_name": "Konyha lámpa", "supported_color_modes": ["brightness"] } },
+          "cover.nappali_redony": { "s": "open", "a": { "friendly_name": "Redőny", "device_class": "shutter", "supported_features": 15 } },
+          "binary_sensor.nappali_ablak": { "s": "off", "a": { "friendly_name": "Ablak", "device_class": "window" } },
+          "climate.nappali": { "s": "heat", "a": { "friendly_name": "Termosztát", "supported_features": 1 } },
+          "sensor.nappali_temp": { "s": "21.5", "a": { "friendly_name": "Nappali hőmérséklet", "device_class": "temperature" } },
+          "media_player.nappali_tv": { "s": "off", "a": { "friendly_name": "TV" } },
+          "media_player.kert": { "s": "idle", "a": { "friendly_name": "Kerti hangfal" } },
+          "media_player.mobil": { "s": "idle", "a": { "friendly_name": "Telefon" } },
+          "lock.bejarat": { "s": "locked", "a": { "friendly_name": "Bejárati zár" } },
+          "camera.kert": { "s": "idle", "a": { "friendly_name": "Kerti kamera" } },
+          "scene.nappali_mozi": { "s": "unknown", "a": { "friendly_name": "Mozi" } },
+          "automation.nappali_este": { "s": "on", "a": { "friendly_name": "Esti fények" } },
+          "switch.plug_relay": { "s": "on", "a": { "friendly_name": "Okos dugalj Relé" } },
+          "sensor.plug_power": { "s": "12", "a": { "friendly_name": "Okos dugalj Teljesítmény", "device_class": "power" } },
+          "sensor.plug_rssi": { "s": "-60", "a": { "friendly_name": "Okos dugalj RSSI" } },
+          "sensor.hall_battery": { "s": "80", "a": { "friendly_name": "Mozgásérzékelő Akku", "device_class": "battery" } },
+          "binary_sensor.hall_motion": { "s": "off", "a": { "friendly_name": "Mozgásérzékelő Mozgás", "device_class": "motion" } },
+          "fan.haloszoba": { "s": "off", "a": { "friendly_name": "Ventilátor", "supported_features": 1 } },
+          "sensor.hidden": { "s": "1", "a": { "friendly_name": "Rejtett" } },
+          "light.rejtett": { "s": "off", "a": { "friendly_name": "Rejtett lámpa", "supported_color_modes": ["onoff"] } },
+          "weather.otthon": { "s": "sunny", "a": { "friendly_name": "Otthon", "temperature": 3 } },
+          "sensor.phone_battery": { "s": "50", "a": { "friendly_name": "Telefon akku", "device_class": "battery" } },
+          "person.anna": { "s": "home", "a": { "friendly_name": "Anna" } },
+          "zone.home": { "s": "1", "a": { "friendly_name": "Otthon" } }
+        },
+        "entities": [
+          { "ei": "light.nappali", "ai": "nappali" },
+          { "ei": "light.nappali_led", "di": "led" },
+          { "ei": "light.konyha", "ai": "konyha" },
+          { "ei": "cover.nappali_redony", "ai": "nappali" },
+          { "ei": "binary_sensor.nappali_ablak", "ai": "nappali" },
+          { "ei": "climate.nappali", "ai": "nappali" },
+          { "ei": "sensor.nappali_temp", "ai": "nappali" },
+          { "ei": "media_player.nappali_tv", "ai": "nappali" },
+          { "ei": "media_player.kert", "ai": "kert" },
+          { "ei": "media_player.mobil" },
+          { "ei": "lock.bejarat", "ai": "hall" },
+          { "ei": "camera.kert", "ai": "kert" },
+          { "ei": "scene.nappali_mozi", "ai": "nappali" },
+          { "ei": "automation.nappali_este", "ai": "nappali", "pl": "automation" },
+          { "ei": "switch.plug_relay", "di": "plug" },
+          { "ei": "sensor.plug_power", "di": "plug" },
+          { "ei": "sensor.plug_rssi", "di": "plug", "ec": 1 },
+          { "ei": "sensor.hall_battery", "di": "motion", "ec": 1 },
+          { "ei": "binary_sensor.hall_motion", "di": "motion" },
+          { "ei": "fan.haloszoba", "ai": "haloszoba" },
+          { "ei": "sensor.hidden", "ai": "nappali", "hb": true },
+          { "ei": "light.rejtett", "ai": "konyha", "hb": true },
+          { "ei": "weather.otthon", "pl": "met" },
+          { "ei": "sensor.phone_battery", "di": "phone", "pl": "mobile_app" },
+          { "ei": "person.anna", "pl": "person" }
+        ],
+        "devices": [
+          { "id": "led", "name": "LED szalag", "area_id": "nappali" },
+          { "id": "plug", "name": "Okos dugalj" },
+          { "id": "motion", "name": "Mozgásérzékelő", "area_id": "hall" },
+          { "id": "phone", "name": "Telefon" }
+        ],
+        "areas": [
+          { "area_id": "nappali", "name": "Nappali", "floor_id": "fsz", "temperature_entity_id": "sensor.nappali_temp" },
+          { "area_id": "konyha", "name": "Konyha", "floor_id": "fsz" },
+          { "area_id": "hall", "name": "Hall", "floor_id": "fsz", "humidity_entity_id": "sensor.hall_hum" },
+          { "area_id": "haloszoba", "name": "Hálószoba", "floor_id": "emelet" },
+          { "area_id": "kert", "name": "Kert", "floor_id": null, "icon": "mdi:tree" },
+          { "area_id": "padlas", "name": "Padlás", "floor_id": "emelet" }
+        ],
+        "floors": [
+          { "floor_id": "fsz", "name": "Földszint", "level": 0 },
+          { "floor_id": "emelet", "name": "Emelet", "level": 1, "icon": "mdi:stairs-up" }
+        ],
+        "strings": {
+          "areas": "Areas",
+          "other_areas": "Other areas",
+          "lights": "Lights",
+          "covers": "Covers",
+          "climate": "Climate",
+          "media_players": "Media players",
+          "security": "Security",
+          "actions": "Actions",
+          "others": "Others",
+          "devices": "Devices",
+          "favorites": "Favorites",
+          "summaries": "Summaries",
+          "weather": "Weather",
+          "welcome": "Welcome Anna",
+          "welcome_title": "No devices here yet",
+          "welcome_content": "Add devices.",
+          "scenes": "Scenes",
+          "automations": "Automations",
+          "unnamed_device": "Unnamed device",
+          "on": "On",
+          "off": "Off",
+          "other_media_players": "Other media players",
+          "no_devices_title": "This is a blank canvas",
+          "no_devices_content": "Add devices to this area.",
+          "all_organized_title": "All devices are organized",
+          "all_organized_content": "Nothing left."
+        },
+        "predicted": null,
+        "config": {
+          "type": "areas",
+          "areas_display": { "hidden": ["padlas"], "order": ["kert", "nappali"] },
+          "areas_options": {
+            "nappali": {
+              "card_size": "large",
+              "groups_options": { "lights": { "hidden": ["light.nappali_led"] }, "climate": { "order": ["binary_sensor.nappali_ablak"] } }
+            }
+          }
+        }
+      },
+      "expected": {
+        "views": [
+          {
+            "icon": "mdi:home",
+            "max_columns": 3,
+            "path": "home",
+            "sections": [
+              {
+                "cards": [
+                  { "heading": "Földszint", "heading_style": "title", "icon": "mdi:home-floor-0", "type": "heading" },
+                  {
+                    "area": "nappali",
+                    "display_type": "camera",
+                    "exclude_entities": ["light.nappali_led"],
+                    "features": [{ "controls": ["light", "cover-shutter"], "type": "area-controls" }],
+                    "features_position": "inline",
+                    "grid_options": { "columns": 12, "rows": 4 },
+                    "navigation_path": "areas-nappali",
+                    "sensor_classes": ["temperature"],
+                    "type": "area"
+                  },
+                  {
+                    "area": "konyha",
+                    "display_type": "compact",
+                    "exclude_entities": [],
+                    "features": [{ "controls": ["light"], "type": "area-controls" }],
+                    "features_position": "inline",
+                    "grid_options": { "columns": 12, "rows": 1 },
+                    "navigation_path": "areas-konyha",
+                    "sensor_classes": [],
+                    "type": "area"
+                  },
+                  {
+                    "area": "hall",
+                    "display_type": "compact",
+                    "exclude_entities": [],
+                    "features": [],
+                    "features_position": "inline",
+                    "grid_options": { "columns": 12, "rows": 1 },
+                    "navigation_path": "areas-hall",
+                    "sensor_classes": ["humidity"],
+                    "type": "area"
+                  }
+                ],
+                "max_columns": 3,
+                "type": "grid"
+              },
+              {
+                "cards": [
+                  { "heading": "Emelet", "heading_style": "title", "icon": "mdi:stairs-up", "type": "heading" },
+                  {
+                    "area": "haloszoba",
+                    "display_type": "compact",
+                    "exclude_entities": [],
+                    "features": [{ "controls": ["fan"], "type": "area-controls" }],
+                    "features_position": "inline",
+                    "grid_options": { "columns": 12, "rows": 1 },
+                    "navigation_path": "areas-haloszoba",
+                    "sensor_classes": [],
+                    "type": "area"
+                  }
+                ],
+                "max_columns": 3,
+                "type": "grid"
+              },
+              {
+                "cards": [
+                  { "heading": "Other areas", "heading_style": "title", "icon": "mdi:home", "type": "heading" },
+                  {
+                    "area": "kert",
+                    "display_type": "compact",
+                    "exclude_entities": [],
+                    "features": [],
+                    "features_position": "inline",
+                    "grid_options": { "columns": 12, "rows": 1 },
+                    "navigation_path": "areas-kert",
+                    "sensor_classes": [],
+                    "type": "area"
+                  }
+                ],
+                "max_columns": 3,
+                "type": "grid"
+              }
+            ],
+            "type": "sections"
+          },
+          {
+            "badges": [],
+            "header": { "badges_position": "bottom" },
+            "max_columns": 2,
+            "path": "areas-kert",
+            "sections": [
+              {
+                "cards": [
+                  { "heading": "Media players", "icon": "mdi:multimedia", "type": "heading" },
+                  { "entity": "media_player.kert", "type": "tile" }
+                ],
+                "type": "grid"
+              },
+              {
+                "cards": [
+                  { "heading": "Security", "icon": "mdi:security", "type": "heading" },
+                  {
+                    "entity": "camera.kert",
+                    "grid_options": { "columns": 6, "rows": 2 },
+                    "show_name": false,
+                    "show_state": false,
+                    "type": "picture-entity"
+                  }
+                ],
+                "type": "grid"
+              }
+            ],
+            "subview": true,
+            "title": "Kert",
+            "type": "sections"
+          },
+          {
+            "badges": [{ "color": "red", "entity": "sensor.nappali_temp", "type": "entity" }],
+            "header": { "badges_position": "bottom" },
+            "max_columns": 3,
+            "path": "areas-nappali",
+            "sections": [
+              {
+                "cards": [
+                  { "heading": "Lights", "icon": "mdi:lamps", "type": "heading" },
+                  { "entity": "light.nappali", "features": [{ "type": "light-brightness" }], "type": "tile" }
+                ],
+                "type": "grid"
+              },
+              {
+                "cards": [
+                  { "heading": "Covers", "icon": "mdi:blinds-horizontal", "type": "heading" },
+                  { "entity": "cover.nappali_redony", "features": [{ "type": "cover-open-close" }], "type": "tile" },
+                  { "entity": "binary_sensor.nappali_ablak", "type": "tile" }
+                ],
+                "type": "grid"
+              },
+              {
+                "cards": [
+                  { "heading": "Climate", "icon": "mdi:home-thermometer", "type": "heading" },
+                  { "entity": "climate.nappali", "features": [{ "type": "target-temperature" }], "type": "tile" }
+                ],
+                "type": "grid"
+              },
+              {
+                "cards": [
+                  { "heading": "Media players", "icon": "mdi:multimedia", "type": "heading" },
+                  { "entity": "media_player.nappali_tv", "type": "tile" }
+                ],
+                "type": "grid"
+              },
+              {
+                "cards": [
+                  { "heading": "Actions", "icon": "mdi:robot", "type": "heading" },
+                  { "entity": "scene.nappali_mozi", "type": "tile" },
+                  { "entity": "automation.nappali_este", "type": "tile" }
+                ],
+                "type": "grid"
+              }
+            ],
+            "subview": true,
+            "title": "Nappali",
+            "type": "sections"
+          },
+          {
+            "badges": [],
+            "header": { "badges_position": "bottom" },
+            "max_columns": 2,
+            "path": "areas-konyha",
+            "sections": [
+              {
+                "cards": [
+                  { "heading": "Lights", "icon": "mdi:lamps", "type": "heading" },
+                  { "entity": "light.konyha", "features": [{ "type": "light-brightness" }], "type": "tile" }
+                ],
+                "column_span": 2,
+                "type": "grid"
+              }
+            ],
+            "subview": true,
+            "title": "Konyha",
+            "type": "sections"
+          },
+          {
+            "badges": [{ "color": "indigo", "entity": "sensor.hall_hum", "type": "entity" }],
+            "header": { "badges_position": "bottom" },
+            "max_columns": 2,
+            "path": "areas-hall",
+            "sections": [
+              {
+                "cards": [
+                  { "heading": "Security", "icon": "mdi:security", "type": "heading" },
+                  { "entity": "lock.bejarat", "features": [{ "type": "lock-commands" }], "type": "tile" }
+                ],
+                "column_span": 2,
+                "type": "grid"
+              }
+            ],
+            "subview": true,
+            "title": "Hall",
+            "type": "sections"
+          },
+          {
+            "badges": [],
+            "header": { "badges_position": "bottom" },
+            "max_columns": 2,
+            "path": "areas-haloszoba",
+            "sections": [
+              {
+                "cards": [
+                  { "heading": "Climate", "icon": "mdi:home-thermometer", "type": "heading" },
+                  { "entity": "fan.haloszoba", "features": [{ "type": "fan-speed" }], "type": "tile" }
+                ],
+                "column_span": 2,
+                "type": "grid"
+              }
+            ],
+            "subview": true,
+            "title": "Hálószoba",
+            "type": "sections"
+          }
+        ]
+      }
+    },
+    {
+      "name": "areas: no floors",
+      "fn": "areas",
+      "input": {
+        "states": { "light.a": { "s": "on", "a": { "friendly_name": "A", "supported_color_modes": ["onoff"] } } },
+        "entities": [{ "ei": "light.a", "ai": "x" }],
+        "devices": [],
+        "areas": [{ "area_id": "x", "name": "X" }],
+        "floors": [],
+        "strings": {
+          "areas": "Areas",
+          "other_areas": "Other areas",
+          "lights": "Lights",
+          "covers": "Covers",
+          "climate": "Climate",
+          "media_players": "Media players",
+          "security": "Security",
+          "actions": "Actions",
+          "others": "Others",
+          "devices": "Devices",
+          "favorites": "Favorites",
+          "summaries": "Summaries",
+          "weather": "Weather",
+          "welcome": "Welcome Anna",
+          "welcome_title": "No devices here yet",
+          "welcome_content": "Add devices.",
+          "scenes": "Scenes",
+          "automations": "Automations",
+          "unnamed_device": "Unnamed device",
+          "on": "On",
+          "off": "Off",
+          "other_media_players": "Other media players",
+          "no_devices_title": "This is a blank canvas",
+          "no_devices_content": "Add devices to this area.",
+          "all_organized_title": "All devices are organized",
+          "all_organized_content": "Nothing left."
+        },
+        "predicted": null,
+        "config": { "type": "areas" }
+      },
+      "expected": {
+        "views": [
+          {
+            "icon": "mdi:home",
+            "max_columns": 3,
+            "path": "home",
+            "sections": [
+              {
+                "cards": [
+                  { "heading": "Areas", "heading_style": "title", "icon": "mdi:home", "type": "heading" },
+                  {
+                    "area": "x",
+                    "display_type": "compact",
+                    "exclude_entities": [],
+                    "features": [{ "controls": ["light"], "type": "area-controls" }],
+                    "features_position": "inline",
+                    "grid_options": { "columns": 12, "rows": 1 },
+                    "navigation_path": "areas-x",
+                    "sensor_classes": [],
+                    "type": "area"
+                  }
+                ],
+                "max_columns": 3,
+                "type": "grid"
+              }
+            ],
+            "type": "sections"
+          },
+          {
+            "badges": [],
+            "header": { "badges_position": "bottom" },
+            "max_columns": 2,
+            "path": "areas-x",
+            "sections": [
+              {
+                "cards": [{ "heading": "Lights", "icon": "mdi:lamps", "type": "heading" }, { "entity": "light.a", "type": "tile" }],
+                "column_span": 2,
+                "type": "grid"
+              }
+            ],
+            "subview": true,
+            "title": "X",
+            "type": "sections"
+          }
+        ]
+      }
+    },
+    {
+      "name": "home: favourites with predictions, weather, floors, area views, media players, other devices",
+      "fn": "home",
+      "input": {
+        "states": {
+          "light.nappali": { "s": "on", "a": { "friendly_name": "Nappali lámpa", "supported_color_modes": ["color_temp"] } },
+          "light.nappali_led": { "s": "off", "a": { "friendly_name": "Nappali LED", "supported_color_modes": ["onoff"] } },
+          "light.konyha": { "s": "off", "a": { "friendly_name": "Konyha lámpa", "supported_color_modes": ["brightness"] } },
+          "cover.nappali_redony": { "s": "open", "a": { "friendly_name": "Redőny", "device_class": "shutter", "supported_features": 15 } },
+          "binary_sensor.nappali_ablak": { "s": "off", "a": { "friendly_name": "Ablak", "device_class": "window" } },
+          "climate.nappali": { "s": "heat", "a": { "friendly_name": "Termosztát", "supported_features": 1 } },
+          "sensor.nappali_temp": { "s": "21.5", "a": { "friendly_name": "Nappali hőmérséklet", "device_class": "temperature" } },
+          "media_player.nappali_tv": { "s": "off", "a": { "friendly_name": "TV" } },
+          "media_player.kert": { "s": "idle", "a": { "friendly_name": "Kerti hangfal" } },
+          "media_player.mobil": { "s": "idle", "a": { "friendly_name": "Telefon" } },
+          "lock.bejarat": { "s": "locked", "a": { "friendly_name": "Bejárati zár" } },
+          "camera.kert": { "s": "idle", "a": { "friendly_name": "Kerti kamera" } },
+          "scene.nappali_mozi": { "s": "unknown", "a": { "friendly_name": "Mozi" } },
+          "automation.nappali_este": { "s": "on", "a": { "friendly_name": "Esti fények" } },
+          "switch.plug_relay": { "s": "on", "a": { "friendly_name": "Okos dugalj Relé" } },
+          "sensor.plug_power": { "s": "12", "a": { "friendly_name": "Okos dugalj Teljesítmény", "device_class": "power" } },
+          "sensor.plug_rssi": { "s": "-60", "a": { "friendly_name": "Okos dugalj RSSI" } },
+          "sensor.hall_battery": { "s": "80", "a": { "friendly_name": "Mozgásérzékelő Akku", "device_class": "battery" } },
+          "binary_sensor.hall_motion": { "s": "off", "a": { "friendly_name": "Mozgásérzékelő Mozgás", "device_class": "motion" } },
+          "fan.haloszoba": { "s": "off", "a": { "friendly_name": "Ventilátor", "supported_features": 1 } },
+          "sensor.hidden": { "s": "1", "a": { "friendly_name": "Rejtett" } },
+          "light.rejtett": { "s": "off", "a": { "friendly_name": "Rejtett lámpa", "supported_color_modes": ["onoff"] } },
+          "weather.otthon": { "s": "sunny", "a": { "friendly_name": "Otthon", "temperature": 3 } },
+          "sensor.phone_battery": { "s": "50", "a": { "friendly_name": "Telefon akku", "device_class": "battery" } },
+          "person.anna": { "s": "home", "a": { "friendly_name": "Anna" } },
+          "zone.home": { "s": "1", "a": { "friendly_name": "Otthon" } }
+        },
+        "entities": [
+          { "ei": "light.nappali", "ai": "nappali" },
+          { "ei": "light.nappali_led", "di": "led" },
+          { "ei": "light.konyha", "ai": "konyha" },
+          { "ei": "cover.nappali_redony", "ai": "nappali" },
+          { "ei": "binary_sensor.nappali_ablak", "ai": "nappali" },
+          { "ei": "climate.nappali", "ai": "nappali" },
+          { "ei": "sensor.nappali_temp", "ai": "nappali" },
+          { "ei": "media_player.nappali_tv", "ai": "nappali" },
+          { "ei": "media_player.kert", "ai": "kert" },
+          { "ei": "media_player.mobil" },
+          { "ei": "lock.bejarat", "ai": "hall" },
+          { "ei": "camera.kert", "ai": "kert" },
+          { "ei": "scene.nappali_mozi", "ai": "nappali" },
+          { "ei": "automation.nappali_este", "ai": "nappali", "pl": "automation" },
+          { "ei": "switch.plug_relay", "di": "plug" },
+          { "ei": "sensor.plug_power", "di": "plug" },
+          { "ei": "sensor.plug_rssi", "di": "plug", "ec": 1 },
+          { "ei": "sensor.hall_battery", "di": "motion", "ec": 1 },
+          { "ei": "binary_sensor.hall_motion", "di": "motion" },
+          { "ei": "fan.haloszoba", "ai": "haloszoba" },
+          { "ei": "sensor.hidden", "ai": "nappali", "hb": true },
+          { "ei": "light.rejtett", "ai": "konyha", "hb": true },
+          { "ei": "weather.otthon", "pl": "met" },
+          { "ei": "sensor.phone_battery", "di": "phone", "pl": "mobile_app" },
+          { "ei": "person.anna", "pl": "person" }
+        ],
+        "devices": [
+          { "id": "led", "name": "LED szalag", "area_id": "nappali" },
+          { "id": "plug", "name": "Okos dugalj" },
+          { "id": "motion", "name": "Mozgásérzékelő", "area_id": "hall" },
+          { "id": "phone", "name": "Telefon" }
+        ],
+        "areas": [
+          { "area_id": "nappali", "name": "Nappali", "floor_id": "fsz", "temperature_entity_id": "sensor.nappali_temp" },
+          { "area_id": "konyha", "name": "Konyha", "floor_id": "fsz" },
+          { "area_id": "hall", "name": "Hall", "floor_id": "fsz", "humidity_entity_id": "sensor.hall_hum" },
+          { "area_id": "haloszoba", "name": "Hálószoba", "floor_id": "emelet" },
+          { "area_id": "kert", "name": "Kert", "floor_id": null, "icon": "mdi:tree" },
+          { "area_id": "padlas", "name": "Padlás", "floor_id": "emelet" }
+        ],
+        "floors": [
+          { "floor_id": "fsz", "name": "Földszint", "level": 0 },
+          { "floor_id": "emelet", "name": "Emelet", "level": 1, "icon": "mdi:stairs-up" }
+        ],
+        "strings": {
+          "areas": "Areas",
+          "other_areas": "Other areas",
+          "lights": "Lights",
+          "covers": "Covers",
+          "climate": "Climate",
+          "media_players": "Media players",
+          "security": "Security",
+          "actions": "Actions",
+          "others": "Others",
+          "devices": "Devices",
+          "favorites": "Favorites",
+          "summaries": "Summaries",
+          "weather": "Weather",
+          "welcome": "Welcome Anna",
+          "welcome_title": "No devices here yet",
+          "welcome_content": "Add devices.",
+          "scenes": "Scenes",
+          "automations": "Automations",
+          "unnamed_device": "Unnamed device",
+          "on": "On",
+          "off": "Off",
+          "other_media_players": "Other media players",
+          "no_devices_title": "This is a blank canvas",
+          "no_devices_content": "Add devices to this area.",
+          "all_organized_title": "All devices are organized",
+          "all_organized_content": "Nothing left."
+        },
+        "predicted": [
+          "switch.plug_relay",
+          "camera.kert",
+          "light.rejtett",
+          "light.konyha",
+          "sensor.nincs",
+          "lock.bejarat",
+          "climate.nappali",
+          "fan.haloszoba",
+          "media_player.kert",
+          "cover.nappali_redony",
+          "light.nappali_led"
+        ],
+        "config": {
+          "type": "home",
+          "favorite_entities": ["light.nappali", "camera.kert"],
+          "light_hidden_entities": ["light.nappali_led"]
+        }
+      },
+      "expected": {
+        "views": [
+          {
+            "header": { "card": { "content": "## Welcome Anna", "text_only": true, "type": "markdown" }, "layout": "responsive" },
+            "icon": "mdi:home",
+            "max_columns": 3,
+            "path": "overview",
+            "sections": [
+              {
+                "cards": [
+                  {
+                    "grid_options": { "rows": "auto" },
+                    "heading": "Favorites",
+                    "heading_style": "title",
+                    "type": "heading",
+                    "visibility": [{ "condition": "view_columns", "min": 2 }]
+                  },
+                  {
+                    "entity": "light.nappali",
+                    "show_entity_picture": true,
+                    "state_content": ["state", "area_name"],
+                    "type": "tile"
+                  },
+                  {
+                    "entity": "camera.kert",
+                    "grid_options": { "columns": 6, "rows": 2 },
+                    "show_name": false,
+                    "show_state": false,
+                    "type": "picture-entity"
+                  },
+                  {
+                    "entity": "switch.plug_relay",
+                    "show_entity_picture": true,
+                    "state_content": ["state", "area_name"],
+                    "type": "tile"
+                  },
+                  {
+                    "entity": "light.konyha",
+                    "show_entity_picture": true,
+                    "state_content": ["state", "area_name"],
+                    "type": "tile"
+                  },
+                  {
+                    "entity": "lock.bejarat",
+                    "show_entity_picture": true,
+                    "state_content": ["state", "area_name"],
+                    "type": "tile"
+                  },
+                  {
+                    "entity": "climate.nappali",
+                    "show_entity_picture": true,
+                    "state_content": ["state", "area_name"],
+                    "type": "tile"
+                  },
+                  {
+                    "entity": "fan.haloszoba",
+                    "show_entity_picture": true,
+                    "state_content": ["state", "area_name"],
+                    "type": "tile"
+                  }
+                ],
+                "column_span": 3,
+                "type": "grid"
+              },
+              {
+                "cards": [
+                  { "heading": "Summaries", "heading_style": "title", "type": "heading" },
+                  {
+                    "entity": "weather.otthon",
+                    "grid_options": { "columns": 6 },
+                    "name": "Weather",
+                    "state_content": ["temperature", "state"],
+                    "type": "tile"
+                  }
+                ],
+                "column_span": 3,
+                "type": "grid"
+              },
+              {
+                "cards": [
+                  { "heading": "Földszint", "heading_style": "title", "icon": "mdi:home-floor-0", "type": "heading" },
+                  {
+                    "area": "nappali",
+                    "display_type": "compact",
+                    "grid_options": { "columns": 4, "rows": 2 },
+                    "sensor_classes": ["temperature"],
+                    "tap_action": { "action": "navigate", "navigation_path": "areas-nappali" },
+                    "type": "area",
+                    "vertical": true
+                  },
+                  {
+                    "area": "konyha",
+                    "display_type": "compact",
+                    "grid_options": { "columns": 4, "rows": 2 },
+                    "sensor_classes": [],
+                    "tap_action": { "action": "navigate", "navigation_path": "areas-konyha" },
+                    "type": "area",
+                    "vertical": true
+                  },
+                  {
+                    "area": "hall",
+                    "display_type": "compact",
+                    "grid_options": { "columns": 4, "rows": 2 },
+                    "sensor_classes": [],
+                    "tap_action": { "action": "navigate", "navigation_path": "areas-hall" },
+                    "type": "area",
+                    "vertical": true
+                  }
+                ],
+                "column_span": 3,
+                "type": "grid"
+              },
+              {
+                "cards": [
+                  { "heading": "Emelet", "heading_style": "title", "icon": "mdi:stairs-up", "type": "heading" },
+                  {
+                    "area": "haloszoba",
+                    "display_type": "compact",
+                    "grid_options": { "columns": 4, "rows": 2 },
+                    "sensor_classes": [],
+                    "tap_action": { "action": "navigate", "navigation_path": "areas-haloszoba" },
+                    "type": "area",
+                    "vertical": true
+                  },
+                  {
+                    "area": "padlas",
+                    "display_type": "compact",
+                    "grid_options": { "columns": 4, "rows": 2 },
+                    "sensor_classes": [],
+                    "tap_action": { "action": "navigate", "navigation_path": "areas-padlas" },
+                    "type": "area",
+                    "vertical": true
+                  }
+                ],
+                "column_span": 3,
+                "type": "grid"
+              },
+              {
+                "cards": [
+                  { "heading": "Other areas", "heading_style": "title", "type": "heading" },
+                  {
+                    "area": "kert",
+                    "display_type": "compact",
+                    "grid_options": { "columns": 4, "rows": 2 },
+                    "sensor_classes": [],
+                    "tap_action": { "action": "navigate", "navigation_path": "areas-kert" },
+                    "type": "area",
+                    "vertical": true
+                  },
+                  {
+                    "entity": "zone.home",
+                    "grid_options": { "columns": 4, "rows": 2 },
+                    "hide_state": true,
+                    "icon": "mdi:devices",
+                    "name": "Devices",
+                    "tap_action": { "action": "navigate", "navigation_path": "other-devices" },
+                    "type": "tile",
+                    "vertical": true
+                  }
+                ],
+                "column_span": 3,
+                "type": "grid"
+              }
+            ],
+            "type": "sections"
+          },
+          {
+            "badges": [{ "color": "red", "entity": "sensor.nappali_temp", "type": "entity" }],
+            "header": { "badges_position": "bottom" },
+            "max_columns": 3,
+            "path": "areas-nappali",
+            "sections": [
+              {
+                "cards": [
+                  {
+                    "badges": [
+                      {
+                        "icon": "mdi:power",
+                        "tap_action": {
+                          "action": "perform-action",
+                          "perform_action": "light.turn_on",
+                          "target": { "entity_id": ["light.nappali"] }
+                        },
+                        "text": "Off",
+                        "type": "button",
+                        "visibility": [
+                          {
+                            "condition": "not",
+                            "conditions": [
+                              {
+                                "condition": "or",
+                                "conditions": [{ "condition": "state", "entity": "light.nappali", "state": "on" }]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "color": "orange",
+                        "icon": "mdi:power",
+                        "tap_action": {
+                          "action": "perform-action",
+                          "perform_action": "light.turn_off",
+                          "target": { "entity_id": ["light.nappali"] }
+                        },
+                        "text": "On",
+                        "type": "button",
+                        "visibility": [
+                          {
+                            "condition": "or",
+                            "conditions": [{ "condition": "state", "entity": "light.nappali", "state": "on" }]
+                          }
+                        ]
+                      }
+                    ],
+                    "heading": "Lights",
+                    "icon": "mdi:lamps",
+                    "type": "heading"
+                  },
+                  { "entity": "light.nappali", "features": [{ "type": "light-brightness" }], "type": "tile" }
+                ],
+                "type": "grid"
+              },
+              {
+                "cards": [
+                  { "heading": "Climate", "icon": "mdi:home-thermometer", "type": "heading" },
+                  { "entity": "climate.nappali", "features": [{ "type": "target-temperature" }], "type": "tile" },
+                  { "entity": "cover.nappali_redony", "features": [{ "type": "cover-open-close" }], "type": "tile" },
+                  { "entity": "binary_sensor.nappali_ablak", "type": "tile" }
+                ],
+                "type": "grid"
+              },
+              {
+                "cards": [
+                  { "heading": "Security", "icon": "mdi:security", "type": "heading" },
+                  { "entity": "binary_sensor.nappali_ablak", "type": "tile" }
+                ],
+                "type": "grid"
+              },
+              {
+                "cards": [
+                  {
+                    "heading": "Media players",
+                    "icon": "mdi:multimedia",
+                    "tap_action": { "action": "navigate", "navigation_path": "media-players" },
+                    "type": "heading"
+                  },
+                  { "entity": "media_player.nappali_tv", "type": "tile" }
+                ],
+                "type": "grid"
+              },
+              {
+                "cards": [
+                  { "heading": "Scenes", "icon": "mdi:palette", "type": "heading" },
+                  { "entity": "scene.nappali_mozi", "type": "tile" }
+                ],
+                "type": "grid"
+              },
+              {
+                "cards": [
+                  { "badges": [], "heading": "LED szalag", "type": "heading" },
+                  { "entity": "light.nappali_led", "type": "tile" }
+                ],
+                "type": "grid"
+              },
+              {
+                "cards": [
+                  { "badges": [], "heading": "Others", "type": "heading" },
+                  { "entity": "sensor.nappali_temp", "type": "tile" }
+                ],
+                "type": "grid"
+              },
+              {
+                "cards": [
+                  { "heading": "Automations", "icon": "mdi:robot", "type": "heading" },
+                  { "entity": "automation.nappali_este", "type": "tile" }
+                ],
+                "type": "grid"
+              }
+            ],
+            "subview": true,
+            "title": "Nappali",
+            "type": "sections"
+          },
+          {
+            "badges": [],
+            "header": { "badges_position": "bottom" },
+            "max_columns": 2,
+            "path": "areas-konyha",
+            "sections": [
+              {
+                "cards": [
+                  {
+                    "badges": [
+                      {
+                        "icon": "mdi:power",
+                        "tap_action": {
+                          "action": "perform-action",
+                          "perform_action": "light.turn_on",
+                          "target": { "entity_id": ["light.konyha"] }
+                        },
+                        "text": "Off",
+                        "type": "button",
+                        "visibility": [
+                          {
+                            "condition": "not",
+                            "conditions": [
+                              {
+                                "condition": "or",
+                                "conditions": [{ "condition": "state", "entity": "light.konyha", "state": "on" }]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "color": "orange",
+                        "icon": "mdi:power",
+                        "tap_action": {
+                          "action": "perform-action",
+                          "perform_action": "light.turn_off",
+                          "target": { "entity_id": ["light.konyha"] }
+                        },
+                        "text": "On",
+                        "type": "button",
+                        "visibility": [
+                          {
+                            "condition": "or",
+                            "conditions": [{ "condition": "state", "entity": "light.konyha", "state": "on" }]
+                          }
+                        ]
+                      }
+                    ],
+                    "heading": "Lights",
+                    "icon": "mdi:lamps",
+                    "type": "heading"
+                  },
+                  { "entity": "light.konyha", "features": [{ "type": "light-brightness" }], "type": "tile" }
+                ],
+                "column_span": 2,
+                "type": "grid"
+              }
+            ],
+            "subview": true,
+            "title": "Konyha",
+            "type": "sections"
+          },
+          {
+            "badges": [{ "color": "indigo", "entity": "sensor.hall_hum", "type": "entity" }],
+            "header": { "badges_position": "bottom" },
+            "max_columns": 2,
+            "path": "areas-hall",
+            "sections": [
+              {
+                "cards": [
+                  { "heading": "Security", "icon": "mdi:security", "type": "heading" },
+                  { "entity": "lock.bejarat", "features": [{ "type": "lock-commands" }], "type": "tile" }
+                ],
+                "type": "grid"
+              },
+              {
+                "cards": [
+                  {
+                    "badges": [{ "entity": "sensor.hall_battery", "tap_action": { "action": "more-info" }, "type": "entity" }],
+                    "heading": "Mozgásérzékelő",
+                    "type": "heading"
+                  },
+                  { "entity": "binary_sensor.hall_motion", "name": "Mozgás", "type": "tile" }
+                ],
+                "type": "grid"
+              }
+            ],
+            "subview": true,
+            "title": "Hall",
+            "type": "sections"
+          },
+          {
+            "badges": [],
+            "header": { "badges_position": "bottom" },
+            "max_columns": 2,
+            "path": "areas-haloszoba",
+            "sections": [
+              {
+                "cards": [
+                  { "heading": "Climate", "icon": "mdi:home-thermometer", "type": "heading" },
+                  { "entity": "fan.haloszoba", "features": [{ "type": "fan-speed" }], "type": "tile" }
+                ],
+                "column_span": 2,
+                "type": "grid"
+              }
+            ],
+            "subview": true,
+            "title": "Hálószoba",
+            "type": "sections"
+          },
+          {
+            "badges": [],
+            "header": { "badges_position": "bottom" },
+            "max_columns": 2,
+            "path": "areas-kert",
+            "sections": [
+              {
+                "cards": [
+                  { "heading": "Security", "icon": "mdi:security", "type": "heading" },
+                  {
+                    "entity": "camera.kert",
+                    "grid_options": { "columns": 6, "rows": 2 },
+                    "show_name": false,
+                    "show_state": false,
+                    "type": "picture-entity"
+                  }
+                ],
+                "type": "grid"
+              },
+              {
+                "cards": [
+                  {
+                    "heading": "Media players",
+                    "icon": "mdi:multimedia",
+                    "tap_action": { "action": "navigate", "navigation_path": "media-players" },
+                    "type": "heading"
+                  },
+                  { "entity": "media_player.kert", "type": "tile" }
+                ],
+                "type": "grid"
+              }
+            ],
+            "subview": true,
+            "title": "Kert",
+            "type": "sections"
+          },
+          {
+            "cards": [{ "content": "## This is a blank canvas\n\nAdd devices to this area.", "type": "markdown" }],
+            "path": "areas-padlas",
+            "subview": true,
+            "title": "Padlás",
+            "type": "panel"
+          },
+          {
+            "icon": "mdi:multimedia",
+            "max_columns": 2,
+            "path": "media-players",
+            "sections": [
+              {
+                "cards": [
+                  { "heading": "Földszint", "icon": "mdi:home-floor-0", "type": "heading" },
+                  {
+                    "heading": "Nappali",
+                    "heading_style": "subtitle",
+                    "tap_action": { "action": "navigate", "navigation_path": "areas-nappali" },
+                    "type": "heading"
+                  },
+                  { "entity": "media_player.nappali_tv", "type": "media-control" }
+                ],
+                "column_span": 2,
+                "type": "grid"
+              },
+              {
+                "cards": [
+                  { "heading": "Other areas", "type": "heading" },
+                  {
+                    "heading": "Kert",
+                    "heading_style": "subtitle",
+                    "tap_action": { "action": "navigate", "navigation_path": "areas-kert" },
+                    "type": "heading"
+                  },
+                  { "entity": "media_player.kert", "type": "media-control" }
+                ],
+                "column_span": 2,
+                "type": "grid"
+              },
+              {
+                "cards": [
+                  { "heading": "Other media players", "type": "heading" },
+                  { "entity": "media_player.mobil", "type": "media-control" }
+                ],
+                "column_span": 2,
+                "type": "grid"
+              }
+            ],
+            "subview": true,
+            "title": "Media players",
+            "type": "sections"
+          },
+          {
+            "header": { "badges_position": "bottom" },
+            "icon": "mdi:devices",
+            "max_columns": 2,
+            "path": "other-devices",
+            "sections": [
+              {
+                "cards": [
+                  { "badges": [], "heading": "Okos dugalj", "tap_action": { "action": "none" }, "type": "heading" },
+                  {
+                    "entities": [
+                      { "entity": "sensor.plug_power", "name": "Teljesítmény" },
+                      { "entity": "switch.plug_relay", "name": "Relé" }
+                    ],
+                    "type": "entities"
+                  }
+                ],
+                "column_span": 2,
+                "type": "grid"
+              }
+            ],
+            "subview": true,
+            "title": "Devices",
+            "type": "sections"
+          }
+        ]
+      }
+    },
+    {
+      "name": "home: nothing to show",
+      "fn": "home",
+      "input": {
+        "states": { "zone.home": { "s": "0", "a": {} } },
+        "entities": [],
+        "devices": [],
+        "areas": [],
+        "floors": [],
+        "strings": {
+          "areas": "Areas",
+          "other_areas": "Other areas",
+          "lights": "Lights",
+          "covers": "Covers",
+          "climate": "Climate",
+          "media_players": "Media players",
+          "security": "Security",
+          "actions": "Actions",
+          "others": "Others",
+          "devices": "Devices",
+          "favorites": "Favorites",
+          "summaries": "Summaries",
+          "weather": "Weather",
+          "welcome": "Welcome Anna",
+          "welcome_title": "No devices here yet",
+          "welcome_content": "Add devices.",
+          "scenes": "Scenes",
+          "automations": "Automations",
+          "unnamed_device": "Unnamed device",
+          "on": "On",
+          "off": "Off",
+          "other_media_players": "Other media players",
+          "no_devices_title": "This is a blank canvas",
+          "no_devices_content": "Add devices to this area.",
+          "all_organized_title": "All devices are organized",
+          "all_organized_content": "Nothing left."
+        },
+        "predicted": [],
+        "config": { "type": "home", "hide_welcome_message": true }
+      },
+      "expected": {
+        "views": [
+          {
+            "cards": [{ "content": "## No devices here yet\n\nAdd devices.", "type": "markdown" }],
+            "icon": "mdi:home",
+            "path": "overview",
+            "type": "panel"
+          },
+          {
+            "icon": "mdi:multimedia",
+            "max_columns": 2,
+            "path": "media-players",
+            "sections": [],
+            "subview": true,
+            "title": "Media players",
+            "type": "sections"
+          },
+          {
+            "cards": [{ "content": "## All devices are organized\n\nNothing left.", "type": "markdown" }],
+            "icon": "mdi:devices",
+            "path": "other-devices",
+            "subview": true,
+            "title": "Devices",
+            "type": "panel"
+          }
+        ]
+      }
     },
     { "name": "numbers by value", "fn": "compare", "input": { "a": "Lámpa 2", "b": "Lámpa 10" }, "expected": -1 },
     { "name": "accents and case folded", "fn": "compare", "input": { "a": "Ágy", "b": "agy" }, "expected": 0 },
