@@ -754,16 +754,6 @@
         }
       }
     },
-    "Home Assistant" : {
-      "localizations" : {
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Home Assistant"
-          }
-        }
-      }
-    },
     "Home Assistant settings" : {
       "localizations" : {
         "hu" : {
@@ -900,16 +890,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Még nem érhető el a Homaticban"
-          }
-        }
-      }
-    },
-    "Open in HA" : {
-      "localizations" : {
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Megnyitás HA-ban"
           }
         }
       }

@@ -38,10 +38,8 @@ struct HASettingsView: View {
     }
 }
 
-/// HA's frontend in a web view, signed in with the app's session; `path` is the page it opens (`/config`, a dashboard view…).
-struct HAFrontendView: UIViewRepresentable {
+private struct HAFrontendView: UIViewRepresentable {
     let base: URL
-    var path = "/config"
     let connection: HAConnection
     @Binding var loading: Bool
     @Binding var error: String?
@@ -62,7 +60,7 @@ struct HAFrontendView: UIViewRepresentable {
         v.navigationDelegate = context.coordinator
         v.uiDelegate = context.coordinator
         context.coordinator.base = base
-        v.load(URLRequest(url: Self.url(base, path: path)))
+        v.load(URLRequest(url: Self.url(base, path: "/config")))
         return v
     }
 
@@ -71,8 +69,8 @@ struct HAFrontendView: UIViewRepresentable {
         // Local ↔ remote switch: continue on the new address, same page.
         guard !Coordinator.sameOrigin(base, context.coordinator.base) else { return }
         context.coordinator.base = base
-        let current = v.url?.path() ?? ""
-        v.load(URLRequest(url: Self.url(base, path: current.isEmpty ? path : current)))
+        let path = v.url?.path() ?? ""
+        v.load(URLRequest(url: Self.url(base, path: path.hasPrefix("/config") ? path : "/config")))
     }
 
     static func dismantleUIView(_ v: WKWebView, coordinator: Coordinator) {

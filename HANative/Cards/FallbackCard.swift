@@ -1,17 +1,8 @@
 import SwiftUI
 
-private struct HAWebPathKey: EnvironmentKey { static let defaultValue: String? = nil }
-extension EnvironmentValues {
-    /// The current dashboard view in HA's web UI (`/lovelace/0`): where a fallback card's "Open in HA" goes.
-    var haWebPath: String? {
-        get { self[HAWebPathKey.self] }
-        set { self[HAWebPathKey.self] = newValue }
-    }
-}
-
 /// What a card nothing can draw (no native view, no plugin) is shown as instead of a hole: its one main entity as the
 /// native card that fits its domain (thermostat dial, weather, media, gauge…), several entities as an entities card,
-/// none as a small tile. Under it a line says it's simplified, with "Request" and "Open in HA".
+/// none as a small tile. Under it a line says it's simplified, with "Request".
 @MainActor
 enum CardFallback {
     enum Plan: Equatable {
@@ -129,7 +120,7 @@ struct FallbackCard: View {
                             .font(Typo.caption).foregroundStyle(.secondary).lineLimit(2)
                     }
                 }
-                FallbackActions(type: type, needsUpdate: needsUpdate)
+                if !needsUpdate { RequestButton(type: type) }
             }
             .card()
         }
@@ -148,7 +139,7 @@ private struct FallbackFooter: View {
                                  : String(localized: "Simplified view · \(type.replacingOccurrences(of: "custom:", with: ""))"))
                     .lineLimit(1).truncationMode(.middle)
             } icon: { Image(systemName: "square.dashed") }
-            FallbackActions(type: type, needsUpdate: needsUpdate)
+            if !needsUpdate { RequestButton(type: type) }
         }
         .font(Typo.caption)
         .foregroundStyle(.secondary)
@@ -156,68 +147,28 @@ private struct FallbackFooter: View {
     }
 }
 
-/// "Request" (once per card type, remembered) and "Open in HA" (the dashboard view in HA's web UI).
-private struct FallbackActions: View {
+/// "Request": the exact card type goes to telemetry, once per type (remembered).
+private struct RequestButton: View {
     let type: String
-    let needsUpdate: Bool
     @AppStorage("requestedCardTypes") private var requested = ""
-    @State private var showWeb = false
-    @Environment(\.haWebPath) private var webPath
 
     private var isRequested: Bool { requested.split(separator: "\n").contains { $0 == type } }
 
     var body: some View {
-        HStack(spacing: 6) {
-            if !needsUpdate {
-                Button {
-                    guard !isRequested else { return }
-                    // The user asked for it: the exact card type goes out (passive usage only sends known names).
-                    Telemetry.signal("Dashboard.cardRequested", ["cardType": type])
-                    requested = (requested.isEmpty ? "" : requested + "\n") + type
-                } label: {
-                    Label(isRequested ? String(localized: "Requested") : String(localized: "Request"),
-                          systemImage: isRequested ? "checkmark" : "hand.raised")
-                }
-                .disabled(isRequested)
-            }
-            Button { showWeb = true } label: { Label("Open in HA", systemImage: "safari") }
+        Button {
+            guard !isRequested else { return }
+            // The user asked for it: the exact card type goes out (passive usage only sends known names).
+            Telemetry.signal("Dashboard.cardRequested", ["cardType": type])
+            requested = (requested.isEmpty ? "" : requested + "\n") + type
+        } label: {
+            Label(isRequested ? String(localized: "Requested") : String(localized: "Request"),
+                  systemImage: isRequested ? "checkmark" : "hand.raised")
         }
+        .disabled(isRequested)
         .buttonStyle(.bordered)
         .controlSize(.mini)
         .labelStyle(.titleAndIcon)
         .lineLimit(1)
         .fixedSize()
-        .sheet(isPresented: $showWeb) { HAWebSheet(path: webPath ?? "/") }
-    }
-}
-
-/// HA's own web UI for one page, signed in with the app's session.
-struct HAWebSheet: View {
-    let path: String
-    @Environment(HAStore.self) private var store
-    @Environment(\.dismiss) private var dismiss
-    @State private var loading = true
-    @State private var error: String?
-
-    var body: some View {
-        NavigationStack {
-            ZStack {
-                if let base = store.connection.baseURL {
-                    HAFrontendView(base: base, path: path, connection: store.connection, loading: $loading, error: $error)
-                        .opacity(loading || error != nil ? 0 : 1)
-                }
-                if let error {
-                    ContentUnavailableView("Couldn't load", systemImage: "exclamationmark.triangle", description: Text(error))
-                } else if store.connection.baseURL == nil {
-                    ContentUnavailableView("Couldn't load", systemImage: "exclamationmark.triangle")
-                } else if loading {
-                    LoadingView().frame(maxWidth: .infinity, maxHeight: .infinity)
-                }
-            }
-            .background(AppBackground())
-            .navigationTitle("Home Assistant")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
-        }
     }
 }
