@@ -96,6 +96,22 @@ enum CardStories {
                   ("meleg", ["sensor.nappali_homerseklet": Stories.temp("38.2")]),
                   ("hideg", ["sensor.nappali_homerseklet": Stories.temp("4.8")]),
               ]),
+        // A full-card state_image layer, and the same spot with no transform (centred), scale(0.7) alone (HA drops the
+        // centring: top-left corner on the spot) and translate(-50%,-50%) scale(0.7) (centred, smaller).
+        Story("Képek", "Picture elements transform", ["type": "picture-elements", "image": "/local/alaprajz.png",
+                                                      "elements": [
+                                                          ["type": "image", "entity": "light.nappali", "tap_action": "none",
+                                                           "state_image": ["on": "/local/goz.png", "off": "/local/kep.png"],
+                                                           "style": ["top": "50%", "left": "50%", "width": "100%"]],
+                                                          ["type": "state-icon", "entity": "light.nappali", "style": ["top": "30%", "left": "20%"]],
+                                                          ["type": "state-icon", "entity": "light.nappali",
+                                                           "style": ["top": "30%", "left": "20%", "transform": "scale(0.7)"]],
+                                                          ["type": "state-icon", "entity": "light.nappali",
+                                                           "style": ["top": "30%", "left": "60%", "transform": "translate(-50%,-50%) scale(0.7)"]],
+                                                          ["type": "state-label", "entity": "sensor.nappali_homerseklet",
+                                                           "style": ["top": "95%", "font-size": "10px"]],
+                                                      ]],
+              states: Stories.home),
     ]
 
     static let info: [Story] = [

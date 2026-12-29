@@ -1,0 +1,15 @@
+{
+  "area": "picture",
+  "$comment": "picture-elements placement. fn: transform {style} -> {sx, sy, tx, ty, dx, dy}: the element's CSS transform as HA applies it. Without style.transform the card's default translate(-50%, -50%) holds; a style.transform replaces it. tx/ty are fractions of the element's box, dx/dy px; sx/sy scale about the box centre. Functions apply in CSS order (a translate after a scale is scaled); rotate / skew are ignored.",
+  "cases": [
+    { "name": "no transform centres", "fn": "transform", "input": { "style": { "left": "10%", "top": "20%" } }, "expected": { "sx": 1, "sy": 1, "tx": -0.5, "ty": -0.5, "dx": 0, "dy": 0 } },
+    { "name": "no style centres", "fn": "transform", "input": {}, "expected": { "sx": 1, "sy": 1, "tx": -0.5, "ty": -0.5, "dx": 0, "dy": 0 } },
+    { "name": "scale alone drops the centring", "fn": "transform", "input": { "style": { "transform": "scale(0.7)" } }, "expected": { "sx": 0.7, "sy": 0.7, "tx": 0, "ty": 0, "dx": 0, "dy": 0 } },
+    { "name": "centred and scaled", "fn": "transform", "input": { "style": { "transform": "translate(-50%,-50%) scale(0.7)" } }, "expected": { "sx": 0.7, "sy": 0.7, "tx": -0.5, "ty": -0.5, "dx": 0, "dy": 0 } },
+    { "name": "translate after scale is scaled", "fn": "transform", "input": { "style": { "transform": "scale(2) translate(-50%, 10px)" } }, "expected": { "sx": 2, "sy": 2, "tx": -1, "ty": 0, "dx": 0, "dy": 20 } },
+    { "name": "axis translates", "fn": "transform", "input": { "style": { "transform": "translateX(12px) translateY(-25%)" } }, "expected": { "sx": 1, "sy": 1, "tx": 0, "ty": -0.25, "dx": 12, "dy": 0 } },
+    { "name": "two-axis scale", "fn": "transform", "input": { "style": { "transform": "scale(1.5, 0.5)" } }, "expected": { "sx": 1.5, "sy": 0.5, "tx": 0, "ty": 0, "dx": 0, "dy": 0 } },
+    { "name": "none is identity", "fn": "transform", "input": { "style": { "transform": "none" } }, "expected": { "sx": 1, "sy": 1, "tx": 0, "ty": 0, "dx": 0, "dy": 0 } },
+    { "name": "rotate ignored", "fn": "transform", "input": { "style": { "transform": "rotate(45deg)" } }, "expected": { "sx": 1, "sy": 1, "tx": 0, "ty": 0, "dx": 0, "dy": 0 } }
+  ]
+}

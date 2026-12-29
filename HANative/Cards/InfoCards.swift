@@ -300,9 +300,14 @@ struct PictureElementsCard: View {
     var body: some View {
         let camera = config["camera_image"]?.string.flatMap { store.entity($0).attributes["entity_picture"]?.string }
         RemoteImage(path: camera ?? config["image"]?.string, overlay: GeometryReader { geo in
-            ForEach(Array(elements(config["elements"]).enumerated()), id: \.offset) { _, el in
-                element(el, in: geo.size)
-                    .position(x: geo.size.width * percent(el["style"]?["left"], 50), y: geo.size.height * percent(el["style"]?["top"], 50))
+            PictureElementsLayout {
+                ForEach(Array(elements(config["elements"]).enumerated()), id: \.offset) { _, el in
+                    let t = PictureElementTransform(style: el["style"])
+                    element(el, in: geo.size)
+                        .scaleEffect(x: t.sx, y: t.sy)
+                        .layoutValue(key: PictureElementPlacement.self,
+                                     value: .init(left: percent(el["style"]?["left"], 50), top: percent(el["style"]?["top"], 50), transform: t))
+                }
             }
         })
         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
@@ -359,11 +364,14 @@ struct PictureElementsCard: View {
                 .lovelaceActions(el, entityID: id, defaultTap: id == nil ? "none" : "more-info")
             }
         case "state-icon":
+            // HA's state-badge box is 40 × 40 with the icon in the middle: a transform without translate offsets by it.
             Image(systemName: Icons.symbol(mdi: el["icon"]?.string, entity: e))
                 .font(.title3)
                 .foregroundStyle(e.flatMap { Format.stateColor($0) } ?? .white)
                 .shadow(color: .black.opacity(0.5), radius: 2)
                 .pendingIndicator()
+                .frame(width: 40, height: 40)
+                .contentShape(Rectangle())
                 .lovelaceActions(el, entityID: id)
                 .actionPending(id ?? "", store: store)
         case "state-label":
@@ -398,6 +406,77 @@ struct PictureElementsCard: View {
             .font(Typo.caption).buttonStyle(.bordered)
         default:
             EmptyView()
+        }
+    }
+}
+
+/// An element's CSS `transform` as HA applies it: the card centres every element with `translate(-50%, -50%)`, and a
+/// `style.transform` *replaces* that (so `scale(0.7)` alone puts the box's top-left corner on left / top). Translations are
+/// a fraction of the element's box (`tx`, `ty`) plus px (`dx`, `dy`); scales are about the box's centre. Functions apply
+/// in CSS order (a translate after a scale is scaled); others (rotate, skew…) are ignored. Parity: `fixtures/parity/picture.json`.
+struct PictureElementTransform: Equatable {
+    var sx = 1.0, sy = 1.0, tx = 0.0, ty = 0.0, dx = 0.0, dy = 0.0
+
+    init(sx: Double = 1, sy: Double = 1, tx: Double = 0, ty: Double = 0, dx: Double = 0, dy: Double = 0) {
+        self.sx = sx; self.sy = sy; self.tx = tx; self.ty = ty; self.dx = dx; self.dy = dy
+    }
+
+    init(style: JSON?) {
+        guard let css = style?["transform"]?.string?.trimmingCharacters(in: .whitespaces), !css.isEmpty else {
+            self.init(tx: -0.5, ty: -0.5)
+            return
+        }
+        self.init()
+        for m in css.matches(of: /([a-zA-Z]+)\(([^)]*)\)/) {
+            let args = m.output.2.split(whereSeparator: { $0 == "," || $0 == " " }).map(String.init)
+            func len(_ i: Int) -> (Double, Double) { // (fraction of the box, px)
+                guard i < args.count else { return (0, 0) }
+                let a = args[i]
+                if a.hasSuffix("%") { return ((Double(a.dropLast()) ?? 0) / 100, 0) }
+                return (0, Double(a.hasSuffix("px") ? String(a.dropLast(2)) : a) ?? 0)
+            }
+            func num(_ i: Int) -> Double? {
+                guard i < args.count else { return nil }
+                let a = args[i]
+                return a.hasSuffix("%") ? Double(a.dropLast()).map { $0 / 100 } : Double(a)
+            }
+            func translate(_ x: (Double, Double), _ y: (Double, Double)) {
+                tx += sx * x.0; dx += sx * x.1; ty += sy * y.0; dy += sy * y.1
+            }
+            switch m.output.1.lowercased() {
+            case "translate": translate(len(0), len(1))
+            case "translatex": translate(len(0), (0, 0))
+            case "translatey": translate((0, 0), len(0))
+            case "scale": if let x = num(0) { sx *= x; sy *= num(1) ?? x }
+            case "scalex": if let x = num(0) { sx *= x }
+            case "scaley": if let y = num(0) { sy *= y }
+            default: break
+            }
+        }
+    }
+}
+
+/// Where a picture element goes: left / top as fractions of the card, and its transform.
+struct PictureElementPlacement: LayoutValueKey {
+    struct Value { var left: CGFloat, top: CGFloat, transform: PictureElementTransform }
+    static let defaultValue = Value(left: 0.5, top: 0.5, transform: .init(tx: -0.5, ty: -0.5))
+}
+
+/// Places picture elements like HA: the box's top-left on left / top, shifted by the transform's translate (scales are
+/// drawn by the element itself, about its centre).
+struct PictureElementsLayout: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        proposal.replacingUnspecifiedDimensions()
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let fit = ProposedViewSize(width: bounds.width, height: bounds.height)
+        for v in subviews {
+            let p = v[PictureElementPlacement.self], t = p.transform
+            let size = v.sizeThatFits(fit)
+            v.place(at: CGPoint(x: bounds.minX + bounds.width * p.left + t.tx * size.width + t.dx,
+                                y: bounds.minY + bounds.height * p.top + t.ty * size.height + t.dy),
+                    anchor: .topLeading, proposal: fit)
         }
     }
 }

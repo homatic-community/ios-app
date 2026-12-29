@@ -4,7 +4,7 @@ import UIKit
 import Testing
 @testable import HANative
 
-/// Runs `fixtures/parity/{format,icons,markdown}.json`, the same vectors the Android `:core` tests run (`ParityFormatTest`).
+/// Runs `fixtures/parity/{format,icons,markdown,picture}.json`, the same vectors the Android `:core` tests run (`ParityFormatTest`).
 /// The scheme runs in one language (hu_HU): cases whose `context.locale` names another language are skipped here (the
 /// app's strings and number formats follow the process locale); the Android side runs both.
 @MainActor
@@ -144,6 +144,17 @@ import Testing
                     if let l = run.link { o["l"] = .string(l) }
                     return .object(o)
                 })
+            default: Issue.record("unknown fn \(c.fn)"); return .null
+            }
+        }
+    }
+
+    @Test func picture() throws {
+        try run("picture") { c, _, _ in
+            switch c.fn {
+            case "transform":
+                let t = PictureElementTransform(style: c.input["style"])
+                return .object(["sx": .number(t.sx), "sy": .number(t.sy), "tx": .number(t.tx), "ty": .number(t.ty), "dx": .number(t.dx), "dy": .number(t.dy)])
             default: Issue.record("unknown fn \(c.fn)"); return .null
             }
         }
