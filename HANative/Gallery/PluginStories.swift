@@ -155,6 +155,25 @@ enum PluginStories {
             return h(sdk.VStack, { spacing: 8 }, h(sdk.Text, { style: 'headline' }, 'Saját konfigból'), h(sdk.ChildCard, { configPath: 'cards[0]' }),
               h(sdk.ChildCard, { configPath: 'cards[5]' }));
             """),
+        story("Lapozó", "story-pager", config: ["entity": "input_boolean.tiltas"],
+              variants: [("alap", ["input_boolean.tiltas": st("off")]), ("tiltva", ["input_boolean.tiltas": st("on")])], """
+            var dis = sdk.useEntity(sdk.useConfig().entity).state === 'on';
+            var a = R.useState(1), b = R.useState(0), c = R.useState(0), d = R.useState(0);
+            function page(n, i) {
+              return h(sdk.VStack, { key: n, fillWidth: true, height: 50 + (i % 2) * 30, padding: 10, cornerRadius: 12,
+                background: ['accent', 'success', 'warning', 'error'][i % 4], backgroundOpacity: 0.3 }, h(sdk.Text, { style: 'headline' }, n));
+            }
+            var names = ['Nappali', 'Konyha', 'Háló', 'Fürdő'];
+            function pager(st, extra) {
+              return h(sdk.Pager, Object.assign({ index: st[0], onIndexChange: function (e) { st[1](e.index); }, fillWidth: true, disabled: dis }, extra),
+                names.map(page));
+            }
+            return h(sdk.VStack, { spacing: 12, fillWidth: true },
+              h(sdk.Text, { style: 'caption' }, 'Egy oldal, a 2. oldalon'), pager(a, {}),
+              h(sdk.Text, { style: 'caption' }, 'Körhinta: 2 oldal, 8 pt köz'), pager(b, { pagesVisible: 2, spacing: 8 }),
+              h(sdk.Text, { style: 'caption' }, 'Függőleges'), pager(c, { axis: 'vertical' }),
+              h(sdk.Text, { style: 'caption' }, 'Körbeér (loop)'), pager(d, { loop: true }));
+            """),
         story("Kitöltő csúszka", "story-fill", config: ["entity": "input_boolean.tiltas"],
               variants: [("alap", ["input_boolean.tiltas": st("off")]), ("tiltva", ["input_boolean.tiltas": st("on")])], """
             var dis = sdk.useEntity(sdk.useConfig().entity).state === 'on';

@@ -19873,6 +19873,54 @@
     {
       "config" : {
         "entity" : "input_boolean.tiltas",
+        "type" : "custom:story-pager-card"
+      },
+      "group" : "Közösségi bővítmény",
+      "id" : "kozossegi-bovitmeny-lapozo",
+      "kind" : {
+        "height" : 700,
+        "registry" : "v1",
+        "screen" : "card",
+        "type" : "plugin"
+      },
+      "title" : "Lapozó",
+      "variants" : [
+        {
+          "name" : "alap",
+          "shot" : "kozossegi-bovitmeny-lapozo@alap",
+          "states" : {
+            "input_boolean.tiltas" : {
+              "a" : {
+
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "off"
+            }
+          }
+        },
+        {
+          "name" : "tiltva",
+          "shot" : "kozossegi-bovitmeny-lapozo@tiltva",
+          "states" : {
+            "input_boolean.tiltas" : {
+              "a" : {
+
+              },
+              "lc" : 1796114460,
+              "lu" : 1796114460,
+              "s" : "on"
+            }
+          }
+        }
+      ],
+      "widths" : [
+        390
+      ]
+    },
+    {
+      "config" : {
+        "entity" : "input_boolean.tiltas",
         "type" : "custom:story-fill-card"
       },
       "group" : "Közösségi bővítmény",

@@ -91,6 +91,8 @@ struct PluginNodeView: View {
             PluginPressable(node: node, dispatch: dispatch) { VStack(alignment: .leading, spacing: 0) { children } }
         case "Swipe":
             PluginSwipe(node: node, dispatch: dispatch) { VStack(alignment: .leading, spacing: 0) { children } }
+        case "Pager":
+            PluginPager(node: node, tree: tree, dispatch: dispatch)
         case "Slider":
             PluginSlider(node: node, dispatch: dispatch)
         case "Picker":
@@ -160,7 +162,7 @@ struct PluginNodeView: View {
             return Alignment(horizontal: textAlignment == .center ? .center : textAlignment == .trailing ? .trailing : .leading, vertical: .center)
         case "ZStack": return PluginStyle.alignment9(node.props["align"]?.string)
         case "VStack": return Alignment(horizontal: hAlign, vertical: .top)
-        case "HStack", "ScrollView", "Pressable", "Swipe", "ChildCard": return .topLeading
+        case "HStack", "ScrollView", "Pressable", "Swipe", "Pager", "ChildCard": return .topLeading
         default: return .center
         }
     }

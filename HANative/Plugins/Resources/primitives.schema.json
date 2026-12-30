@@ -1269,6 +1269,146 @@
         }
       }
     },
+    "Pager": {
+      "description": "A native-owned pager: each child is a page; the host moves the pages under the finger, snaps to one and calls `onIndexChange`. Pass the new `index` back; a changed `index` slides there.",
+      "x-status": "experimental",
+      "x-since": "0.2.5",
+      "x-children": "nodes",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "index": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "The current page (first visible one with `pagesVisible`)."
+        },
+        "onIndexChange": {
+          "$ref": "#/$defs/callback",
+          "x-payload": "{ index: number }",
+          "description": "Called once when a drag settles on another page."
+        },
+        "axis": {
+          "type": "string",
+          "enum": [
+            "horizontal",
+            "vertical"
+          ],
+          "description": "Paging direction (default horizontal)."
+        },
+        "pagesVisible": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 6,
+          "description": "Pages side by side (carousel); snaps one page at a time (default 1)."
+        },
+        "spacing": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 64,
+          "description": "Gap between pages, in points."
+        },
+        "loop": {
+          "type": "boolean",
+          "description": "Dragging past the last page continues with the first, and back (needs 2+ pages, `pagesVisible` 1)."
+        },
+        "disabled": {
+          "type": "boolean",
+          "description": "Greys the control out and ignores input."
+        },
+        "accessibilityLabel": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "VoiceOver label."
+        },
+        "padding": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 32,
+          "description": "Inner padding on all sides, in points."
+        },
+        "background": {
+          "x-kind": "color",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color"
+            },
+            {
+              "type": "string",
+              "enum": [
+                "none"
+              ]
+            }
+          ],
+          "description": "Background fill, drawn at `backgroundOpacity`."
+        },
+        "backgroundOpacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Opacity of the background fill (default 0.15)."
+        },
+        "cornerRadius": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 24,
+          "description": "Corner radius of the background and border, in points."
+        },
+        "borderColor": {
+          "x-kind": "color",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color"
+            }
+          ],
+          "description": "Border colour (needs `borderWidth`)."
+        },
+        "borderWidth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 8,
+          "description": "Border width, in points."
+        },
+        "width": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Fixed width, in points."
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Fixed height, in points."
+        },
+        "fillWidth": {
+          "type": "boolean",
+          "description": "Take all the width offered."
+        },
+        "fillHeight": {
+          "type": "boolean",
+          "description": "Take all the height offered."
+        },
+        "offsetX": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000,
+          "description": "Horizontal shift in points (doesn't affect layout; e.g. inside a ZStack)."
+        },
+        "offsetY": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000,
+          "description": "Vertical shift in points (doesn't affect layout)."
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Opacity of the whole element."
+        }
+      }
+    },
     "Slider": {
       "description": "A native-owned slider: the host moves it under the finger, calls `onChange` throttled while dragging and `onEnd` on release. Pass the new `value` back.",
       "x-status": "experimental",

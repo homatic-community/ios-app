@@ -46,6 +46,7 @@ import Testing
                                 ["op": "create", "id": 2, "type": "Icon", "props": [:]],
                                 ["op": "append", "parent": 1, "child": 2]]),
         ("wrong type", [["op": "create", "id": 1, "type": "Toggle", "props": ["value": "yes"]]]),
+        ("too many pages visible", [["op": "create", "id": 1, "type": "Pager", "props": ["pagesVisible": 7]]]),
         ("bad callback", [["op": "create", "id": 1, "type": "Button", "props": ["onPress": ["$cb": "x"]]]]),
         ("text outside Text", [["op": "create", "id": 1, "type": "VStack", "props": [:]],
                                ["op": "create", "id": 2, "type": "#text", "props": ["value": "x"]],
@@ -96,7 +97,7 @@ import Testing
         let s = PrimitiveSchema.bundled
         #expect(s.protocolVersion == 1)
         #expect(Set(s.primitives.keys) == ["VStack", "HStack", "Text", "Icon", "Button", "Toggle", "Spacer", "ZStack", "ScrollView",
-                                           "Pressable", "Swipe", "Slider", "Picker", "DatePicker", "TextField", "Progress", "Path",
+                                           "Pressable", "Swipe", "Pager", "Slider", "Picker", "DatePicker", "TextField", "Progress", "Path",
                                            "Chart", "Image", "RadarMap", "Modal", "ChildCard"])
         #expect(s.limits.watchdogMs == 250)
         #expect(s.limits.maxChartPoints == 2000 && s.limits.maxPathBytes == 8192 && s.limits.maxImageBytes == 2_097_152)

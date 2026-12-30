@@ -119,6 +119,97 @@ struct PluginSwipe<Content: View>: View {
     }
 }
 
+// MARK: - Pager
+
+/// `Pager`: a paging ScrollView over the children. The scroll view owns the drag, the snap and the slide; a drag that
+/// settles on another page reports `onIndexChange`, a changed `index` slides there. As tall as the page(s) on screen.
+struct PluginPager: View {
+    let node: PluginNode
+    let tree: PluginTree
+    let dispatch: PluginDispatch?
+    /// The scroll position in slots; with `loop` slot 0 is a copy of the last page and slot count+1 of the first.
+    @State private var slot: Int?
+    @State private var heights: [Int: CGFloat] = [:]
+
+    init(node: PluginNode, tree: PluginTree, dispatch: PluginDispatch?) {
+        self.node = node
+        self.tree = tree
+        self.dispatch = dispatch
+        _slot = State(initialValue: Self.slot(of: Self.index(node), looping: Self.looping(node)))
+    }
+
+    private static func per(_ n: PluginNode) -> Int { min(max(Int(n.props["pagesVisible"]?.double ?? 1), 1), 6) }
+    private static func looping(_ n: PluginNode) -> Bool { n.props["loop"]?.bool == true && per(n) == 1 && n.children.count > 1 }
+    private static func index(_ n: PluginNode) -> Int {
+        min(max(Int(n.props["index"]?.double ?? 0), 0), max(n.children.count - per(n), 0))
+    }
+    private static func slot(of page: Int, looping: Bool) -> Int { looping ? page + 1 : page }
+
+    private var count: Int { node.children.count }
+    private var per: Int { Self.per(node) }
+    private var looping: Bool { Self.looping(node) }
+    private var index: Int { Self.index(node) }
+    private var vertical: Bool { node.props["axis"]?.string == "vertical" }
+    private var spacing: CGFloat { CGFloat(node.props["spacing"]?.double ?? 0) }
+    private var off: Bool { node.isDisabled || dispatch == nil }
+    private var slots: Range<Int> { 0..<(looping ? count + 2 : count) }
+    private func page(_ s: Int) -> Int { looping ? (s - 1 + count) % count : min(max(s, 0), max(count - per, 0)) }
+
+    var body: some View {
+        let current = page(slot ?? Self.slot(of: index, looping: looping))
+        let onScreen = current..<min(current + per, count)
+        let known = onScreen.compactMap { heights[$0] }
+        let height = !known.isEmpty && known.count == onScreen.count ? known.max() : nil
+        ScrollView(vertical ? .vertical : .horizontal) {
+            if vertical {
+                LazyVStack(spacing: spacing) { pages }.scrollTargetLayout()
+            } else {
+                LazyHStack(alignment: .top, spacing: spacing) { pages }.scrollTargetLayout()
+            }
+        }
+        .scrollIndicators(.hidden)
+        .scrollTargetBehavior(.viewAligned(limitBehavior: .always))
+        .scrollPosition(id: $slot)
+        .scrollDisabled(off || count < 2)
+        .frame(height: height)
+        .animation(.snappy, value: height)
+        .onScrollPhaseChange { _, phase in if phase == .idle { settled() } }
+        .onChange(of: index) { _, i in
+            guard page(slot ?? 0) != i else { return }
+            withAnimation(.snappy) { slot = Self.slot(of: i, looping: looping) }
+        }
+        .onChange(of: count) { slot = Self.slot(of: index, looping: looping) }
+        .accessibilityLabel(node.a11y.map { Text(verbatim: $0) } ?? Text(verbatim: ""))
+        .opacity(node.isDisabled ? 0.5 : 1)
+    }
+
+    private var pages: some View {
+        ForEach(slots, id: \.self) { s in
+            Group {
+                if let c = tree.node(node.children[looping ? (s - 1 + count) % count : s]) { PluginNodeView(node: c, tree: tree) }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .containerRelativeFrame(.horizontal, count: vertical ? 1 : per, span: 1, spacing: spacing, alignment: .topLeading)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { heights[page(s)] = $0 }
+            .id(s)
+        }
+    }
+
+    private func settled() {
+        guard let s = slot else { return }
+        // Landed on a loop copy: continue on the real page without a visible jump.
+        if looping && (s == 0 || s == count + 1) {
+            var t = Transaction()
+            t.disablesAnimations = true
+            withTransaction(t) { slot = Self.slot(of: page(s), looping: true) }
+        }
+        let p = page(s)
+        guard p != index, !off, let cb = node.cb("onIndexChange") else { return }
+        Actions.selection()
+        dispatch?.send(cb, ["index": .number(Double(p))])
+    }
+}
+
 // MARK: - Slider
 
 struct PluginSlider: View {
