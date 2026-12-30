@@ -14,6 +14,14 @@ struct ProfileStory {
         /// Tracking on, but iOS only allows it while the app is open.
         case locationWhenInUse
         case feedback(Feedback)
+        /// Profile → Kiosk mode; `passcode`: one is set on the device (else the unlock toggle is off and greyed).
+        case kiosk(passcode: Bool)
+        /// The kiosk's screen saver at a fixed time; `full`: with the status line and entities.
+        case screensaver(clock: Bool, full: Bool = false)
+        /// Profile → Kiosk mode → Entities, with a few chosen.
+        case kioskEntities
+        /// A dashboard in kiosk mode: the tab bar hidden.
+        case kioskDashboard
     }
 
     enum Feedback {
@@ -38,10 +46,10 @@ struct ProfileStory {
 
     static let stories: [Story] = [
         Story(group: "Profil", title: "Főoldal", config: [:], variants: [Story.Variant(name: "alap", states: me)],
-              kind: .profile(ProfileStory(screen: .main, height: 1290))),
+              kind: .profile(ProfileStory(screen: .main, height: 1350))),
         Story(group: "Profil", title: "Főoldal – kép nélkül", config: [:],
               variants: [Story.Variant(name: "alap", states: ["person.demo": ["s": "home", "a": ["user_id": "mock"]]])],
-              kind: .profile(ProfileStory(screen: .main, height: 1290))),
+              kind: .profile(ProfileStory(screen: .main, height: 1350))),
         Story(group: "Profil", title: "Megjelenés", config: [:], variants: [Story.Variant(name: "alap", states: [:])],
               kind: .profile(ProfileStory(screen: .appearance, height: 400))),
         Story(group: "Profil", title: "Alsó sáv", config: [:], variants: [Story.Variant(name: "alap", states: [:])],
@@ -86,6 +94,22 @@ struct ProfileStory {
         Story(group: "Profil", title: "HA beállítások – betöltés", config: [:],
               variants: [Story.Variant(name: "alap", states: [:])],
               kind: .profile(ProfileStory(screen: .haSettings, height: 400))),
+        Story(group: "Kiosk", title: "Beállítások", config: [:], variants: [Story.Variant(name: "alap", states: [:])],
+              kind: .profile(ProfileStory(screen: .kiosk(passcode: true), height: 1300))),
+        Story(group: "Kiosk", title: "Beállítások – nincs kód", config: [:], variants: [Story.Variant(name: "alap", states: [:])],
+              kind: .profile(ProfileStory(screen: .kiosk(passcode: false), height: 1360))),
+        Story(group: "Kiosk", title: "Képernyővédő – órával", config: [:], variants: [Story.Variant(name: "alap", states: [:])],
+              kind: .profile(ProfileStory(screen: .screensaver(clock: true), height: 600))),
+        Story(group: "Kiosk", title: "Képernyővédő – óra nélkül", config: [:], variants: [Story.Variant(name: "alap", states: [:])],
+              kind: .profile(ProfileStory(screen: .screensaver(clock: false), height: 300))),
+        Story(group: "Kiosk", title: "Képernyővédő – statussor és entitások", config: [:],
+              variants: [Story.Variant(name: "alap", states: kioskStates)], templates: [kioskStatusTemplate: kioskStatusResult],
+              kind: .profile(ProfileStory(screen: .screensaver(clock: true, full: true), height: 844))),
+        Story(group: "Kiosk", title: "Entitások", config: [:], variants: [Story.Variant(name: "alap", states: kioskStates)],
+              kind: .profile(ProfileStory(screen: .kioskEntities, height: 900))),
+        Story(group: "Kiosk", title: "Dashboard tabbár nélkül", config: [:],
+              variants: [Story.Variant(name: "alap", states: kioskStates)],
+              kind: .profile(ProfileStory(screen: .kioskDashboard, height: 700))),
         Story(group: "Betöltés", title: "Betöltés", config: [:], variants: [Story.Variant(name: "alap", states: [:])],
               kind: .loading(height: 500)),
         Story(group: "Kapcsolat", title: "Kapcsolódás", config: [:], variants: [Story.Variant(name: "alap", states: [:])],
@@ -130,6 +154,42 @@ struct ProfileStory {
                                            "entity_picture": "/api/image/serve/demo/512x512"]],
     ]
 
+    static let kioskStates: [String: JSON] = [
+        "light.nappali": ["s": "on", "a": ["friendly_name": "Nappali", "brightness": 180, "supported_color_modes": ["brightness"],
+                                           "color_mode": "brightness"]],
+        "light.konyha": ["s": "off", "a": ["friendly_name": "Konyha"]],
+        "cover.terasz": ["s": "open", "a": ["friendly_name": "Terasz redőny", "current_position": 100]],
+        "lock.bejarat": ["s": "locked", "a": ["friendly_name": "Bejárat"]],
+        "sensor.nappali_homerseklet": ["s": "22.4", "a": ["friendly_name": "Nappali hőmérséklet", "unit_of_measurement": "°C",
+                                                          "device_class": "temperature"]],
+        "sensor.kinti_homerseklet": ["s": "3.1", "a": ["friendly_name": "Kint", "unit_of_measurement": "°C",
+                                                       "device_class": "temperature"]],
+    ]
+
+    static let kioskEntities = ["sensor.kinti_homerseklet", "sensor.nappali_homerseklet", "lock.bejarat", "light.nappali",
+                                "cover.terasz", "light.konyha"]
+    static let kioskStatusTemplate = "{{ states('sensor.kinti_homerseklet') | round(0) | int }} °C kint · 1 lámpa ég · kapuk zárva 🔒"
+    static let kioskStatusResult: JSON = "3 °C kint · 1 lámpa ég · kapuk zárva 🔒"
+
+    static let kioskView: JSON = ["type": "sections", "sections": [
+        ["type": "grid", "cards": [
+            ["type": "heading", "heading": "Otthon"],
+            ["type": "tile", "entity": "light.nappali"],
+            ["type": "tile", "entity": "light.konyha"],
+            ["type": "tile", "entity": "cover.terasz"],
+            ["type": "tile", "entity": "lock.bejarat"],
+            ["type": "tile", "entity": "sensor.nappali_homerseklet"],
+            ["type": "tile", "entity": "sensor.kinti_homerseklet"],
+        ]],
+    ]]
+
+    /// Kiosk mode on, the tab bar locked; brightness and the idle timer left alone.
+    @MainActor static func kioskController(passcode: Bool = true) -> KioskController {
+        let k = KioskController(auth: StoryKioskAuth(available: passcode), device: StoryKioskDevice())
+        k.config = .init(enabled: true)
+        return k
+    }
+
     static let registration = PushRegistration(webhookID: "x", pushToken: nil, service: "mobile_app_istis_iphone_homatic")
 
     static let others = [
@@ -140,10 +200,44 @@ struct ProfileStory {
 
 struct ProfileStoryScreen: View {
     let story: ProfileStory
+    @State private var kiosk = ProfileStory.kioskController()
 
     var body: some View {
+        content.environment(kiosk)
+    }
+
+    @ViewBuilder private var content: some View {
+        switch story.screen {
+        case .screensaver(let clock, let full):
+            // Tue 30 Dec 2025, 21:47 (local).
+            KioskScreensaver(showsClock: clock, statusTemplate: full ? ProfileStory.kioskStatusTemplate : nil,
+                             entities: full ? ProfileStory.kioskEntities : [],
+                             date: Calendar.current.date(from: DateComponents(year: 2025, month: 12, day: 30, hour: 21, minute: 47))) {}
+        case .kioskDashboard:
+            TabView {
+                Tab("Otthon", systemImage: "house") {
+                    NavigationStack {
+                        ScrollView { ViewRenderer(view: ProfileStory.kioskView, width: 390).padding(.horizontal, 12) }
+                            .background(AppBackground())
+                            .toolbar(.hidden, for: .navigationBar)
+                            .kioskTabBar(kiosk)
+                    }
+                }
+                Tab("Profile", systemImage: "person.crop.circle") { Color.clear.kioskTabBar(kiosk) }
+            }
+            .overlay(alignment: .top) { ConnectionIndicator().padding(.top, 52) }
+        default:
+            screens
+        }
+    }
+
+    private var screens: some View {
         NavigationStack {
             switch story.screen {
+            case .kiosk(let passcode):
+                KioskSettingsView(preset: .init(enabled: true, authAvailable: passcode))
+            case .kioskEntities: KioskEntitiesView(preset: Array(ProfileStory.kioskEntities.prefix(4)))
+            case .screensaver, .kioskDashboard: EmptyView()
             case .main:
                 ProfileView(others: ProfileStory.others, onSignOut: {})
                     .scrollContentBackground(.hidden)

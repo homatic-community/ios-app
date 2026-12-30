@@ -32,6 +32,7 @@ struct DashboardScreen: View {
     /// Bottom-bar tab: no title bar (the tab already names it), unless the dashboard has several views.
     var isRoot = false
     @Environment(HAStore.self) private var store
+    @Environment(\.kioskResetEpoch) private var kioskResetEpoch
     @State private var ctx = DashboardContext()
     @State private var config: JSON?
     @State private var error: String?
@@ -152,11 +153,24 @@ struct DashboardScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(hidesBar ? .hidden : .automatic, for: .navigationBar)
         .task(id: "\(store.epoch)|\(dashboard.id)|\(store.configVersions[dashboard.urlPath ?? "lovelace", default: 0])") { await load() }
+        .onChange(of: kioskResetEpoch) { resetForKiosk() }
         .onChange(of: ctx.navigateToPath) { _, path in
             guard let path else { return }
             ctx.navigateToPath = nil
             navigate(path)
         }
+    }
+
+    /// Kiosk idle reset: pop-ups, more-info and confirmations close, the first view comes back.
+    private func resetForKiosk() {
+        ctx.moreInfoEntity = nil
+        ctx.presentedPopup = nil
+        ctx.pendingConfirmation = nil
+        #if DEBUG
+        debugStats = nil
+        #endif
+        viewHistory = []
+        viewIndex = config?["views"]?.array?.firstIndex { $0["subview"]?.bool != true } ?? 0
     }
 
     private var hidesBar: Bool {

@@ -53,6 +53,10 @@ final class MockBackend {
     @ObservationIgnored private var eventHandlers: [Int: (type: String, handler: (JSON) -> Void)] = [:]
     @ObservationIgnored private var templateSubs: [Int: (template: String, entity: String?, handler: (JSON) -> Void)] = [:]
     @ObservationIgnored private var nextID = 1
+    /// `mobile_app/push_notification_channel` subscriptions (kiosk mode).
+    @ObservationIgnored private var pushChannels: [Int: (JSON) -> Void] = [:]
+    /// `confirm_id`s the app confirmed (`mobile_app/push_notification_confirm`).
+    private(set) var pushConfirmations: [String] = []
     @ObservationIgnored private var lastBrightness: [String: JSON] = [:]
 
     init(states: [String: JSON] = [:], dashboards: [String: JSON] = [:], dashboardList: [JSON]? = nil,
@@ -293,6 +297,9 @@ final class MockBackend {
             return ["id": .string(me), "name": "Demo", "is_admin": true, "is_owner": true]
         case "config/device_registry/list": return .array(devices)
         case "config/floor_registry/list": return .array(floors)
+        case "mobile_app/push_notification_confirm":
+            if let id = msg["confirm_id"]?.string { pushConfirmations.append(id) }
+            return .null
         case "homatic_hello/greeting":
             calls.append("homatic_hello/greeting")
             return ["text": "Hello from Homatic", "count": .number(Double(helloCount))]
@@ -353,6 +360,8 @@ final class MockBackend {
             handler(["result": render(t, entity: entity)])
         case "subscribe_events":
             eventHandlers[id] = (msg["event_type"]?.string ?? "*", handler)
+        case "mobile_app/push_notification_channel":
+            pushChannels[id] = handler
         case "weather/subscribe_forecast":
             // Like HA: the current forecast right after subscribing.
             let type = msg["forecast_type"]?.string ?? "daily"
@@ -363,6 +372,7 @@ final class MockBackend {
     }
 
     func unsubscribe(_ id: Int) {
+        pushChannels[id] = nil
         entityHandlers[id] = nil
         templateSubs[id] = nil
         eventHandlers[id] = nil
@@ -370,10 +380,24 @@ final class MockBackend {
 
     /// A reconnect: the server forgets every subscription of the old socket.
     func dropSubscriptions() {
+        pushChannels = [:]
         entityHandlers = [:]
         eventHandlers = [:]
         templateSubs = [:]
     }
+
+    /// `notify.mobile_app_…` as HA sends it down an open local push channel: the message with a confirm id.
+    /// false: no channel is subscribed (HA would fall back to the push relay).
+    @discardableResult
+    func sendPushNotification(_ message: String, data: JSON? = nil, confirmID: String = UUID().uuidString) -> Bool {
+        guard !pushChannels.isEmpty else { return false }
+        var ev: [String: JSON] = ["message": .string(message), "hass_confirm_id": .string(confirmID)]
+        if let data { ev["data"] = data }
+        pushChannels.values.forEach { $0(.object(ev)) }
+        return true
+    }
+
+    var pushChannelCount: Int { pushChannels.count }
 
     /// Live `subscribe_events` subscriptions for `type` (tests: released on unmount, re-made after a reconnect).
     func eventSubscriptionCount(_ type: String) -> Int { eventHandlers.values.filter { $0.type == type }.count }

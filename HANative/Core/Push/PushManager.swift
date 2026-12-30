@@ -6,7 +6,7 @@ import os
 /// Push notifications: permission, the APNs token, and the app's `mobile_app` registration in Home Assistant
 /// (`notify.mobile_app_homatic`). HA posts to the relay (`PushRegistration.pushURL`), which forwards to APNs.
 /// Registering is the user's choice (Profile → Notifications / Location) – it adds a device to Home Assistant. The
-/// same registration carries location (`LocationTracker`), so either one alone keeps it.
+/// same registration carries location (`LocationTracker`) and kiosk mode (`KioskChannel`), so any one of them keeps it.
 @MainActor @Observable
 final class PushManager {
     static let shared = PushManager()
@@ -23,6 +23,8 @@ final class PushManager {
     private var lastToken: Data?
     /// A token update to HA in flight (launch and activation both hand over the token).
     private var updatingToken = false
+    /// `kioskStarted` updated the registration's `app_data` this launch.
+    private var channelAnnounced = false
     private let log = Logger(subsystem: "com.istvanmakary.homatic", category: "push")
 
     private init() {
@@ -106,7 +108,7 @@ final class PushManager {
         guard Self.available else { return }
         Telemetry.signal("Push.disable")
         UIApplication.shared.unregisterForRemoteNotifications()
-        guard LocationTracker.shared.isEnabled, var r = registration else { return forget() }
+        guard LocationTracker.shared.isEnabled || KioskSettings.isEnabled, var r = registration else { return forget() }
         r.pushToken = nil
         r.save()
         registration = r
@@ -123,7 +125,7 @@ final class PushManager {
         registration = nil
     }
 
-    /// The registration location tracking reports to: the existing one, or a new one without a push token.
+    /// The registration location tracking and kiosk mode report to: the existing one, or a new one without a push token.
     func ensureRegistration(userName: String) async throws -> PushRegistration {
         if let registration { return registration }
         let r = try await register(nil, name: PushRegistration.deviceName(user: userName, model: UIDevice.current.model))
@@ -132,9 +134,30 @@ final class PushManager {
         return r
     }
 
-    /// Location tracking turned off: the registration stays only if notifications still use it.
+    /// Location tracking turned off: the registration stays only if notifications or kiosk mode still use it.
     func locationStopped() {
-        if registration?.pushToken == nil { forget() }
+        if registration?.pushToken == nil, !KioskSettings.isEnabled { forget() }
+    }
+
+    /// Kiosk mode on: the registration (made without APNs if there is none), told once per launch that this device
+    /// listens on the local push channel – a registration from before kiosk mode doesn't say so yet.
+    func kioskStarted(userName: String) async throws -> PushRegistration {
+        let r = try await ensureRegistration(userName: userName)
+        if !channelAnnounced {
+            do {
+                try await updateRegistration(r.webhookID, token: r.pushToken)
+                channelAnnounced = true
+            } catch HAQuickClient.Failure.http(410, _) {
+                registrationGone()
+                return try await ensureRegistration(userName: userName)
+            }
+        }
+        return r
+    }
+
+    /// Kiosk mode off: like `locationStopped`.
+    func kioskStopped() {
+        if registration?.pushToken == nil, !LocationTracker.shared.isEnabled { forget() }
     }
 
     func sendTest() async {
@@ -239,14 +262,24 @@ final class PushManager {
                                      .object(["type": .string("update_registration"), "data": .object(deviceInfo(token))]))
     }
 
-    /// No token: no `app_data`, so HA has nowhere to push.
     private func deviceInfo(_ token: String?) -> [String: JSON] {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
         return ["app_version": .string(version),
                 "manufacturer": .string("Apple"),
                 "model": .string(UIDevice.current.model),
                 "os_version": .string(UIDevice.current.systemVersion),
-                "app_data": .object(token.map { ["push_url": .string(PushRegistration.pushURL), "push_token": .string($0)] } ?? [:])]
+                "app_data": Self.appData(token: token)]
+    }
+
+    /// Always the local push channel (kiosk mode: `notify` reaches the open app without APNs); with a token also the
+    /// relay, which HA uses whenever the channel isn't up.
+    nonisolated static func appData(token: String?) -> JSON {
+        var d: [String: JSON] = ["push_websocket_channel": true]
+        if let token {
+            d["push_url"] = .string(PushRegistration.pushURL)
+            d["push_token"] = .string(token)
+        }
+        return .object(d)
     }
 
     /// A notification button: the same event the Companion app fires, so existing automations react to it.
@@ -282,9 +315,10 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         MainActor.assumeIsolated { PushManager.shared.didFail(error) }
     }
 
+    /// Kiosk mode: no banner or sound on the wall, only Notification Center.
     func userNotificationCenter(_: UNUserNotificationCenter, willPresent _: UNNotification)
         async -> UNNotificationPresentationOptions {
-        [.banner, .list, .sound]
+        KioskSettings.isEnabled ? [.list] : [.banner, .list, .sound]
     }
 
     @MainActor

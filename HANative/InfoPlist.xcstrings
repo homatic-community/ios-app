@@ -27,6 +27,24 @@
       },
       "shouldTranslate" : false
     },
+    "NSFaceIDUsageDescription" : {
+      "comment" : "Privacy - Face ID Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Kiosk mode: Face ID unlocks the hidden tab bar and settings on a wall-mounted device."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiosk mód: a Face ID oldja fel a rejtett tabbárt és a beállításokat a falra szerelt eszközön."
+          }
+        }
+      }
+    },
     "NSLocalNetworkUsageDescription" : {
       "comment" : "Privacy - Local Network Usage Description",
       "extractionState" : "extracted_with_value",

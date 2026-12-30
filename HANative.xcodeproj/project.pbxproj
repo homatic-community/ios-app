@@ -429,6 +429,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Homatic;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "To reach the Home Assistant server on the local network.";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "Kiosk mode: Face ID unlocks the hidden tab bar and settings on a wall-mounted device.";
 				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "If you turn on Location in Homatic: your location goes to your own Home Assistant, also in the background, so zones and people know when you arrive or leave.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "For the Wi-Fi name, so the app knows you are at home and can use the local address – and, if you turn it on, to send your location to Home Assistant.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -461,6 +462,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Homatic;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "To reach the Home Assistant server on the local network.";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "Kiosk mode: Face ID unlocks the hidden tab bar and settings on a wall-mounted device.";
 				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "If you turn on Location in Homatic: your location goes to your own Home Assistant, also in the background, so zones and people know when you arrive or leave.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "For the Wi-Fi name, so the app knows you are at home and can use the local address – and, if you turn it on, to send your location to Home Assistant.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;

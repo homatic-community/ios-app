@@ -183,6 +183,19 @@ struct RootView: View {
     @AppStorage(DashboardOrder.key) private var dashboardOrder = ""
     @AppStorage(TabBarSettings.minimizeKey) private var minimizeTabBar = true
     @Environment(\.scenePhase) private var scenePhase
+    @State private var kiosk = KioskController()
+    @State private var kioskLink = KioskLink()
+    @AppStorage(KioskSettings.enabledKey) private var kioskEnabled = false
+    @AppStorage(KioskSettings.dashboardKey) private var kioskDashboardID = ""
+    @AppStorage(KioskSettings.idleReturnKey) private var kioskIdleReturn = KioskSettings.defaultIdleReturn
+    @AppStorage(KioskSettings.dimAfterKey) private var kioskDimAfter = KioskSettings.defaultDimAfter
+    @AppStorage(KioskSettings.dimBrightnessKey) private var kioskDimBrightness = KioskSettings.defaultDimBrightness
+    @AppStorage(KioskSettings.keepAwakeKey) private var kioskKeepAwake = KioskSettings.KeepAwake.always.rawValue
+    @AppStorage(KioskSettings.requireAuthKey) private var kioskRequireAuth = true
+    @AppStorage(KioskSettings.clockKey) private var kioskClock = true
+    @AppStorage(KioskSettings.statusLineKey) private var kioskStatusLine = true
+    @AppStorage(KioskSettings.entitiesKey) private var kioskEntities = ""
+    @AppStorage(KioskSettings.hideStatusBarKey) private var kioskHideStatusBar = true
 
     /// Bottom bar: up to 4 sidebar dashboards + Profil (max 5 items).
     static let maxDashboardTabs = 4
@@ -197,7 +210,22 @@ struct RootView: View {
 
     /// The app's own order (Profil → Dashboardok sorrendje), else the HA sidebar order.
     private var orderedDashboards: [DashboardInfo] { DashboardOrder.apply(store.dashboards, raw: dashboardOrder) }
-    private var tabDashboards: [DashboardInfo] { DashboardOrder.tabs(orderedDashboards) }
+    private var tabDashboards: [DashboardInfo] { KioskSettings.tabs(DashboardOrder.tabs(orderedDashboards), kiosk: kioskDashboard) }
+    /// Kiosk mode's start dashboard (nil: kiosk mode off).
+    private var kioskDashboard: DashboardInfo? {
+        guard kioskEnabled else { return nil }
+        return KioskSettings.dashboard(saved: kioskDashboardID, tabs: DashboardOrder.tabs(orderedDashboards), all: orderedDashboards)
+    }
+
+    private var kioskConfig: KioskController.Config {
+        var unit: TimeInterval = 60
+        #if DEBUG
+        // Simulator checks: the minutes in the settings count as seconds.
+        if ProcessInfo.processInfo.environment["HA_KIOSK_SECONDS"] != nil { unit = 1 }
+        #endif
+        return .make(enabled: kioskEnabled, idleReturn: kioskIdleReturn, dimAfter: kioskDimAfter,
+                     dimBrightness: kioskDimBrightness, keepAwake: kioskKeepAwake, requireAuth: kioskRequireAuth, unit: unit)
+    }
     private var otherDashboards: [DashboardInfo] {
         let ids = Set(tabDashboards.map(\.id))
         return orderedDashboards.filter { !ids.contains($0.id) }
@@ -248,6 +276,7 @@ struct RootView: View {
                                         DashboardScreen(dashboard: d, onOpenDashboard: open, isRoot: true)
                                     }
                                 }
+                                .kioskTabBar(kiosk)
                             }
                         }
                     }
@@ -256,12 +285,16 @@ struct RootView: View {
                             ProfileView(others: otherDashboards, onSignOut: signOut)
                                 .scrollContentBackground(.hidden)
                                 .background(AppBackground())
+                                .kioskTabBar(kiosk)
                                 .navigationDestination(for: DashboardInfo.self) { d in
-                                    if d.kind == .music {
-                                        MusicScreen()
-                                    } else {
-                                        DashboardScreen(dashboard: d, onOpenDashboard: open)
+                                    Group {
+                                        if d.kind == .music {
+                                            MusicScreen()
+                                        } else {
+                                            DashboardScreen(dashboard: d, onOpenDashboard: open)
+                                        }
                                     }
+                                    .kioskTabBar(kiosk)
                                 }
                         }
                     } label: {
@@ -277,6 +310,7 @@ struct RootView: View {
                     }
                 }
                 .themedTabBar(minimize: minimizeTabBar)
+                .background(KioskTouchLayer(controller: kiosk, enabled: kioskEnabled))
                 .task(id: store.avatarKey) { await store.refreshAvatar() }
                 // Under the navigation bar, the same one on every tab and pushed screen.
                 .overlay(alignment: .top) { ConnectionIndicator().padding(.top, 52) }
@@ -312,7 +346,32 @@ struct RootView: View {
             }
         }
         .environment(store)
+        .environment(kiosk)
+        .environment(\.kioskResetEpoch, kiosk.resetEpoch)
         .errorToast(store)
+        .overlay {
+            if kiosk.dimmed {
+                KioskScreensaverLive(dashboard: kioskDashboard, showsClock: kioskClock, showsStatus: kioskStatusLine,
+                                     entities: KioskSettings.entities(kioskEntities)) { kiosk.activity() }
+                    .environment(store)
+                    .transition(.opacity)
+            }
+        }
+        .animation(.easeInOut(duration: 0.6), value: kiosk.dimmed)
+        .statusBarHidden(kioskEnabled && kioskHideStatusBar)
+        .persistentSystemOverlays(kioskEnabled ? .hidden : .automatic)
+        .onChange(of: kioskConfig, initial: true) { _, c in kiosk.config = c }
+        .task(id: kioskEnabled) { if kioskEnabled { await kiosk.run() } }
+        .task(id: "\(kioskEnabled)|\(store.epoch)") {
+            if kioskEnabled { await kioskLink.connected(store, kiosk) } else { kioskLink.stop(kiosk) }
+        }
+        .onChange(of: kiosk.resetEpoch) { resetToKiosk() }
+        .onChange(of: kiosk.pendingOpen) { _, o in
+            guard let o else { return }
+            kiosk.pendingOpen = nil
+            if let id = o.dashboard, let d = store.dashboards.first(where: { $0.id == id || $0.urlPath == id }) { open(d) }
+            if let e = o.entityID { linkedEntity = e }
+        }
         .onAppear {
             store.start()
             #if DEBUG
@@ -326,6 +385,7 @@ struct RootView: View {
             #if DEBUG
             if let d = ProcessInfo.processInfo.environment["HA_DASHBOARD"] { wanted = d }
             #endif
+            if let k = kioskDashboard { tab = k.id; return }
             if let d = list.first(where: { $0.id == wanted }) { open(d) } else { tab = tabDashboards.first?.id ?? Self.profileTab }
         }
         .onChange(of: tab) { _, t in if t != Self.profileTab { lastDashboard = t } }
@@ -352,18 +412,29 @@ struct RootView: View {
                 .environment(store)
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { store.connection.appBecameActive() }
+            if phase == .active { store.connection.appBecameActive(); kiosk.foregrounded() }
+            if phase == .background { kiosk.backgrounded() }
         }
     }
 
     /// A few seconds after coming to the foreground, if it's due and nothing else is up.
     private func offerFeedback() async {
-        guard scenePhase == .active, feedbackBanner == nil else { return }
+        guard scenePhase == .active, feedbackBanner == nil, !kioskEnabled else { return }
         try? await Task.sleep(nanoseconds: 3_000_000_000)
         guard !Task.isCancelled, linkedEntity == nil, feedbackSheet == nil, let t = FeedbackSchedule.due() else { return }
         FeedbackSchedule.shown()
         Telemetry.signal("Feedback.shown", ["trigger": t.rawValue])
         feedbackBanner = t
+    }
+
+    /// Kiosk idle reset: everything open closes, the start dashboard comes back (its own sheets: `kioskResetEpoch`).
+    private func resetToKiosk() {
+        linkedEntity = nil
+        feedbackSheet = nil
+        feedbackBanner = nil
+        showServerSettings = false
+        profilePath = []
+        if let k = kioskDashboard { tab = k.id }
     }
 
     /// Tab dashboards switch tab; the rest open under Profil.
@@ -410,6 +481,8 @@ struct ProfileView: View {
     let others: [DashboardInfo]
     let onSignOut: () -> Void
     @Environment(HAStore.self) private var store
+    @Environment(KioskController.self) private var kiosk
+    @AppStorage(KioskSettings.enabledKey) private var kioskEnabled = false
     @AppStorage(Appearance.key) private var appearance = Appearance.dark.rawValue
     @AppStorage(AppLanguage.key) private var language = AppLanguage.system.rawValue
 
@@ -424,6 +497,13 @@ struct ProfileView: View {
                     }
                 }
                 .padding(.vertical, 2)
+            }
+            if kioskEnabled, kiosk.chromeVisible {
+                Section {
+                    Button { kiosk.hideChrome() } label: {
+                        Label("Back to kiosk mode", systemImage: "rectangle.inset.filled")
+                    }
+                }
             }
             if !others.isEmpty {
                 Section("More dashboards") {
@@ -485,6 +565,13 @@ struct ProfileView: View {
                 }
                 NavigationLink { DashboardOrderView() } label: {
                     Label("Tab bar", systemImage: "dock.rectangle")
+                }
+                NavigationLink { KioskSettingsView() } label: {
+                    LabeledContent {
+                        Text(kioskEnabled ? "On" : "Off")
+                    } label: {
+                        Label("Kiosk mode", systemImage: "rectangle.inset.filled")
+                    }
                 }
                 NavigationLink { CommunityExtensionsView() } label: {
                     LabeledContent {

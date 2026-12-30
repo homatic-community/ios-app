@@ -84,7 +84,7 @@ struct Story: Identifiable {
             m.musicAssistant = MusicMock.api
             if music.queue { m.musicAssistant?.queue = MusicMock.queue(favorite: music.favorite) }
         case .profile:
-            m = MockBackend(states: v.states)
+            m = MockBackend(states: v.states, templates: templates)
         case .siri, .loading, .onboarding, .connection:
             m = MockBackend()
         }

@@ -8641,6 +8641,336 @@
           }
         }
       }
+    },
+    "%lld min" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld perc"
+          }
+        }
+      }
+    },
+    "After this long without a touch, open pop-ups close and the start dashboard comes back." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ennyi idő érintés nélkül a nyitott ablakok bezárulnak, és visszajön a kezdő dashboard."
+          }
+        }
+      }
+    },
+    "Back to kiosk mode" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vissza kiosk módba"
+          }
+        }
+      }
+    },
+    "Back to start" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visszaállás"
+          }
+        }
+      }
+    },
+    "Brightness" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fényerő"
+          }
+        }
+      }
+    },
+    "Change kiosk mode" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A kiosk mód módosítása"
+          }
+        }
+      }
+    },
+    "Dim after" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sötétítés"
+          }
+        }
+      }
+    },
+    "First tab" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Első fül"
+          }
+        }
+      }
+    },
+    "Hide the status bar" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Státuszsáv elrejtése"
+          }
+        }
+      }
+    },
+    "Keep the screen on" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ébren tartás"
+          }
+        }
+      }
+    },
+    "Kiosk mode" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiosk mód"
+          }
+        }
+      }
+    },
+    "Only while charging" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Csak töltés közben"
+          }
+        }
+      }
+    },
+    "Screen saver" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Képernyővédő"
+          }
+        }
+      }
+    },
+    "Set a passcode on this device first (Settings → Face ID & Passcode), otherwise anyone can leave kiosk mode." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Előbb állíts be kódot ezen az eszközön (Beállítások → Face ID és jelkód), különben bárki kiléphet a kiosk módból."
+          }
+        }
+      }
+    },
+    "Show the clock" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Óra megjelenítése"
+          }
+        }
+      }
+    },
+    "Show the tab bar" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tabbár megjelenítése"
+          }
+        }
+      }
+    },
+    "Shows one dashboard without the tab bar, keeps the screen on, goes back to the start and dims when nobody touches it. Tap with two fingers to bring the tab bar back." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Egyetlen dashboardot mutat tabbár nélkül, ébren tartja a képernyőt, és ha senki nem nyúl hozzá, visszaáll a kezdőképre, majd elsötétedik. Kétujjas koppintással jön vissza a tabbár."
+          }
+        }
+      }
+    },
+    "Start dashboard" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kezdő dashboard"
+          }
+        }
+      }
+    },
+    "The tab bar and these settings come back only after the device unlock. With Face ID, anyone whose face is set up on this device can unlock it." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tabbár és ezek a beállítások csak az eszköz feloldása után jönnek elő. Face ID-nál bárki feloldhatja, akinek az arca be van állítva ezen az eszközön."
+          }
+        }
+      }
+    },
+    "To stop the home gesture from leaving the app too, turn on Guided Access (Settings → Accessibility → Guided Access) and triple-click the side button in Homatic. The app can't enforce that by itself." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hogy a kezdőképernyő-gesztussal se lehessen kilépni, kapcsold be az Irányított hozzáférést (Beállítások → Kisegítő lehetőségek → Irányított hozzáférés), és a Homaticban nyomd meg háromszor az oldalsó gombot. Ezt az app magától nem tudja kikényszeríteni."
+          }
+        }
+      }
+    },
+    "Unlock with Face ID or passcode" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feloldás Face ID-val vagy kóddal"
+          }
+        }
+      }
+    },
+    "Unlock with Touch ID or passcode" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feloldás Touch ID-val vagy kóddal"
+          }
+        }
+      }
+    },
+    "Unlock with the passcode" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feloldás kóddal"
+          }
+        }
+      }
+    },
+    "Wake the screen" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A képernyő felébresztése"
+          }
+        }
+      }
+    },
+    "Dashboard status line" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dashboard statussor"
+          }
+        }
+      }
+    },
+    "The status line is the start dashboard's header text (a markdown card at the top of its first view), with its templates live." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A statussor a kezdő dashboard fejlécszövege (az első view tetején lévő markdown kártya), élő template-ekkel."
+          }
+        }
+      }
+    },
+    "None yet – add some below." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Még nincs – adj hozzá lent."
+          }
+        }
+      }
+    },
+    "On the screen saver" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A képernyővédőn"
+          }
+        }
+      }
+    },
+    "Up to %lld. Drag to reorder, swipe to remove." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legfeljebb %lld. Húzással rendezheted, balra húzással törölheted."
+          }
+        }
+      }
+    },
+    "Search entities" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entitások keresése"
+          }
+        }
+      }
+    },
+    "On the start dashboard" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A kezdő dashboardon"
+          }
+        }
+      }
+    },
+    "Search to find any other entity." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bármely más entitást kereséssel találsz meg."
+          }
+        }
+      }
+    },
+    "Start screen saver" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Képernyővédő indítása"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
