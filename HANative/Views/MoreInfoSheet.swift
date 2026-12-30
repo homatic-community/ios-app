@@ -5,7 +5,10 @@ struct MoreInfoSheet: View {
     let entityID: String
     /// The card's `icon`, if any.
     var icon: String?
+    /// A camera opens as just the picture, edge to edge (an iPad held sideways: presented full screen).
+    var fullScreen = false
     @Environment(HAStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
     @State private var logbook = LogbookModel()
     @State private var forecast = ForecastModel()
     @State private var forecastType: String?
@@ -14,12 +17,21 @@ struct MoreInfoSheet: View {
 
     var body: some View {
         let e = store.entity(entityID)
-        if e.domain == "camera" && verticalSizeClass == .compact {
-            // Phone turned sideways: just the picture, edge to edge.
-            Color.black
-                .overlay { CameraFeed(entityID: e.id, contain: true, live: true) }
-                .ignoresSafeArea()
-                .statusBarHidden()
+        if e.domain == "camera" && (fullScreen || verticalSizeClass == .compact) {
+            // Phone turned sideways / iPad held sideways: just the picture, edge to edge, and a close button.
+            // The button inside the safe area, the picture under it edge to edge.
+            ZStack(alignment: .topTrailing) {
+                Color.black
+                    .overlay { CameraFeed(entityID: e.id, contain: true, live: true) }
+                    .ignoresSafeArea()
+                Button { dismiss() } label: {
+                    Image(systemName: "xmark").font(.title3.weight(.semibold)).foregroundStyle(.white)
+                        .frame(width: 44, height: 44).background(.black.opacity(0.45), in: Circle())
+                }
+                .accessibilityLabel("Close")
+                .padding(16)
+            }
+            .statusBarHidden()
                 .persistentSystemOverlays(.hidden)
         } else {
             details(e)

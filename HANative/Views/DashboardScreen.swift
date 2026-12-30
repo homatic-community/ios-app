@@ -50,6 +50,19 @@ struct DashboardScreen: View {
         return ctx.presentedPopup != nil || ctx.moreInfoEntity != nil
     }
 
+    /// More-info as a sheet, or – a camera on an iPad held sideways (`cameraFullScreen`) – full screen.
+    private func moreInfoBinding(fullScreen: Bool, size: CGSize) -> Binding<IdentifiedString?> {
+        Binding(get: {
+            ctx.moreInfoEntity.flatMap { id in
+                Self.cameraFullScreen(id, size: size, idiom: UIDevice.current.userInterfaceIdiom) == fullScreen ? IdentifiedString(id: id) : nil
+            }
+        }, set: { ctx.moreInfoEntity = $0?.id })
+    }
+
+    static func cameraFullScreen(_ entityID: String, size: CGSize, idiom: UIUserInterfaceIdiom) -> Bool {
+        idiom == .pad && entityID.hasPrefix("camera.") && size.width > size.height
+    }
+
     private static var moreInfoDetents: Set<PresentationDetent> {
         #if DEBUG
         // Debug launch straight into a sheet (screenshots): open it full height.
@@ -107,12 +120,16 @@ struct DashboardScreen: View {
                 }
             }
             #endif
-            .sheet(item: Binding(get: { ctx.moreInfoEntity.map(IdentifiedString.init) }, set: { ctx.moreInfoEntity = $0?.id })) { item in
+            .sheet(item: moreInfoBinding(fullScreen: false, size: geo.size)) { item in
                 MoreInfoSheet(entityID: item.id, icon: ctx.moreInfoIcon)
                     .onAppear { Telemetry.signal("Feature.moreInfo", ["domain": String(item.id.prefix { $0 != "." })]) }
                     .environment(\.screenWidth, geo.size.width)
                     .presentationDetents(Self.moreInfoDetents)
                     .presentationDragIndicator(.visible)
+            }
+            .fullScreenCover(item: moreInfoBinding(fullScreen: true, size: geo.size)) { item in
+                MoreInfoSheet(entityID: item.id, fullScreen: true)
+                    .onAppear { Telemetry.signal("Feature.moreInfo", ["domain": "camera", "fullScreen": "true"]) }
             }
             .sheet(item: Binding(get: { ctx.presentedPopup.map(IdentifiedString.init) }, set: { ctx.presentedPopup = $0?.id })) { item in
                 PopupSheet(hash: item.id)

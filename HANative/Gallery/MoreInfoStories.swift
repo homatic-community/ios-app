@@ -28,9 +28,9 @@ enum MoreInfoStories {
     static let camera: [Story] = [
         story("Kamera", "camera.bejarat", [("álló", Stories.camera),
                                             ("nem elérhető", st("unavailable", ["friendly_name": "Bejárat kamera"]))]),
-        story("Kamera – elfordítva", "camera.bejarat", [("alap", Stories.camera)], height: 760, landscape: true),
+        story("Kamera – elfordítva", "camera.bejarat", [("alap", Stories.camera)], height: 680, landscape: true),
         live(story("Kamera – élő", "camera.bejarat", [("alap", Stories.camera)])),
-        live(story("Kamera – élő, elfordítva", "camera.bejarat", [("alap", Stories.camera)], height: 760, landscape: true)),
+        live(story("Kamera – élő, elfordítva", "camera.bejarat", [("alap", Stories.camera)], height: 680, landscape: true)),
     ]
 
     /// The camera streams (the shared `CameraStreams` feed reaches the sheet).
