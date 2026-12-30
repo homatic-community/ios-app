@@ -13,6 +13,8 @@ struct PluginManifest: Equatable {
     let cardTypes: [String]
     let rowTypes: [String]
     let featureTypes: [String]
+    /// `cardChrome: "none"` (SDK 0.2.6): no card background around the plugin (container cards).
+    let bare: Bool
     let sdk: String
     /// Kept as JSON: compared exactly against the signed index entry, and flattened for consent.
     let permissions: JSON
@@ -36,6 +38,7 @@ struct PluginManifest: Equatable {
         guard !cardTypes.isEmpty else { throw PluginError.invalid("manifest cardTypes") }
         rowTypes = (j["rowTypes"]?.array ?? []).compactMap(\.string).filter { $0.hasPrefix("custom:") }
         featureTypes = (j["featureTypes"]?.array ?? []).compactMap(\.string).filter { $0.hasPrefix("custom:") }
+        bare = j["cardChrome"]?.string == "none"
         sdk = try s("sdk", 40)
         permissions = j["permissions"] ?? [:]
     }

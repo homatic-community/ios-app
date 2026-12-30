@@ -9,7 +9,7 @@ import UIKit
 @MainActor
 final class PluginHost {
     /// The runtime prelude's version (homatic-sdk); manifests' `sdk` ranges are checked against it.
-    static let runtimeVersion = SemVer("0.2.5")!
+    static let runtimeVersion = SemVer("0.2.6")!
 
     /// What a card type resolves to on this server.
     enum CardStatus: Equatable {
@@ -253,6 +253,7 @@ final class PluginHost {
         do {
             let r = try await PluginInstaller.install(entry, channel: registry.channel, transport: registry.transport, into: bundlesDirectory)
             var p = InstalledPlugin(entry: entry, bundleSHA256: r.bundleSHA256, channel: registry.channel)
+            p.bare = r.manifest.bare
             if silent, let old = installed[entry.id] {
                 // silent update: consent stays what it was
                 p.granted = old.granted

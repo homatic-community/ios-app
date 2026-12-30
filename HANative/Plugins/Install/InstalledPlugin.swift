@@ -16,6 +16,8 @@ struct InstalledPlugin: Equatable, Identifiable {
     var cardTypes: [String]
     var rowTypes: [String] = []
     var featureTypes: [String] = []
+    /// The manifest's `cardChrome: "none"`: the app draws no card around it (from the verified artifact).
+    var bare = false
     /// Exactly the permissions shown at consent (= signed index entry = manifest in the artifact).
     var granted: JSON
     /// Integration profile → its version at consent; a newer app profile version asks again.
@@ -75,6 +77,7 @@ struct InstalledPlugin: Equatable, Identifiable {
         cardTypes = m.cardTypes
         rowTypes = m.rowTypes
         featureTypes = m.featureTypes
+        bare = m.bare
         granted = m.permissions
         profileVersions = Dictionary(uniqueKeysWithValues: m.integrations.compactMap { n in IntegrationProfiles.profile(n).map { (n, $0.version) } })
         self.bundleSHA256 = bundleSHA256
@@ -95,6 +98,7 @@ struct InstalledPlugin: Equatable, Identifiable {
             "installedAt": .number(installedAt.timeIntervalSince1970.rounded()),
         ]
         if let catalog { o["catalog"] = .string(catalog) }
+        if bare { o["cardChrome"] = "none" }
         if let revokedReason { o["revokedReason"] = .string(revokedReason) }
         return .object(o)
     }
@@ -113,6 +117,7 @@ struct InstalledPlugin: Equatable, Identifiable {
         cardTypes = (j["cardTypes"]?.array ?? []).compactMap(\.string)
         rowTypes = (j["rowTypes"]?.array ?? []).compactMap(\.string)
         featureTypes = (j["featureTypes"]?.array ?? []).compactMap(\.string)
+        bare = j["cardChrome"]?.string == "none"
         granted = j["granted"] ?? [:]
         profileVersions = (j["profileVersions"]?.object ?? [:]).compactMapValues(\.int)
         bundleSHA256 = sha

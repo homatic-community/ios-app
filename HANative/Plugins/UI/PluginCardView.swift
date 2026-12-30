@@ -17,11 +17,11 @@ struct PluginCardView: View {
     var body: some View {
         Group {
             if let root = handle.root {
-                PluginRootView(root: root, name: plugin.name, chrome: placement == .card)
+                PluginRootView(root: root, name: plugin.name, chrome: placement == .card && !plugin.bare)
             } else if let reason = handle.failure {
                 PluginErrorCard(name: plugin.name, message: reason)
             } else {
-                if placement == .card { Color.clear.frame(height: 72).card() } else { Color.clear.frame(height: 32) }
+                if placement == .card && !plugin.bare { Color.clear.frame(height: 72).card() } else { Color.clear.frame(height: placement == .card ? 72 : 32) }
             }
         }
         .task(id: config) { mount() }

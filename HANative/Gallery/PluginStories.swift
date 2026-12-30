@@ -59,7 +59,8 @@ enum PluginStories {
 
     static func story(_ title: String, _ id: String, config: [String: JSON] = [:], states: [String: JSON] = helloStates,
                       variants: [(String, [String: JSON])]? = nil, perms: JSON = ["entities": ["fromConfig": true]],
-                      configJSON: JSON? = nil, rowTypes: [String] = [], featureTypes: [String] = [], _ body: String) -> Story {
+                      configJSON: JSON? = nil, rowTypes: [String] = [], featureTypes: [String] = [], bare: Bool = false,
+                      _ body: String) -> Story {
         var c = config
         c["type"] = .string("custom:\(id)-card")
         return plugin(title, configJSON ?? .object(c), states: states, variants: variants, PluginStory { _, store in
@@ -68,6 +69,7 @@ enum PluginStories {
                 o["permissions"] = perms
                 if !rowTypes.isEmpty { o["rowTypes"] = .array(rowTypes.map(JSON.string)) }
                 if !featureTypes.isEmpty { o["featureTypes"] = .array(featureTypes.map(JSON.string)) }
+                if bare { o["cardChrome"] = "none" }
                 m = .object(o)
             }
             _ = store.plugins.runForTests(manifest: m, bundle: bundle(body))
@@ -173,6 +175,16 @@ enum PluginStories {
               h(sdk.Text, { style: 'caption' }, 'Körhinta: 2 oldal, 8 pt köz'), pager(b, { pagesVisible: 2, spacing: 8 }),
               h(sdk.Text, { style: 'caption' }, 'Függőleges'), pager(c, { axis: 'vertical' }),
               h(sdk.Text, { style: 'caption' }, 'Körbeér (loop)'), pager(d, { loop: true }));
+            """),
+        story("Lapozó keret nélkül", "story-bare", config: ["cards": [["type": "tile", "entity": "light.nappali"], ["type": "tile", "entity": "sensor.nappali_homerseklet"]]],
+              bare: true, """
+            var i = R.useState(0);
+            return h(sdk.ZStack, { align: 'bottom', fillWidth: true },
+              h(sdk.Pager, { index: i[0], onIndexChange: function (e) { i[1](e.index); }, fillWidth: true },
+                h(sdk.ChildCard, { configPath: 'cards[0]', fillWidth: true }), h(sdk.ChildCard, { configPath: 'cards[1]', fillWidth: true })),
+              h(sdk.HStack, { spacing: 6, padding: 6 }, [0, 1].map(function (k) {
+                return h(sdk.VStack, { key: k, width: 8, height: 8, cornerRadius: 4, background: k === i[0] ? 'accent' : 'secondary', backgroundOpacity: k === i[0] ? 1 : 0.4 });
+              })));
             """),
         story("Kitöltő csúszka", "story-fill", config: ["entity": "input_boolean.tiltas"],
               variants: [("alap", ["input_boolean.tiltas": st("off")]), ("tiltva", ["input_boolean.tiltas": st("on")])], """
