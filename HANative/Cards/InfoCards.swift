@@ -855,8 +855,46 @@ struct LayoutCard: View {
     }
 }
 
-/// custom:button-card: icon, name, state, label; per-state overrides from `state:`. JS templates (`[[[ … ]]]`) are skipped.
+/// custom:button-card: icon, name, state, label and nested `custom_fields` cards; per-state overrides from `state:`;
+/// laid out in columns from `styles.grid` `grid-template-areas`. JS templates (`[[[ … ]]]`) go through
+/// `ButtonCardJS`, only for cards that have them; until they resolve (or with JS off) they're left out.
 struct CustomButtonCard: View {
+    let config: JSON
+    @Environment(HAStore.self) private var store
+    @State private var resolved: ButtonCardJS.Result?
+
+    var body: some View {
+        if ButtonCardJS.hasTemplates(config) {
+            // Observing the entities the templates read: a change re-runs them.
+            let key = (resolved?.deps ?? []).filter { $0.contains(".") }.sorted().map { id in
+                let e = store.entity(id)
+                return "\(e.state)|\(e.lastUpdated.timeIntervalSince1970)"
+            }.joined(separator: ",")
+            ButtonCardContent(config: resolved?.config ?? config)
+                .task(id: key) {
+                    let every = Self.seconds(config["update_timer"]?.string)
+                    repeat {
+                        if let r = await ButtonCardJS.resolve(config, store: store), r != resolved { resolved = r }
+                        guard let every else { return }
+                        try? await Task.sleep(for: .seconds(every))
+                    } while !Task.isCancelled
+                }
+        } else {
+            ButtonCardContent(config: config)
+        }
+    }
+
+    /// `update_timer`: "30s", "500ms", "2m" or plain seconds; at least a second.
+    static func seconds(_ s: String?) -> Double? {
+        guard let s = s?.trimmingCharacters(in: .whitespaces), !s.isEmpty else { return nil }
+        let v: Double? = s.hasSuffix("ms") ? Double(s.dropLast(2)).map { $0 / 1000 }
+            : s.hasSuffix("s") ? Double(s.dropLast()) : s.hasSuffix("m") ? Double(s.dropLast()).map { $0 * 60 } : Double(s)
+        return v.map { max($0, 1) }
+    }
+}
+
+/// One button card from a config without (or with already resolved) templates.
+struct ButtonCardContent: View {
     let config: JSON
     @Environment(HAStore.self) private var store
 
@@ -864,29 +902,120 @@ struct CustomButtonCard: View {
         let id = config["entity"]?.string
         let e = id.map { store.entity($0) }
         let over = e.flatMap(override)
-        let icon = text(over?["icon"]) ?? text(config["icon"])
-        let name = text(over?["name"]) ?? text(config["name"]) ?? e?.name ?? ""
-        let colorName = text(over?["color"]) ?? text(config["color"])
+        let colorName = style("icon", "color") ?? text(over?["color"]) ?? text(config["color"])
         let color = colorName.flatMap { $0 == "auto" ? nil : MiniGraphCard.cssColor($0) } ?? e.flatMap { Format.stateColor($0) }
         let cardTint = config["color_type"]?.string == "card" || config["color_type"]?.string == "label-card"
-        VStack(spacing: 6) {
-            if config["show_icon"]?.bool != false {
-                Image(systemName: Icons.symbol(mdi: icon, entity: e))
-                    .font(.system(size: 30))
-                    .frame(height: 34)
-                    .foregroundStyle(cardTint ? .primary : (color ?? .secondary))
-                    .pendingIndicator()
-            }
-            if config["show_name"]?.bool != false { Text(name).font(Typo.caption).lineLimit(2).multilineTextAlignment(.center) }
-            if config["show_state"]?.bool == true, let e { Text(Format.stateText(e)).font(Typo.caption).foregroundStyle(.secondary) }
-            if config["show_label"]?.bool == true, let l = text(config["label"]) {
-                Text(l).font(Typo.caption).foregroundStyle(.secondary)
+        let tint = cardTint ? color : (e.map(Format.tintsCard) ?? false) ? color : nil
+        let plain = ["none", "transparent"].contains(style("card", "background") ?? style("card", "background-color") ?? "")
+        Group {
+            if let cols = Self.columns(config) {
+                HStack(spacing: 8) {
+                    ForEach(Array(cols.enumerated()), id: \.offset) { _, col in
+                        VStack(alignment: .leading, spacing: 2) {
+                            ForEach(col, id: \.self) { area($0, e: e, over: over, iconColor: cardTint ? .primary : (color ?? .secondary), row: true) }
+                        }
+                        .frame(maxWidth: col == ["i"] ? nil : .infinity, alignment: .leading)
+                    }
+                }
+                .frame(maxWidth: .infinity, minHeight: px(style("card", "height")).map { min($0, 44) }, alignment: .leading)
+            } else {
+                VStack(spacing: 6) {
+                    ForEach(["i", "n", "s", "l"] + fieldNames.sorted(), id: \.self) {
+                        area($0, e: e, over: over, iconColor: cardTint ? .primary : (color ?? .secondary), row: false)
+                    }
+                }
+                .frame(maxWidth: .infinity, minHeight: 60)
             }
         }
-        .frame(maxWidth: .infinity, minHeight: 60)
-        .card(padding: 10, interactive: true, tint: cardTint ? color : (e.map(Format.tintsCard) ?? false) ? color : nil)
+        .frame(width: px(style("card", "width")))
+        .modifier(ButtonCardChrome(plain: plain, tint: tint))
+        .opacity(style("card", "opacity").flatMap(Double.init) ?? 1)
         .lovelaceActions(config, entityID: id, defaultTap: e.map { Actions.isToggleable($0.domain) ? "toggle" : "more-info" } ?? "none")
         .actionPending(id ?? "", store: store)
+    }
+
+    /// One grid area: `i` icon, `n` name, `s` state, `l` label, anything else a custom field.
+    @ViewBuilder private func area(_ key: String, e: EntityModel?, over: JSON?, iconColor: Color, row: Bool) -> some View {
+        switch key {
+        case "i":
+            if config["show_icon"]?.bool != false {
+                Image(systemName: Icons.symbol(mdi: text(over?["icon"]) ?? text(config["icon"]), entity: e))
+                    .font(.system(size: row ? (px(style("icon", "width")).map { $0 * 0.8 } ?? 22) : 30))
+                    .frame(minWidth: row ? 28 : nil)
+                    .frame(height: row ? nil : 34)
+                    .foregroundStyle(iconColor)
+                    .pendingIndicator()
+            }
+        case "n":
+            if config["show_name"]?.bool != false {
+                let name = text(over?["name"]) ?? text(config["name"]) ?? e?.name ?? ""
+                Text(name).font(row ? Typo.tileName : Typo.caption).lineLimit(2).multilineTextAlignment(row ? .leading : .center)
+            }
+        case "s":
+            if config["show_state"]?.bool == true, let e {
+                Text(text(over?["state_display"]) ?? text(config["state_display"]) ?? Format.stateText(e))
+                    .font(Typo.caption).foregroundStyle(.secondary)
+            }
+        case "l":
+            if config["show_label"]?.bool == true, let l = text(over?["label"]) ?? text(config["label"]) {
+                Text(Self.plainText(l)).font(Typo.caption).foregroundStyle(.secondary)
+                    .multilineTextAlignment(row ? .leading : .center)
+            }
+        default:
+            let f = config["custom_fields"]?[key]
+            if let card = f?["card"] {
+                CardView(config: card)
+            } else if let s = text(f) {
+                Text(Self.plainText(s)).font(Typo.caption).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private var fieldNames: [String] { config["custom_fields"]?.object.map { Array($0.keys) } ?? [] }
+
+    /// `styles.grid` `grid-template-areas` → columns of area names top to bottom (a name spanning columns goes in
+    /// the first; neighbouring equal columns merge). nil without areas.
+    static func columns(_ config: JSON) -> [[String]]? {
+        guard let areas = style(config, "grid", "grid-template-areas") else { return nil }
+        let rows = areas.split(separator: "\"", omittingEmptySubsequences: false).enumerated()
+            .filter { $0.offset % 2 == 1 }.map { $0.element.split(separator: " ").map(String.init) }.filter { !$0.isEmpty }
+        let width = rows.map(\.count).max() ?? 0
+        guard width > 0 else { return nil }
+        var cols: [[String]] = []
+        for c in 0..<width {
+            var col: [String] = []
+            for r in rows where c < r.count && r[c] != "." && !col.contains(r[c]) { col.append(r[c]) }
+            if col != cols.last { cols.append(col) }
+        }
+        var seen: Set<String> = []
+        let unique = cols.map { $0.filter { seen.insert($0).inserted } }.filter { !$0.isEmpty }
+        return unique.isEmpty ? nil : unique
+    }
+
+    /// A `styles` value: `styles.<section>` is a list of one-key objects (or one object); the last one wins.
+    static func style(_ config: JSON, _ section: String, _ key: String) -> String? {
+        switch config["styles"]?[section] {
+        case .array(let a)?: return a.compactMap { $0[key]?.string }.last.flatMap { ButtonCardJS.isTemplate($0) ? nil : $0 }
+        case .object(let o)?: return o[key]?.string.flatMap { ButtonCardJS.isTemplate($0) ? nil : $0 }
+        default: return nil
+        }
+    }
+
+    private func style(_ section: String, _ key: String) -> String? { Self.style(config, section, key) }
+
+    private func px(_ s: String?) -> CGFloat? {
+        guard let s, s.hasSuffix("px"), let v = Double(s.dropLast(2)) else { return nil }
+        return CGFloat(v)
+    }
+
+    /// Label / field HTML as plain text: `<br>` breaks lines, other tags go, the common entities decode.
+    static func plainText(_ s: String) -> String {
+        guard s.contains("<") || s.contains("&") else { return s }
+        var t = s.replacing(/<br\s*\/?>/.ignoresCase(), with: "\n").replacing(/<[^>]+>/, with: "")
+        for (k, v) in [("&lt;", "<"), ("&gt;", ">"), ("&quot;", "\""), ("&#39;", "'"), ("&nbsp;", " "), ("&amp;", "&")] {
+            t = t.replacingOccurrences(of: k, with: v)
+        }
+        return t
     }
 
     /// The first `state:` entry matching the entity (`value` with `operator`, default ==).
@@ -898,8 +1027,18 @@ struct CustomButtonCard: View {
     }
 
     private func text(_ j: JSON?) -> String? {
-        guard let s = j?.string, !s.hasPrefix("[[[") else { return nil }
+        guard let s = j?.string, !ButtonCardJS.isTemplate(s) else { return nil }
         return s
+    }
+}
+
+/// The card background, or none when the card's style turns it off (a button nested in another card).
+private struct ButtonCardChrome: ViewModifier {
+    let plain: Bool
+    let tint: Color?
+
+    func body(content: Content) -> some View {
+        if plain { content.contentShape(Rectangle()) } else { content.card(padding: 10, interactive: true, tint: tint) }
     }
 }
 

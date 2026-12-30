@@ -111,7 +111,7 @@ enum Icons {
         "solar-power": "sun.max", "solar-panel": "sun.max", "battery": "battery.100", "battery-alert": "battery.25",
         "battery-low": "battery.25", "car-battery": "minus.plus.batteryblock", "transmission-tower": "bolt.horizontal",
         "weather-partly-cloudy": "cloud.sun", "weather-sunny": "sun.max", "weather-night": "moon", "weather-rainy": "cloud.rain",
-        "cellphone": "iphone", "cellphone-marker": "iphone.radiowaves.left.and.right", "account": "person", "account-group": "person.2",
+        "cellphone": "iphone", "cellphone-marker": "iphone.radiowaves.left.and.right", "account": "person", "account-group": "person.2", "face-man": "person.fill", "face-woman": "person.fill",
         "calendar-clock": "calendar.badge.clock", "clock": "clock", "timer": "timer", "timer-outline": "timer",
         "chart-line": "chart.xyaxis.line", "chart-bell-curve": "chart.xyaxis.line", "gauge": "gauge.with.dots.needle.50percent",
         "cog": "gearshape", "tune": "slider.horizontal.3", "tune-variant": "slider.horizontal.3", "alert": "exclamationmark.triangle",
@@ -194,7 +194,7 @@ enum Icons {
         ("gate", "door.sliding.left.hand.closed"), ("garage", "door.garage.closed"), ("clock", "clock"), ("lock", "lock"), ("camera", "camera"),
         ("speaker", "hifispeaker"), ("tv", "tv"), ("music", "music.note"), ("solar", "sun.max"), ("power", "bolt"), ("battery", "battery.75"),
         ("weather", "cloud.sun"), ("home", "house"), ("calendar", "calendar"), ("clock", "clock"),
-        ("chart", "chart.xyaxis.line"), ("account", "person"), ("cellphone", "iphone"), ("alert", "exclamationmark.triangle"),
+        ("chart", "chart.xyaxis.line"), ("account", "person"), ("face", "face.smiling"), ("cellphone", "iphone"), ("alert", "exclamationmark.triangle"),
         ("pump", "drop.triangle"), ("pipe", "spigot"), ("snow", "snowflake"), ("bed", "bed.double"), ("sofa", "sofa"),
     ]
 }

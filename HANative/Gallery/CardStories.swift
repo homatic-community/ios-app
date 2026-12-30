@@ -267,6 +267,47 @@ enum CardStories {
               states: powerStates(grid: "1240", solar: "860")),
     ]
 
+    /// A room row like a real dashboard's: no entity of its own, a nested room button (icon, name, a JS temperature
+    /// field) and a nested graph button holding a mini-graph-card, placed by `grid-template-areas`.
+    static let buttonCardRoom: JSON = [
+        "type": "custom:button-card", "show_icon": false, "show_name": false, "show_state": false,
+        "tap_action": ["action": "none"],
+        "styles": ["card": [["height": "72px"], ["padding": "10px 14px"]],
+                   "grid": [["grid-template-areas": #""room room graph" "room room graph""#]]],
+        "custom_fields": [
+            "room": ["do_not_eval": true, "card": [
+                "type": "custom:button-card", "entity": "climate.nappali", "name": "Nappali", "icon": "mdi:sofa",
+                "show_state": false,
+                "styles": ["card": [["background": "transparent"], ["border": "none"]],
+                           "grid": [["grid-template-areas": #""i n" "i temperature""#]],
+                           "icon": [["color": "[[[ return states['climate.nappali']?.attributes.hvac_action === 'heating' ? '#ff9800' : 'var(--state-icon-color)'; ]]]"]]],
+                "custom_fields": ["temperature": """
+                [[[ const t = states['climate.nappali']?.attributes.current_temperature;
+                    return t == null ? '— °C' : Number(t).toLocaleString('hu-HU', { maximumFractionDigits: 1 }) + ' °C'; ]]]
+                """],
+            ]],
+            "graph": ["card": [
+                "type": "custom:button-card", "show_icon": false, "show_name": false, "show_state": false,
+                "styles": ["card": [["background": "transparent"]]],
+                "custom_fields": ["plot": ["card": [
+                    "type": "custom:mini-graph-card", "entities": ["sensor.nappali_homerseklet"], "height": 60,
+                    "show": ["name": false, "icon": false, "state": false, "legend": false],
+                ]]],
+            ]],
+        ],
+    ]
+
+    static func detectorStates(alarm: Bool, details: String) -> [String: JSON] {
+        ["input_boolean.det_iroda_flag_a": st(alarm ? "on" : "off", ["friendly_name": "Iroda füst"]),
+         "input_text.det_iroda_details": st(details, ["friendly_name": "Iroda részletek"])]
+    }
+
+    static func familyStates(home: Bool) -> [String: JSON] {
+        ["binary_sensor.anna_otthon": st(home ? "on" : "off", ["friendly_name": "Anna otthon"]),
+         "sensor.anna_ikon": st("mdi:face-woman", ["friendly_name": "Anna ikon"]),
+         "sensor.anna_program": st("Úszás", ["friendly_name": "Anna program", "idopont": "17:30"])]
+    }
+
     static let custom: [Story] = [
         Story("Custom kártyák", "button-card", ["type": "custom:button-card", "entity": "light.nappali", "show_state": true,
                                                 "show_label": true, "label": "Nappali"], variants: [
@@ -287,6 +328,44 @@ enum CardStories {
             ]),
               variants: [("nincs füst", ["binary_sensor.iroda_fust": st("off", ["friendly_name": "Iroda", "device_class": "smoke"])]),
                          ("füst", ["binary_sensor.iroda_fust": st("on", ["friendly_name": "Iroda", "device_class": "smoke"])])]),
+        Story("Custom kártyák", "button-card custom_fields szoba", buttonCardRoom,
+              states: Stories.home),
+        Story("Custom kártyák", "button-card JS füstjelző", ButtonCardTemplates.apply(
+            ["type": "custom:button-card", "template": "detector", "name": "Iroda", "variables": ["detector": "iroda"]],
+            templates: ["detector": [
+                "variables": [
+                    "detector": "",
+                    "health": """
+                    [[[ const read = s => states['input_boolean.det_' + variables.detector + '_' + s]?.state;
+                        if (read('flag_a') === 'on') return 'red';
+                        let p; try { p = JSON.parse(states['input_text.det_' + variables.detector + '_details']?.state || ''); }
+                        catch (_) { return 'orange'; }
+                        return p.smoke || p.battery_low ? 'orange' : 'green'; ]]]
+                    """,
+                ],
+                "entity": "[[[ return 'input_boolean.det_' + variables.detector + '_flag_a'; ]]]",
+                "icon": "mdi:smoke-detector-variant", "show_label": true,
+                "label": "[[[ return ({red: 'RIASZTÁS', orange: 'Ellenőrizendő', green: 'Rendben'})[variables.health] || 'Nincs adat'; ]]]",
+                "styles": ["grid": [["grid-template-areas": #""i n" "i l""#]],
+                           "icon": [["color": "[[[ return ({red:'#ef5350',orange:'#ff9800',green:'#43a047'})[variables.health]; ]]]"]]],
+            ]]),
+              variants: [("rendben", detectorStates(alarm: false, details: #"{"smoke":false,"battery_low":false}"#)),
+                         ("ellenőrizendő", detectorStates(alarm: false, details: "nem json")),
+                         ("riasztás", detectorStates(alarm: true, details: #"{"smoke":true}"#))]),
+        Story("Custom kártyák", "button-card JS családtag", [
+            "type": "custom:button-card", "entity": "binary_sensor.anna_otthon", "name": "Anna",
+            "icon": "[[[ const i = states['sensor.anna_ikon']?.state; return i?.startsWith('mdi:') ? i : 'mdi:account'; ]]]",
+            "show_label": true,
+            "label": """
+            [[[ const e = states['sensor.anna_program'];
+                const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+                if (!e || ['unknown','unavailable'].includes(e.state)) return 'Nincs megadott program';
+                return '<b>' + esc(e.attributes.idopont || '') + '</b><br>' + esc(e.state); ]]]
+            """,
+            "styles": ["grid": [["grid-template-areas": #""i n l""#]],
+                       "card": [["opacity": "[[[ return entity?.state === 'on' ? '1' : '0.65'; ]]]"]],
+                       "icon": [["color": "[[[ return entity?.state === 'on' ? '#ab47bc' : '#78909c'; ]]]"]]],
+        ], variants: [("otthon", familyStates(home: true)), ("távol", familyStates(home: false))]),
         Story("Custom kártyák", "button-card JS sablon", ["type": "custom:button-card", "entity": "switch.kavefozo",
                                                           "name": "[[[ return entity.state ]]]"],
               states: ["switch.kavefozo": Stories.sw]),
