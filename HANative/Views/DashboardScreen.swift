@@ -135,6 +135,8 @@ struct DashboardScreen: View {
                 PopupSheet(hash: item.id)
                     .environment(\.screenWidth, geo.size.width)
                     .environment(ctx)
+                    // iPad: a page-wide sheet instead of the narrow form sheet (a camera and its buttons need the room).
+                    .presentationSizing(.page)
                     .presentationDetents([.medium, .large])
                     .presentationDragIndicator(.visible)
             }
@@ -563,9 +565,8 @@ struct PopupSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 8) {
-                    ForEach(Array((popup?["cards"]?.array ?? []).enumerated()), id: \.offset) { _, c in
-                        CardView(config: c)
-                    }
+                    // A section's 12-column grid, like HA: `grid_options.columns` puts cards side by side.
+                    SectionView(section: ["cards": .array(popup?["cards"]?.array ?? [])])
                     if popup == nil {
                         ContentUnavailableView("No such pop-up", systemImage: "questionmark.square.dashed", description: Text(hash))
                     }
