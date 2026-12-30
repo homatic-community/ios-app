@@ -55,6 +55,8 @@ final class MockBackend {
     @ObservationIgnored private var nextID = 1
     /// `mobile_app/push_notification_channel` subscriptions (kiosk mode).
     @ObservationIgnored private var pushChannels: [Int: (JSON) -> Void] = [:]
+    /// The next n channel subscriptions fail, like HA's socket right after a restart, before `mobile_app` is loaded.
+    @ObservationIgnored var rejectPushChannels = 0
     /// `confirm_id`s the app confirmed (`mobile_app/push_notification_confirm`).
     private(set) var pushConfirmations: [String] = []
     @ObservationIgnored private var lastBrightness: [String: JSON] = [:]
@@ -347,7 +349,7 @@ final class MockBackend {
         }
     }
 
-    func subscribe(_ msg: JSON, handler: @escaping (JSON) -> Void) -> Int {
+    func subscribe(_ msg: JSON, handler: @escaping (JSON) -> Void) throws -> Int {
         let id = nextID; nextID += 1
         switch msg["type"]?.string {
         case "subscribe_entities":
@@ -361,6 +363,7 @@ final class MockBackend {
         case "subscribe_events":
             eventHandlers[id] = (msg["event_type"]?.string ?? "*", handler)
         case "mobile_app/push_notification_channel":
+            if rejectPushChannels > 0 { rejectPushChannels -= 1; throw HAError.server("Unknown command.") }
             pushChannels[id] = handler
         case "weather/subscribe_forecast":
             // Like HA: the current forecast right after subscribing.

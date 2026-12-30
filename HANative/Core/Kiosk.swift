@@ -471,10 +471,18 @@ final class KioskChannel {
         ["type": "mobile_app/push_notification_confirm", "webhook_id": .string(webhookID), "confirm_id": .string(confirmID)]
     }
 
+    var isSubscribed: Bool { subscription != nil }
+
     /// A (re)connect: the new socket has no subscriptions (the old id means nothing on it).
     func connected(_ c: HAConnection) async {
         connection = c
         subscription = nil
+        await subscribe()
+    }
+
+    /// Fails while HA is still starting (the socket is up before `mobile_app` is): `KioskLink` tries again.
+    func subscribe() async {
+        guard subscription == nil, let c = connection else { return }
         do {
             subscription = try await c.subscribe(Self.subscribeMessage(webhookID: webhookID)) { [weak self] ev in
                 self?.received(ev)
@@ -569,28 +577,57 @@ final class KioskLink {
     private var mock = false
 
     /// Kiosk on: once per (re)connect (`store.epoch` – bumped after the connect has settled, so exactly once per socket).
+    /// Right after an HA restart the socket is up before `mobile_app` is: the registration, the channel and the webhook
+    /// fail, and nothing else would try again until the next reconnect (commands lost, sensors stale) – so it retries,
+    /// until done or the epoch changes (the caller's task is cancelled).
     func connected(_ store: HAStore, _ kiosk: KioskController) async {
         guard store.epoch > 0 else { return }
-        // A new registration after the old one was deleted in HA (`post` got 410).
-        if channel == nil || webhookID == nil {
-            guard let id = await registration(store) else { return }
-            webhookID = id
-            channel?.stop()
-            channel = KioskChannel(webhookID: id) { [weak kiosk] cmd in kiosk?.handle(cmd) }
-            kiosk.onScreenChange = { [weak self, weak kiosk] awake in
-                guard let self, let kiosk else { return }
-                Task { await self.post(KioskSensors.update([KioskSensors.screen(awake: awake)]
-                                                           + KioskSensors.battery(level: kiosk.batteryLevel, charging: kiosk.isCharging))) }
+        var subscribedOn: KioskChannel? // the channel already (re)connected on this socket
+        var registered = false
+        for delay in [Duration.zero] + Self.retryDelays {
+            if delay > .zero { try? await Task.sleep(for: delay) }
+            guard !Task.isCancelled else { return }
+            guard let channel = await channel(store, kiosk) else { continue }
+            if subscribedOn !== channel {
+                await channel.connected(store.connection) // the new socket has no subscriptions
+                subscribedOn = channel
+            } else {
+                await channel.subscribe()
             }
-            kiosk.onBatteryChange = { [weak self, weak kiosk] in
-                guard let self, let kiosk else { return }
-                Task { await self.post(KioskSensors.update(KioskSensors.battery(level: kiosk.batteryLevel, charging: kiosk.isCharging))) }
-            }
+            if !registered { registered = await registerSensors(kiosk) }
+            if channel.isSubscribed, registered { return }
         }
-        await channel?.connected(store.connection)
+    }
+
+    /// Between the tries after a failed connect (≈ 5 min in all, longer than a slow HA start); tests shorten it.
+    static var retryDelays: [Duration] = [.seconds(5), .seconds(10), .seconds(20)] + Array(repeating: .seconds(30), count: 9)
+
+    /// The channel for the current registration; a new registration after the old one was deleted in HA (`post` got 410).
+    private func channel(_ store: HAStore, _ kiosk: KioskController) async -> KioskChannel? {
+        if let channel, webhookID != nil { return channel }
+        guard let id = await registration(store) else { return nil }
+        webhookID = id
+        channel?.stop()
+        let channel = KioskChannel(webhookID: id) { [weak kiosk] cmd in kiosk?.handle(cmd) }
+        self.channel = channel
+        kiosk.onScreenChange = { [weak self, weak kiosk] awake in
+            guard let self, let kiosk else { return }
+            Task { await self.post(KioskSensors.update([KioskSensors.screen(awake: awake)]
+                                                       + KioskSensors.battery(level: kiosk.batteryLevel, charging: kiosk.isCharging))) }
+        }
+        kiosk.onBatteryChange = { [weak self, weak kiosk] in
+            guard let self, let kiosk else { return }
+            Task { await self.post(KioskSensors.update(KioskSensors.battery(level: kiosk.batteryLevel, charging: kiosk.isCharging))) }
+        }
+        return channel
+    }
+
+    private func registerSensors(_ kiosk: KioskController) async -> Bool {
+        var ok = true
         for sensor in [KioskSensors.screen(awake: !kiosk.dimmed)] + KioskSensors.battery(level: kiosk.batteryLevel, charging: kiosk.isCharging) {
-            await post(KioskSensors.register(sensor))
+            if !(await post(KioskSensors.register(sensor))) { ok = false }
         }
+        return ok
     }
 
     /// Kiosk off: no channel, no reports; the registration goes unless notifications / location use it.
@@ -617,8 +654,10 @@ final class KioskLink {
         }
     }
 
-    private func post(_ body: JSON) async {
-        guard let webhookID, !mock else { return }
+    /// false: worth trying again (HA unreachable or still starting).
+    @discardableResult
+    private func post(_ body: JSON) async -> Bool {
+        guard let webhookID, !mock else { return true }
         do {
             try await HAQuickClient.post("api/webhook/\(webhookID)", body)
         } catch HAQuickClient.Failure.http(410, _) {
@@ -626,6 +665,8 @@ final class KioskLink {
             PushManager.shared.registrationGone()
         } catch {
             log.error("kiosk sensor update failed: \(error.localizedDescription, privacy: .public)")
+            return false
         }
+        return true
     }
 }

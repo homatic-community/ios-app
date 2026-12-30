@@ -307,4 +307,25 @@ private final class FakeClock {
         #expect(mock.pushChannelCount == 0)
         #expect(!mock.sendPushNotification("command_kiosk_wake"))
     }
+
+    /// Right after an HA restart the channel is refused (`mobile_app` not loaded yet): tried again until it is up.
+    @Test func channelRetriedWhileHAStarts() async throws {
+        let saved = KioskLink.retryDelays
+        KioskLink.retryDelays = Array(repeating: .milliseconds(10), count: 5)
+        defer { KioskLink.retryDelays = saved }
+        let mock = MockBackend()
+        let store = HAStore(mock: mock)
+        let link = KioskLink()
+        let (k, _, _, _) = make()
+        k.dim()
+        store.start()
+        for _ in 0..<100 where store.epoch == 0 { try await Task.sleep(for: .milliseconds(20)) }
+        mock.rejectPushChannels = 2
+        await link.connected(store, k)
+        #expect(mock.rejectPushChannels == 0)
+        #expect(mock.pushChannelCount == 1)
+        #expect(mock.sendPushNotification("command_kiosk_wake"))
+        #expect(!k.dimmed)
+        link.stop(k)
+    }
 }

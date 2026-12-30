@@ -533,7 +533,7 @@ final class HAConnection {
     /// Subscribes; returns the subscription id (needed to unsubscribe).
     func subscribe(_ msg: JSON, handler: @escaping (JSON) -> Void) async throws -> Int {
         #if DEBUG
-        if let mock { return mock.subscribe(msg, handler: handler) }
+        if let mock { return try mock.subscribe(msg, handler: handler) }
         #endif
         guard status == .connected else { throw HAError.notConnected }
         let (id, full) = withID(msg)
