@@ -328,4 +328,46 @@ private final class FakeClock {
         #expect(!k.dimmed)
         link.stop(k)
     }
+
+    /// Signed in as another HA user since the registration was made: HA refuses the channel, a new one is made.
+    @Test func channelRefusedToAnotherUserRegistersAnew() async throws {
+        let saved = KioskLink.retryDelays
+        KioskLink.retryDelays = Array(repeating: .milliseconds(10), count: 5)
+        defer { KioskLink.retryDelays = saved }
+        let mock = MockBackend()
+        let store = HAStore(mock: mock)
+        let link = KioskLink()
+        let (k, _, _, _) = make()
+        k.dim()
+        store.start()
+        for _ in 0..<100 where store.epoch == 0 { try await Task.sleep(for: .milliseconds(20)) }
+        mock.pushChannelRejection = .unauthorized("User not linked to this webhook ID")
+        mock.rejectPushChannels = 1
+        await link.connected(store, k)
+        #expect(mock.pushChannelCount == 1)
+        #expect(mock.sendPushNotification("command_kiosk_wake"))
+        #expect(!k.dimmed)
+        // Deleted in HA (its webhook still answers 200, only the channel says so): registered anew as well.
+        k.dim()
+        store.connection.restart()
+        mock.pushChannelRejection = .notFound("Webhook ID not found")
+        mock.rejectPushChannels = 1
+        await link.connected(store, k)
+        #expect(mock.rejectPushChannels == 0)
+        #expect(mock.pushChannelCount == 1)
+        #expect(mock.sendPushNotification("command_kiosk_wake"))
+        #expect(!k.dimmed)
+        link.stop(k)
+    }
+
+    @Test func registrationOwner() throws {
+        let r = PushRegistration(webhookID: "w", pushToken: nil, service: "s", userID: "isti")
+        #expect(r.belongs(to: "isti"))
+        #expect(!r.belongs(to: "kiosk"))
+        #expect(r.belongs(to: nil))
+        // Made before the owner was kept: decodes without it, and can't be told apart.
+        let old = try JSONDecoder().decode(PushRegistration.self, from: Data(#"{"webhookID":"w","service":"s"}"#.utf8))
+        #expect(old.userID == nil)
+        #expect(old.belongs(to: "kiosk"))
+    }
 }

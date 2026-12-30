@@ -57,6 +57,8 @@ final class MockBackend {
     @ObservationIgnored private var pushChannels: [Int: (JSON) -> Void] = [:]
     /// The next n channel subscriptions fail, like HA's socket right after a restart, before `mobile_app` is loaded.
     @ObservationIgnored var rejectPushChannels = 0
+    /// How they fail: HA still starting, or `.unauthorized` (a registration of another HA user).
+    @ObservationIgnored var pushChannelRejection: HAError = .server("Unknown command.")
     /// `confirm_id`s the app confirmed (`mobile_app/push_notification_confirm`).
     private(set) var pushConfirmations: [String] = []
     @ObservationIgnored private var lastBrightness: [String: JSON] = [:]
@@ -363,7 +365,7 @@ final class MockBackend {
         case "subscribe_events":
             eventHandlers[id] = (msg["event_type"]?.string ?? "*", handler)
         case "mobile_app/push_notification_channel":
-            if rejectPushChannels > 0 { rejectPushChannels -= 1; throw HAError.server("Unknown command.") }
+            if rejectPushChannels > 0 { rejectPushChannels -= 1; throw pushChannelRejection }
             pushChannels[id] = handler
         case "weather/subscribe_forecast":
             // Like HA: the current forecast right after subscribing.

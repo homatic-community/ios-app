@@ -126,9 +126,15 @@ final class PushManager {
     }
 
     /// The registration location tracking and kiosk mode report to: the existing one, or a new one without a push token.
-    func ensureRegistration(userName: String) async throws -> PushRegistration {
-        if let registration { return registration }
-        let r = try await register(nil, name: PushRegistration.deviceName(user: userName, model: UIDevice.current.model))
+    /// `userID` (kiosk): one made for another HA user is dropped – HA refuses its push channel to anyone else.
+    func ensureRegistration(userName: String, userID: String? = nil) async throws -> PushRegistration {
+        if let registration {
+            guard !registration.belongs(to: userID) else { return registration }
+            log.notice("registration belongs to another HA user: registering anew")
+            registrationGone()
+        }
+        let r = try await register(nil, name: PushRegistration.deviceName(user: userName, model: UIDevice.current.model),
+                                   userID: userID)
         r.save()
         registration = r
         return r
@@ -141,15 +147,15 @@ final class PushManager {
 
     /// Kiosk mode on: the registration (made without APNs if there is none), told once per launch that this device
     /// listens on the local push channel – a registration from before kiosk mode doesn't say so yet.
-    func kioskStarted(userName: String) async throws -> PushRegistration {
-        let r = try await ensureRegistration(userName: userName)
+    func kioskStarted(userName: String, userID: String?) async throws -> PushRegistration {
+        let r = try await ensureRegistration(userName: userName, userID: userID)
         if !channelAnnounced {
             do {
                 try await updateRegistration(r.webhookID, token: r.pushToken)
                 channelAnnounced = true
             } catch HAQuickClient.Failure.http(410, _) {
                 registrationGone()
-                return try await ensureRegistration(userName: userName)
+                return try await ensureRegistration(userName: userName, userID: userID)
             }
         }
         return r
@@ -244,7 +250,7 @@ final class PushManager {
         LocationTracker.shared.registrationGone()
     }
 
-    private func register(_ token: String?, name: String) async throws -> PushRegistration {
+    private func register(_ token: String?, name: String, userID: String? = nil) async throws -> PushRegistration {
         var body = deviceInfo(token)
         body["device_id"] = .string(UIDevice.current.identifierForVendor?.uuidString ?? UUID().uuidString)
         body["app_id"] = .string(Bundle.main.bundleIdentifier ?? "com.istvanmakary.homatic")
@@ -254,7 +260,7 @@ final class PushManager {
         body["supports_encryption"] = .bool(false)
         let reply = try await HAQuickClient.post("api/mobile_app/registrations", .object(body))
         guard let id = reply["webhook_id"]?.string else { throw HAError.server("mobile_app: no webhook_id") }
-        return PushRegistration(webhookID: id, pushToken: token, service: PushRegistration.service(deviceName: name))
+        return PushRegistration(webhookID: id, pushToken: token, service: PushRegistration.service(deviceName: name), userID: userID)
     }
 
     private func updateRegistration(_ webhookID: String, token: String?) async throws {

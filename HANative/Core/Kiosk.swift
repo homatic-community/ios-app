@@ -472,6 +472,9 @@ final class KioskChannel {
     }
 
     var isSubscribed: Bool { subscription != nil }
+    /// HA refused the channel: the registration was made for another user (signed in as someone else since), or it
+    /// was deleted in HA – which nothing else tells, as a deleted webhook still answers 200.
+    private(set) var refused = false
 
     /// A (re)connect: the new socket has no subscriptions (the old id means nothing on it).
     func connected(_ c: HAConnection) async {
@@ -488,6 +491,10 @@ final class KioskChannel {
                 self?.received(ev)
             }
         } catch {
+            switch error {
+            case HAError.unauthorized, HAError.notFound: refused = true
+            default: break
+            }
             log.error("push channel failed: \(error.localizedDescription, privacy: .public)")
         }
     }
@@ -594,6 +601,11 @@ final class KioskLink {
             } else {
                 await channel.subscribe()
             }
+            if channel.refused {
+                dropRegistration(kiosk) // registered anew for this user on the next try
+                registered = false
+                continue
+            }
             if !registered { registered = await registerSensors(kiosk) }
             if channel.isSubscribed, registered { return }
         }
@@ -630,6 +642,16 @@ final class KioskLink {
         return ok
     }
 
+    /// A registration of another HA user, or deleted in HA: HA refuses its channel, so a new one is made.
+    private func dropRegistration(_ kiosk: KioskController) {
+        channel?.stop()
+        channel = nil
+        webhookID = nil
+        kiosk.onScreenChange = nil
+        kiosk.onBatteryChange = nil
+        if !mock { PushManager.shared.registrationGone() }
+    }
+
     /// Kiosk off: no channel, no reports; the registration goes unless notifications / location use it.
     func stop(_ kiosk: KioskController) {
         guard let channel else { return }
@@ -645,9 +667,9 @@ final class KioskLink {
         #if DEBUG
         if store.connection.mock != nil { mock = true; return "mock" } // offline run: never registers in the real HA
         #endif
-        let name = (try? await store.connection.command(["type": "auth/current_user"]))?["name"]?.string ?? ""
+        let user = try? await store.connection.command(["type": "auth/current_user"])
         do {
-            return try await PushManager.shared.kioskStarted(userName: name).webhookID
+            return try await PushManager.shared.kioskStarted(userName: user?["name"]?.string ?? "", userID: user?["id"]?.string).webhookID
         } catch {
             log.error("kiosk registration failed: \(error.localizedDescription, privacy: .public)")
             return nil
