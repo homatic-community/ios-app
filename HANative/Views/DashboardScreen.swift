@@ -215,7 +215,7 @@ struct DashboardScreen: View {
         let started = Date()
         do {
             let raw = try await store.dashboardConfig(dashboard.urlPath)
-            let c = try await DashboardStrategy.resolve(raw, store: store)
+            let c = ButtonCardTemplates.expand(try await DashboardStrategy.resolve(raw, store: store))
             config = c
             ctx.indexPopups(c)
             error = nil

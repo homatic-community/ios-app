@@ -48,7 +48,7 @@ enum Icons {
             case "opening": return on ? "rectangle.portrait.and.arrow.right" : "rectangle.portrait"
             case "motion", "occupancy", "presence": return on ? "figure.walk.motion" : "figure.stand"
             case "moisture": return on ? "drop.fill" : "drop"
-            case "smoke": return "smoke"
+            case "smoke": return on ? "flame.fill" : "flame"
             case "battery": return on ? "battery.25" : "battery.100"
             case "connectivity": return on ? "wifi" : "wifi.slash"
             case "problem": return on ? "exclamationmark.triangle.fill" : "checkmark.circle"
@@ -173,8 +173,8 @@ enum Icons {
         "robot-mower": "leaf", "robot-off": "gearshape.2", "roller-shade": "roller.shade.open", "roller-shade-closed": "roller.shade.closed",
         "script-text": "scroll", "security": "shield.lefthalf.filled", "shield-airplane": "airplane", "shield-lock": "lock.shield",
         "shield-moon": "moon", "shield-off": "shield.slash", "shield-outline": "shield", "sine-wave": "waveform",
-        "smoke-detector": "smoke", "smoke-detector-alert": "smoke.fill", "smoke-detector-variant": "smoke",
-        "smoke-detector-variant-alert": "smoke.fill", "speaker-message": "hifispeaker", "square": "square.fill", "square-outline": "square",
+        "smoke-detector": "flame", "smoke-detector-alert": "flame.fill", "smoke-detector-variant": "flame",
+        "smoke-detector-variant-alert": "flame.fill", "speaker-message": "hifispeaker", "square": "square.fill", "square-outline": "square",
         "sun-wireless": "sun.max", "television-off": "tv", "thermostat-off": "thermometer.medium.slash", "toggle-switch-variant": "switch.2",
         "toggle-switch-variant-off": "switch.2", "valve-closed": "spigot", "valve-open": "spigot.fill", "vibrate": "iphone.radiowaves.left.and.right",
         "video": "video", "water-boiler-off": "water.waves", "water-off": "drop", "weather-cloudy": "cloud", "weather-fog": "cloud.fog",

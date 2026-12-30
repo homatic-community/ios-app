@@ -276,6 +276,17 @@ enum CardStories {
                                                                 "state": [["value": "locked", "color": "green", "icon": "mdi:lock", "name": "Zárva"],
                                                                           ["value": "unlocked", "color": "red", "icon": "mdi:lock-open", "name": "Nyitva"]]],
               variants: [("zárva", ["lock.bejarat": Stories.lock("locked")]), ("nyitva", ["lock.bejarat": Stories.lock("unlocked")])]),
+        Story("Custom kártyák", "button-card template", ButtonCardTemplates.apply(
+            ["type": "custom:button-card", "template": "smoke", "entity": "binary_sensor.iroda_fust",
+             "state": [["id": "on", "name": "Füst!"]]],
+            templates: [
+                "base": ["show_state": true, "color_type": "card",
+                         "state": [["id": "on", "value": "on", "color": "red"], ["value": "off", "color": "green"]]],
+                "smoke": ["template": "base", "icon": "mdi:smoke-detector",
+                          "state": [["id": "on", "icon": "mdi:smoke-detector-alert"]]],
+            ]),
+              variants: [("nincs füst", ["binary_sensor.iroda_fust": st("off", ["friendly_name": "Iroda", "device_class": "smoke"])]),
+                         ("füst", ["binary_sensor.iroda_fust": st("on", ["friendly_name": "Iroda", "device_class": "smoke"])])]),
         Story("Custom kártyák", "button-card JS sablon", ["type": "custom:button-card", "entity": "switch.kavefozo",
                                                           "name": "[[[ return entity.state ]]]"],
               states: ["switch.kavefozo": Stories.sw]),
