@@ -41,10 +41,18 @@ struct HistoryGraphCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             if let title { Text(title).font(Typo.cardTitle) }
-            HistoryChart(entities: entities, hours: hours)
+            HistoryChart(entities: entities, hours: hours, height: Self.chartHeight(config, title: title != nil))
         }
         .card()
         .opensStatistics(title: title, entities: entities, hours: hours, config: config)
+    }
+
+    /// The chart's height: HA's section grid when the card sets `grid_options.rows` (56 pt rows, 8 pt gaps), minus the
+    /// card's padding and title; never below the default.
+    static func chartHeight(_ config: JSON?, title: Bool) -> CGFloat {
+        guard let rows = config?["grid_options"]?["rows"]?.double, rows > 0 else { return HistoryChart.defaultHeight }
+        let card = rows * 56 + (rows - 1) * 8
+        return max(HistoryChart.defaultHeight, card - 24 - (title ? 30 : 0))
     }
 }
 
@@ -52,6 +60,8 @@ struct HistoryGraphCard: View {
 struct HistoryChart: View {
     let entities: [(String, String?)]
     let hours: Double
+    var height: CGFloat = HistoryChart.defaultHeight
+    static let defaultHeight: CGFloat = 170
     @Environment(HAStore.self) private var store
     @State private var data: [String: [(Date, String)]] = [:]
     @State private var loaded = false
@@ -101,7 +111,7 @@ struct HistoryChart: View {
         .chartYScale(domain: .automatic(includesZero: false))
         .chartLegend(numericIDs.count > 1 ? .visible : .hidden)
         .chartLegend(position: .bottom, spacing: 6)
-        .frame(height: 170)
+        .frame(height: height)
     }
 
     private var timeline: some View {

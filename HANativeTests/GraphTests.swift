@@ -16,6 +16,15 @@ import Testing
         #expect(HistoryChart.numericIDs(["sensor.a", "sensor.b", "light.l", "sensor.none"], data) == ["sensor.a"])
     }
 
+    @Test func historyGraphHeightFollowsGridRows() {
+        #expect(HistoryGraphCard.chartHeight(nil, title: true) == 170)
+        #expect(HistoryGraphCard.chartHeight(["grid_options": ["rows": "auto"]], title: true) == 170)
+        #expect(HistoryGraphCard.chartHeight(["grid_options": ["rows": 2]], title: false) == 170)
+        // 6 rows: 6 × 56 + 5 × 8 = 376, minus padding (24) and title (30).
+        #expect(HistoryGraphCard.chartHeight(["grid_options": ["rows": 6]], title: true) == 322)
+        #expect(HistoryGraphCard.chartHeight(["grid_options": ["rows": 6]], title: false) == 352)
+    }
+
     @Test func smoothFewPointsExtendsToTheEnd() {
         #expect(HistoryChart.smooth([], start: t(0), end: t(10)).isEmpty)
         let out = HistoryChart.smooth([(t(1), 5)], start: t(0), end: t(10))
