@@ -16,6 +16,8 @@ enum KioskSettings {
     static let dimAfterKey = "kiosk_dim_after"
     /// Screen brightness under the screen saver (0…0.3).
     static let dimBrightnessKey = "kiosk_dim_brightness"
+    /// Screen brightness when the screen saver ends (0.1…1); negative: the brightness from before it.
+    static let wakeBrightnessKey = "kiosk_wake_brightness"
     static let clockKey = "kiosk_clock"
     /// The start dashboard's header text (its first view's `header` markdown, templates live) under the clock.
     static let statusLineKey = "kiosk_status_line"
@@ -30,6 +32,9 @@ enum KioskSettings {
     static let defaultIdleReturn = 2
     static let defaultDimAfter = 5
     static let defaultDimBrightness = 0.05
+    static let defaultWakeBrightness = 1.0
+    /// −1: as before the screen saver.
+    static let wakeBrightnessChoices = [-1.0, 0.25, 0.5, 0.75, 1.0]
     static let idleReturnChoices = [0, 1, 2, 5, 10]
     static let dimChoices = [0, 1, 5, 15, 30]
 
@@ -215,16 +220,20 @@ final class KioskController {
         var idleReturn: TimeInterval?
         var dimAfter: TimeInterval?
         var dimBrightness: CGFloat = 0.05
+        /// nil: back to the brightness from before the screen saver.
+        var wakeBrightness: CGFloat?
         var keepAwake: KioskSettings.KeepAwake = .always
         var requireAuth = true
 
         /// From the stored settings; `unit`: seconds per "minute" (a Debug run can shorten it, `HA_KIOSK_SECONDS`).
-        static func make(enabled: Bool, idleReturn: Int, dimAfter: Int, dimBrightness: Double, keepAwake: String,
+        static func make(enabled: Bool, idleReturn: Int, dimAfter: Int, dimBrightness: Double,
+                         wakeBrightness: Double = KioskSettings.defaultWakeBrightness, keepAwake: String,
                          requireAuth: Bool, unit: TimeInterval = 60) -> Config {
             Config(enabled: enabled,
                    idleReturn: idleReturn > 0 ? TimeInterval(idleReturn) * unit : nil,
                    dimAfter: dimAfter > 0 ? TimeInterval(dimAfter) * unit : nil,
                    dimBrightness: CGFloat(min(0.3, max(0, dimBrightness))),
+                   wakeBrightness: wakeBrightness < 0 ? nil : CGFloat(min(1, max(0.1, wakeBrightness))),
                    keepAwake: KioskSettings.KeepAwake(rawValue: keepAwake) ?? .always,
                    requireAuth: requireAuth)
         }
@@ -332,7 +341,7 @@ final class KioskController {
         lastActivity = clock()
         guard dimmed else { return }
         dimmed = false
-        if let b = savedBrightness { device.brightness = b }
+        if let b = config.wakeBrightness ?? savedBrightness { device.brightness = b }
         savedBrightness = nil
         onScreenChange?(true)
     }

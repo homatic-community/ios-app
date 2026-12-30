@@ -8682,12 +8682,32 @@
         }
       }
     },
+    "As before" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahogy előtte volt"
+          }
+        }
+      }
+    },
     "Brightness" : {
       "localizations" : {
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fényerő"
+          }
+        }
+      }
+    },
+    "Brightness when it wakes" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fényerő ébredéskor"
           }
         }
       }

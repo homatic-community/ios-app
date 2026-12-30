@@ -190,6 +190,7 @@ struct RootView: View {
     @AppStorage(KioskSettings.idleReturnKey) private var kioskIdleReturn = KioskSettings.defaultIdleReturn
     @AppStorage(KioskSettings.dimAfterKey) private var kioskDimAfter = KioskSettings.defaultDimAfter
     @AppStorage(KioskSettings.dimBrightnessKey) private var kioskDimBrightness = KioskSettings.defaultDimBrightness
+    @AppStorage(KioskSettings.wakeBrightnessKey) private var kioskWakeBrightness = KioskSettings.defaultWakeBrightness
     @AppStorage(KioskSettings.keepAwakeKey) private var kioskKeepAwake = KioskSettings.KeepAwake.always.rawValue
     @AppStorage(KioskSettings.requireAuthKey) private var kioskRequireAuth = true
     @AppStorage(KioskSettings.clockKey) private var kioskClock = true
@@ -224,7 +225,7 @@ struct RootView: View {
         if ProcessInfo.processInfo.environment["HA_KIOSK_SECONDS"] != nil { unit = 1 }
         #endif
         return .make(enabled: kioskEnabled, idleReturn: kioskIdleReturn, dimAfter: kioskDimAfter,
-                     dimBrightness: kioskDimBrightness, keepAwake: kioskKeepAwake, requireAuth: kioskRequireAuth, unit: unit)
+                     dimBrightness: kioskDimBrightness, wakeBrightness: kioskWakeBrightness, keepAwake: kioskKeepAwake, requireAuth: kioskRequireAuth, unit: unit)
     }
     private var otherDashboards: [DashboardInfo] {
         let ids = Set(tabDashboards.map(\.id))

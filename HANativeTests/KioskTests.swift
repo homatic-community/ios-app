@@ -134,6 +134,20 @@ private final class FakeClock {
         #expect(!k.dimmed && device.brightness == 0.8)
     }
 
+    /// A wall tablet wakes to its own brightness (the settings' default 100 %), not to the one from before the screen
+    /// saver; leaving the app still puts the old one back for the rest of the system.
+    @Test func wakeBrightness() {
+        let (k, _, device, _) = make(.init(enabled: true, idleReturn: 120, dimAfter: 300, wakeBrightness: 1))
+        k.dim()
+        #expect(device.brightness == 0.05)
+        k.activity()
+        #expect(device.brightness == 1)
+        device.brightness = 0.6
+        k.dim()
+        k.backgrounded()
+        #expect(device.brightness == 0.6)
+    }
+
     @Test func backgroundRestoresBrightness() {
         let (k, _, device, _) = make()
         k.dim()
@@ -161,6 +175,11 @@ private final class FakeClock {
         #expect(c.idleReturn == 120 && c.dimAfter == nil)
         #expect(c.dimBrightness == 0.3)
         #expect(c.keepAwake == .charging && !c.requireAuth)
+        #expect(c.wakeBrightness == 1) // default 100 %
+        #expect(KioskController.Config.make(enabled: true, idleReturn: 2, dimAfter: 1, dimBrightness: 0, wakeBrightness: -1,
+                                            keepAwake: "always", requireAuth: true).wakeBrightness == nil)
+        #expect(KioskController.Config.make(enabled: true, idleReturn: 2, dimAfter: 1, dimBrightness: 0, wakeBrightness: 0.01,
+                                            keepAwake: "always", requireAuth: true).wakeBrightness == 0.1)
         #expect(KioskController.Config.make(enabled: true, idleReturn: 5, dimAfter: 1, dimBrightness: 0, keepAwake: "?",
                                             requireAuth: true, unit: 1).idleReturn == 5)
     }

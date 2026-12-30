@@ -19,6 +19,7 @@ struct KioskSettingsView: View {
     @AppStorage(KioskSettings.idleReturnKey) private var idleReturn = KioskSettings.defaultIdleReturn
     @AppStorage(KioskSettings.dimAfterKey) private var dimAfter = KioskSettings.defaultDimAfter
     @AppStorage(KioskSettings.dimBrightnessKey) private var dimBrightness = KioskSettings.defaultDimBrightness
+    @AppStorage(KioskSettings.wakeBrightnessKey) private var wakeBrightness = KioskSettings.defaultWakeBrightness
     @AppStorage(KioskSettings.clockKey) private var clock = true
     @AppStorage(KioskSettings.statusLineKey) private var statusLine = true
     @AppStorage(KioskSettings.entitiesKey) private var entities = ""
@@ -64,8 +65,16 @@ struct KioskSettingsView: View {
                     ForEach(KioskSettings.dimChoices, id: \.self) { Text(Self.minutes($0)).tag($0) }
                 }
                 LabeledContent("Brightness") {
-                    Slider(value: $dimBrightness, in: 0...0.3)
-                        .frame(maxWidth: 180)
+                    HStack(spacing: 10) {
+                        Slider(value: $dimBrightness, in: 0...0.3, step: 0.01)
+                        Text(Self.percent(dimBrightness)).monospacedDigit().foregroundStyle(.secondary).frame(minWidth: 40, alignment: .trailing)
+                    }
+                    .frame(maxWidth: 220)
+                }
+                Picker("Brightness when it wakes", selection: $wakeBrightness) {
+                    ForEach(KioskSettings.wakeBrightnessChoices, id: \.self) { v in
+                        Text(v < 0 ? String(localized: "As before") : Self.percent(v)).tag(v)
+                    }
                 }
                 Toggle("Show the clock", isOn: $clock)
                 Toggle("Dashboard status line", isOn: $statusLine)
@@ -122,6 +131,8 @@ struct KioskSettingsView: View {
         default: return "Unlock with the passcode"
         }
     }
+
+    static func percent(_ v: Double) -> String { (v).formatted(.percent.precision(.fractionLength(0))) }
 
     static func minutes(_ m: Int) -> String {
         m == 0 ? String(localized: "Off") : String(localized: "\(m) min")
