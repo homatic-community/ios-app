@@ -101,7 +101,7 @@ enum Stories {
 
     // MARK: - Cases
 
-    static var handWritten: [Story] { tiles + mushroom + simpleCards + layout + visibility + templates + graphs + feedback + misc + CardStories.all + PluginStories.all }
+    static var handWritten: [Story] { tiles + mushroom + simpleCards + layout + visibility + templates + graphs + responsiveHeader + feedback + misc + CardStories.all + PluginStories.all }
 
     static let tiles: [Story] = [
         Story("Tile", "Lámpa", ["type": "tile", "entity": "light.nappali"], variants: [
@@ -363,6 +363,22 @@ enum Stories {
             })],
               states: home),
     ]
+
+    /// The Otthon fixture's header and badges with `layout: responsive`: one row when wide, stacked on a phone.
+    static var responsiveHeader: [Story] {
+        guard case .object(var v)? = (try? MockBackend.loadFixture("otthon-uj"))?["dashboards"]?["otthon-uj"]?["views"]?.array?.first,
+              case .object(var header)? = v["header"] else { return [] }
+        header["layout"] = "responsive"
+        header["card"] = ["type": "markdown", "text_only": true, "content": "4 °C kint · kapuk zárva"]
+        v["header"] = .object(header)
+        v["sections"] = []
+        // A short line and one badge: they fit side by side even on the phone-wide canvas the 1024 pt layout is drawn on.
+        v["badges"] = .array(Array(v["badges"]?.array?.prefix(1) ?? []))
+        var s = Story(group: "Nézet", title: "Fejléc – responsive", config: .object(v),
+                      variants: [.init(name: "pillanatkép", states: [:])], kind: .view(fixture: "otthon-uj"))
+        s.widths = [390, 1024]
+        return [s]
+    }
 
     static let graphs: [Story] = [
         Story("Grafikonok", "History graph (számok)", ["type": "history-graph", "title": "Hőmérséklet", "hours_to_show": 24,

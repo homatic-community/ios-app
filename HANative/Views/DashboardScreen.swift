@@ -319,16 +319,48 @@ struct ViewRenderer: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            if let header = view["header"]?["card"] {
-                CardView(config: header).padding(.top, 4)
+            if Self.headerInRow(view, width: width), let header = view["header"]?["card"] {
+                // HA `header.layout: responsive` on a wide screen: the text left, the badges right, in one row – when they fit.
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .center, spacing: 12) {
+                        CardView(config: header).fixedSize(horizontal: true, vertical: false)
+                        Spacer(minLength: 12)
+                        badgeRow
+                    }
+                    VStack(alignment: .leading, spacing: 12) {
+                        CardView(config: header)
+                        badges
+                    }
+                }
+                .padding(.top, 4)
+            } else {
+                if let header = view["header"]?["card"] {
+                    CardView(config: header).padding(.top, 4)
+                }
+                badges
             }
-            badges
             if view["type"]?.string == "sections" {
                 sections
             } else {
                 masonry
             }
         }
+    }
+
+    /// HA's responsive header: the badges beside the text from 768 px up (below that they stay under it).
+    static func headerInRow(_ view: JSON, width: CGFloat) -> Bool {
+        view["header"]?["layout"]?.string == "responsive" && view["header"]?["card"] != nil
+            && !(view["badges"]?.array ?? []).isEmpty && width >= 768
+    }
+
+    /// The badges on one line (the responsive header's right side).
+    private var badgeRow: some View {
+        HStack(spacing: 6) {
+            ForEach(Array((view["badges"]?.array ?? []).enumerated()), id: \.offset) { _, b in
+                BadgeView(config: b.string.map { ["type": "entity", "entity": .string($0)] } ?? b)
+            }
+        }
+        .fixedSize()
     }
 
     @ViewBuilder private var badges: some View {
