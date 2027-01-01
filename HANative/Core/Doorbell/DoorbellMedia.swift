@@ -173,9 +173,11 @@ final class HACameraSignaling: DoorbellSignaling {
     func close() { socket.close() }
 }
 
-/// A go2rtc add-on stream over HA ingress: the add-on's own WebSocket API (`api/ws?src=<stream>`), reached with an
-/// ingress session – admin users only, also away from home (Nabu Casa), no port opened. go2rtc talks to e.g. Hikvision
-/// ISAPI two-way audio, so the microphone works.
+/// A go2rtc stream: the go2rtc WebSocket API (`webrtc/offer` / `webrtc/answer` / `webrtc/candidate`), reached through
+/// Home Assistant – no port opened, also away from home (Nabu Casa). go2rtc talks to e.g. Hikvision ISAPI two-way
+/// audio, so the microphone works. Two ways in, the first that exists:
+/// - the WebRTC Camera integration (AlexxIT) proxy `/api/webrtc/ws?url=<stream>` with a signed path – any HA user;
+/// - the go2rtc add-on's ingress (`<ingress_url>api/ws?src=<stream>` with an ingress session) – admin users only.
 @MainActor
 final class Go2RTCSignaling: DoorbellSignaling {
     let stream: String
@@ -188,10 +190,19 @@ final class Go2RTCSignaling: DoorbellSignaling {
 
     init(stream: String) { self.stream = stream }
 
-    /// Finds the add-on (slug containing "go2rtc"), its ingress URL and a session.
+    /// The WebRTC Camera proxy if it's installed, else the add-on (slug containing "go2rtc"), its ingress URL and a session.
     func prepare(camera: String?) async throws {
         try await socket.open()
         guard let base = socket.base else { throw HAError.notConnected }
+        if let camera, let cfg = try? await socket.command(["type": "camera/webrtc/get_client_config", "entity_id": .string(camera)]) {
+            iceServers = DoorbellMedia.iceServers(cfg["configuration"]?["iceServers"])
+        }
+        if iceServers.isEmpty { iceServers = [RTCIceServer(urlStrings: ["stun:stun.cloudflare.com:3478"])] }
+        if let proxy = await webRTCCameraProxy(base) {
+            url = proxy
+            log.notice("doorbell media: go2rtc through the WebRTC Camera integration")
+            return
+        }
         let addons = try await socket.command(["type": "supervisor/api", "endpoint": "/addons", "method": "get"])
         guard let slug = addons["addons"]?.array?.compactMap({ $0["slug"]?.string }).first(where: { $0.contains("go2rtc") }) else {
             throw HAError.server(String(localized: "The go2rtc add-on isn't installed."))
@@ -205,17 +216,32 @@ final class Go2RTCSignaling: DoorbellSignaling {
         c.scheme = base.scheme == "https" ? "wss" : "ws"
         c.queryItems = [URLQueryItem(name: "src", value: stream)]
         url = c.url
-        if let camera, let cfg = try? await socket.command(["type": "camera/webrtc/get_client_config", "entity_id": .string(camera)]) {
-            iceServers = DoorbellMedia.iceServers(cfg["configuration"]?["iceServers"])
-        }
-        if iceServers.isEmpty { iceServers = [RTCIceServer(urlStrings: ["stun:stun.cloudflare.com:3478"])] }
+        log.notice("doorbell media: go2rtc through the add-on's ingress")
+    }
+
+    /// The integration's signed WebSocket URL, if it answers (a plain GET without the upgrade is refused by it, but
+    /// isn't a 404). Signed like the integration's own card does: HA signs the path, only `authSig` is taken.
+    private func webRTCCameraProxy(_ base: URL) async -> URL? {
+        let query = "url=" + (stream.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? stream)
+        let path = "/api/webrtc/ws?" + query
+        guard let signed = try? await socket.command(["type": "auth/sign_path", "path": .string(path), "expires": 300])["path"]?.string,
+              let sig = signed.split(separator: "&").last(where: { $0.hasPrefix("authSig=") }) ?? signed.split(separator: "?").last(where: { $0.hasPrefix("authSig=") }),
+              let probe = URL(string: base.absoluteString.trimmingCharacters(in: CharacterSet(charactersIn: "/")) + path + "&" + sig)
+        else { return nil }
+        var req = URLRequest(url: probe)
+        req.timeoutInterval = 5
+        guard let (_, resp) = try? await URLSession.haShared.data(for: req), (resp as? HTTPURLResponse)?.statusCode != 404 else { return nil }
+        var c = URLComponents(url: probe, resolvingAgainstBaseURL: false)!
+        c.scheme = base.scheme == "https" ? "wss" : "ws"
+        cookie = nil
+        return c.url
     }
 
     func start(offer: String, onAnswer: @escaping (String) -> Void, onCandidate: @escaping (RTCIceCandidate) -> Void,
                onError: @escaping (String) -> Void) async throws {
-        guard let url, let cookie else { throw HAError.notConnected }
+        guard let url else { throw HAError.notConnected }
         var req = URLRequest(url: url)
-        req.setValue(cookie, forHTTPHeaderField: "Cookie")
+        if let cookie { req.setValue(cookie, forHTTPHeaderField: "Cookie") }
         let t = URLSession.haShared.webSocketTask(with: req)
         ws = t
         t.resume()
