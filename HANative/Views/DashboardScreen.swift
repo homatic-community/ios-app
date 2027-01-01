@@ -33,6 +33,7 @@ struct DashboardScreen: View {
     var isRoot = false
     @Environment(HAStore.self) private var store
     @Environment(\.kioskResetEpoch) private var kioskResetEpoch
+    @Environment(KioskController.self) private var kiosk: KioskController?
     @State private var ctx = DashboardContext()
     @State private var config: JSON?
     @State private var error: String?
@@ -158,6 +159,14 @@ struct DashboardScreen: View {
             guard let path else { return }
             ctx.navigateToPath = nil
             navigate(path)
+        }
+        .onChange(of: ctx.openURL) { _, url in
+            guard let url else { return }
+            ctx.openURL = nil
+            Task {
+                if let kiosk, !(await kiosk.allowLeave()) { return }
+                await UIApplication.shared.open(url)
+            }
         }
     }
 

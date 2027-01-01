@@ -274,7 +274,7 @@ struct RootView: View {
                                     if d.kind == .music {
                                         MusicScreen()
                                     } else {
-                                        DashboardScreen(dashboard: d, onOpenDashboard: open, isRoot: true)
+                                        DashboardScreen(dashboard: d, onOpenDashboard: openFromCard, isRoot: true)
                                     }
                                 }
                                 .kioskTabBar(kiosk)
@@ -292,7 +292,7 @@ struct RootView: View {
                                         if d.kind == .music {
                                             MusicScreen()
                                         } else {
-                                            DashboardScreen(dashboard: d, onOpenDashboard: open)
+                                            DashboardScreen(dashboard: d, onOpenDashboard: openFromCard)
                                         }
                                     }
                                     .kioskTabBar(kiosk)
@@ -436,6 +436,13 @@ struct RootView: View {
         showServerSettings = false
         profilePath = []
         if let k = kioskDashboard { tab = k.id }
+    }
+
+    /// A card's `navigate` to another dashboard: in a locked kiosk only after the unlock (`KioskController.allowLeave`),
+    /// otherwise nothing happens. HA's own `command_kiosk_open` still goes through `open` directly.
+    private func openFromCard(_ d: DashboardInfo) {
+        guard kioskEnabled, kiosk.hidesChrome, d.id != kioskDashboard?.id else { return open(d) }
+        Task { if await kiosk.allowLeave() { open(d) } }
     }
 
     /// Tab dashboards switch tab; the rest open under Profil.

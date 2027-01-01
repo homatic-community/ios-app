@@ -804,6 +804,16 @@
         }
       }
     },
+    "Leave the kiosk dashboard" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilépés a kiosk dashboardról"
+          }
+        }
+      }
+    },
     "Less" : {
       "localizations" : {
         "hu" : {

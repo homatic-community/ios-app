@@ -325,6 +325,26 @@ final class KioskController {
         chromeVisible = true
     }
 
+    /// A card wants to leave the kiosk dashboard (another dashboard, an outside link): free while the tab bar is up;
+    /// locked, only after Face ID / passcode – which also brings up the tab bar. Without the unlock set up (off, or no
+    /// passcode) nothing happens: the kiosk stays where it is.
+    func allowLeave() async -> Bool {
+        guard hidesChrome else { return true }
+        guard config.requireAuth, auth.available, !authenticating else { return false }
+        authenticating = true
+        let ok = await auth.unlock(reason: String(localized: "Leave the kiosk dashboard"))
+        authenticating = false
+        guard ok else {
+            Telemetry.signal("Kiosk.authFailed")
+            return false
+        }
+        Telemetry.signal("Kiosk.chromeUnlocked", ["auth": "true", "via": "leave"])
+        lastActivity = clock()
+        returned = false
+        chromeVisible = true
+        return true
+    }
+
     /// Turning kiosk mode off (or the unlock off) in the settings asks for the same unlock.
     func confirm() async -> Bool {
         guard config.requireAuth, auth.available else { return true }

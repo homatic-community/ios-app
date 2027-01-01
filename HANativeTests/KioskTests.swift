@@ -101,6 +101,36 @@ private final class FakeClock {
         #expect(!k2.authAvailable)
     }
 
+    @Test func leavingTheKioskDashboardAsksForTheUnlock() async {
+        let (k, auth, _, _) = make()
+        #expect(await k.allowLeave())
+        #expect(auth.asked == 1 && k.chromeVisible)
+        // Unlocked: free, no second prompt.
+        #expect(await k.allowLeave())
+        #expect(auth.asked == 1)
+    }
+
+    @Test func failedUnlockStaysOnTheKioskDashboard() async {
+        let (k, auth, _, _) = make()
+        auth.answer = false
+        #expect(!(await k.allowLeave()))
+        #expect(!k.chromeVisible)
+    }
+
+    @Test func withoutTheUnlockLeavingDoesNothing() async {
+        let (k, auth, _, _) = make(.init(enabled: true, requireAuth: false))
+        #expect(!(await k.allowLeave()))
+        #expect(!k.chromeVisible && auth.asked == 0)
+        let (k2, auth2, _, _) = make()
+        auth2.available = false
+        #expect(!(await k2.allowLeave()))
+        #expect(!k2.chromeVisible && auth2.asked == 0)
+        // Kiosk mode off: nothing to guard.
+        let (k3, auth3, _, _) = make(.init(enabled: false))
+        #expect(await k3.allowLeave())
+        #expect(auth3.asked == 0)
+    }
+
     @Test func turningOnLaterKeepsTheSettingsOpen() {
         let (k, _, _, _) = make(.init(enabled: false))
         k.config.enabled = true

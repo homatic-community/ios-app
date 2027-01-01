@@ -11,6 +11,8 @@ final class DashboardContext {
     var moreInfoIcon: String?
     var pendingConfirmation: PendingAction?
     var navigateToPath: String?
+    /// A `url` action's link, opened by `DashboardScreen` (a locked kiosk asks for the unlock first).
+    var openURL: URL?
     /// The energy cards' period (energy-date-selection moves it).
     var energy = EnergyRange()
 
@@ -82,7 +84,7 @@ enum Actions {
             store.perform(parts[0], parts[1], data: data, source: source, label: label)
             haptic()
         case "url":
-            if let u = action?["url_path"]?.string, let url = URL(string: u) { UIApplication.shared.open(url) }
+            if let u = action?["url_path"]?.string, let url = URL(string: u) { ctx.openURL = url }
         default: break
         }
     }
