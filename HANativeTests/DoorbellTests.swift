@@ -128,6 +128,7 @@ import Testing
         #expect(call["id"]?.string == DoorbellAutomation.idTemplate)
         #expect(call["camera"]?.string == "camera.kapu")
         #expect(a["actions"]?[0]?["data"]?["title"]?.string == "Bejárat")
+        #expect(a["actions"]?[0]?["data"]?["data"]?["ttl"]?.int == 0)
     }
 
     @Test func eventAutomationSkipsReconnects() {

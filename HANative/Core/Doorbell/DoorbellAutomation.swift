@@ -29,7 +29,8 @@ enum DoorbellAutomation {
         call["id"] = .string(idTemplate)
         let actions: [JSON] = services.sorted().map { s in
             ["action": .string("notify.\(s)"), "continue_on_error": true,
-             "data": ["title": .string(c.name), "message": .string(message), "data": ["homatic_call": .object(call)]]]
+             // ttl 0: FCM (Android) drops a ring it can't deliver at once – a late one is worthless.
+             "data": ["title": .string(c.name), "message": .string(message), "data": ["homatic_call": .object(call), "ttl": 0]]]
         }
         return ["id": .string(id(for: c)),
                 "alias": .string("Homatic – \(c.name)"),
