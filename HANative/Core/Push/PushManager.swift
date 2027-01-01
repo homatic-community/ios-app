@@ -215,13 +215,13 @@ final class PushManager {
         // TestFlight: sandbox → prod). Right after launch HA may not be reachable yet, so a few retries here, and
         // `syncToken` tries again on every return to the foreground.
         let t = PushRegistration.token(token, voip: voipToken)
-        guard Self.available, let current = registration?.pushToken, current != t, !updatingToken else { return }
+        guard Self.available, let current = registration?.pushToken, current != t || !versionAnnounced, !updatingToken else { return }
         updatingToken = true
         Task {
             defer { updatingToken = false }
             for delay in [0, 5, 15, 45] {
                 try? await Task.sleep(for: .seconds(delay))
-                guard var r = registration, r.pushToken != nil, r.pushToken != t else { return }
+                guard var r = registration, r.pushToken != nil, r.pushToken != t || !versionAnnounced else { return }
                 do {
                     try await updateRegistration(r.webhookID, token: t)
                     r.pushToken = t
@@ -240,6 +240,7 @@ final class PushManager {
 
     /// PushKit handed out (or dropped) its token: HA gets the combined token, like a new APNs one.
     func didRegisterVoIP(_ token: Data?) {
+        log.notice("PushKit token \(token == nil ? "dropped" : "received", privacy: .public)")
         guard voipToken != token else { return }
         voipToken = token
         if let lastToken, tokenWaiter == nil { didRegister(lastToken) }
@@ -272,10 +273,27 @@ final class PushManager {
         return PushRegistration(webhookID: id, pushToken: token, service: PushRegistration.service(deviceName: name), userID: userID)
     }
 
+    /// HA answers with the updated registration. A webhook it doesn't know (the device was deleted in HA) still gets
+    /// 200, but with an empty body – treated like a 410, or the app would keep "updating" a registration that's gone.
     private func updateRegistration(_ webhookID: String, token: String?) async throws {
-        try await HAQuickClient.post("api/webhook/\(webhookID)",
-                                     .object(["type": .string("update_registration"), "data": .object(deviceInfo(token))]))
+        let reply = try await HAQuickClient.post("api/webhook/\(webhookID)",
+                                                 .object(["type": .string("update_registration"), "data": .object(deviceInfo(token))]))
+        guard reply["app_id"] != nil || reply["device_name"] != nil else {
+            log.notice("update_registration: empty answer – the registration is gone in HA")
+            throw HAQuickClient.Failure.http(410, nil)
+        }
+        UserDefaults.standard.set(Self.appVersion, forKey: Self.announcedVersionKey)
+        log.notice("update_registration: HA has the token (voip: \(PushRegistration.hasVoIP(token)))")
     }
+
+    /// The app version HA was last told (update_registration carries it): a new version tells HA again even with the
+    /// same token, so HA's device info – and the PushKit part of the token – can't stay behind.
+    private static let announcedVersionKey = "push_announced_version"
+    private static var appVersion: String {
+        let i = Bundle.main.infoDictionary
+        return "\(i?["CFBundleShortVersionString"] as? String ?? "?") (\(i?["CFBundleVersion"] as? String ?? "?"))"
+    }
+    private var versionAnnounced: Bool { UserDefaults.standard.string(forKey: Self.announcedVersionKey) == Self.appVersion }
 
     private func deviceInfo(_ token: String?) -> [String: JSON] {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
