@@ -46,6 +46,13 @@ struct ProfileStory {
                                          answer: "button.main_door_answer_call_2", hangup: "button.main_door_hangup_call_2",
                                          go2rtcStream: "kapu")
 
+    static let ringDevices: [DoorbellSettingsView.RingDevice] = [
+        .init(name: "Isti’s iPhone", service: "mobile_app_isti_s_iphone_homatic"),
+        .init(name: "Kiosk’s iPad", service: "mobile_app_kiosk_s_ipad_homatic"),
+        .init(name: "Lilla’s iPhone", service: "mobile_app_lilla_s_iphone_homatic"),
+        .init(name: "Lilla’s Pixel", service: "mobile_app_lilla_s_pixel_homatic"),
+    ]
+
     static let doorbellStates: [String: JSON] = [
         "camera.kapu": ["s": "idle", "a": ["friendly_name": "Kapu kamera", "entity_picture": "/api/camera_proxy/camera.kapu?token=x"]],
         "sensor.main_door_call_state": ["s": "ringing", "a": ["friendly_name": "main_door Call state"]],
@@ -155,7 +162,7 @@ struct ProfileStory {
         doorbellCall("Hívás – kinyitva", .init(phase: .ended, unlock: .done)),
         doorbellCall("Hívás – kamera nélkül", .init(canTalk: nil, camera: false)),
         Story(group: "Kaputelefon", title: "Beállítások", config: [:], variants: [Story.Variant(name: "alap", states: doorbellStates)],
-              kind: .profile(ProfileStory(screen: .doorbellSettings(found: true, admin: true), height: 1300))),
+              kind: .profile(ProfileStory(screen: .doorbellSettings(found: true, admin: true), height: 1600))),
         Story(group: "Kaputelefon", title: "Beállítások – nem admin", config: [:],
               variants: [Story.Variant(name: "alap", states: doorbellStates)],
               kind: .profile(ProfileStory(screen: .doorbellSettings(found: true, admin: false), height: 1300))),
@@ -313,7 +320,9 @@ struct ProfileStoryScreen: View {
                                                                 "switch.main_door_door_relay_0"],
                                  selection: .constant("switch.main_door_door_relay_0"))
             case .doorbellSettings(let found, let admin):
-                DoorbellSettingsView(preset: .init(config: found ? ProfileStory.doorbell : nil, ringsClosed: admin, admin: admin))
+                DoorbellSettingsView(preset: .init(config: found ? ProfileStory.doorbell : nil, admin: admin,
+                                                   devices: admin ? ProfileStory.ringDevices : [],
+                                                   ringing: ["mobile_app_isti_s_iphone_homatic", "mobile_app_lilla_s_iphone_homatic"]))
             case .main:
                 ProfileView(others: ProfileStory.others, onSignOut: {})
                     .scrollContentBackground(.hidden)

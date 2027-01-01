@@ -6,8 +6,10 @@ struct DoorbellSettingsView: View {
     struct Preset {
         var config: DoorbellConfig?
         var enabled = true
-        var ringsClosed = false
         var admin = true
+        /// Homatic devices in HA, this device first; `ringing`: the ones the automation calls.
+        var devices: [RingDevice] = []
+        var ringing: Set<String> = []
     }
 
     /// nil: the live settings; fixed for stories.
@@ -17,8 +19,9 @@ struct DoorbellSettingsView: View {
     @AppStorage(KioskSettings.enabledKey) private var kioskEnabled = false
     @AppStorage("doorbell_config_version") private var version = 0
     @State private var config: DoorbellConfig?
-    @State private var ringsClosed = false
-    @State private var busy = false
+    @State private var devices: [RingDevice] = []
+    @State private var ringing: Set<String> = []
+    @State private var busyService: String?
     @State private var error: String?
 
     private var server: String { store.credentials.auth.id }
@@ -65,12 +68,13 @@ struct DoorbellSettingsView: View {
     private func load() {
         if let preset {
             config = preset.config
-            ringsClosed = preset.ringsClosed
+            devices = preset.devices
+            ringing = preset.ringing
             return
         }
         config = DoorbellConfig.load(server: server) ?? DoorbellConfig.detect(store)
         if let c = config, DoorbellConfig.load(server: server) == nil { save(c) }
-        Task { await loadRingsClosed() }
+        Task { await loadRinging() }
     }
 
     private func save(_ c: DoorbellConfig?) {
@@ -106,7 +110,7 @@ struct DoorbellSettingsView: View {
                                                  set: { v in var n = c; n.go2rtcStream = v.isEmpty ? nil : v; save(n) }),
                   prompt: "none")
         } header: { Text("Intercom") } footer: {
-            Text("Answer / hang-up: the intercom's own buttons, pressed when you answer and hang up. \"Hang up right after answering\" frees the door station for talking once the indoor station went quiet (Hikvision). Talking goes through Home Assistant where the camera supports two-way audio; for others (e.g. Hikvision) name a stream of the go2rtc add-on – admin users only.")
+            Text("Answer / hang-up: the intercom's own buttons, pressed when you answer and hang up. \"Hang up right after answering\" frees the door station for talking once the indoor station went quiet (Hikvision). Talking goes through Home Assistant where the camera supports two-way audio; for others (e.g. Hikvision) name a go2rtc stream – for every user through the WebRTC Camera integration, without it admins only.")
         }
     }
 
@@ -148,50 +152,70 @@ struct DoorbellSettingsView: View {
 
     // MARK: - Ringing with the app closed
 
+    /// One Homatic device registered in HA (its `mobile_app` entry) and the `notify` service that reaches it.
+    struct RingDevice: Hashable {
+        let name: String
+        let service: String
+    }
+
     @ViewBuilder private func closedSection(_ c: DoorbellConfig) -> some View {
-        if !kioskEnabled {
+        if isAdmin {
+            // Admins choose for every Homatic device – family members' phones included (they can't write automations).
             Section {
-                Toggle(isOn: Binding(get: { ringsClosed }, set: { on in Task { await setRingsClosed(on, c) } })) {
-                    HStack {
-                        Text("Ring when the app is closed")
-                        if busy { Spacer(); ProgressView() }
-                    }
+                if devices.isEmpty {
+                    Text("No Homatic devices with notifications in Home Assistant yet.").foregroundStyle(.secondary)
                 }
-                .disabled(busy || !canRingClosed)
+                ForEach(devices, id: \.self) { d in
+                    Toggle(isOn: Binding(get: { ringing.contains(d.service) }, set: { on in Task { await setRinging(d.service, on, c) } })) {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(d.name)
+                                if d.service == ownService { Text("This device").font(.caption).foregroundStyle(.secondary) }
+                            }
+                            if busyService == d.service { Spacer(); ProgressView() }
+                        }
+                    }
+                    .disabled(busyService != nil)
+                }
+            } header: {
+                Text("Ring when the app is closed")
             } footer: {
-                Text(closedFooter)
+                Text("Like a phone call: rings and shows the caller even when the phone is locked. The app keeps an automation in Home Assistant (\"Homatic – …\") that calls every device turned on here.")
+            }
+        } else if !kioskEnabled {
+            Section {
+                Toggle("Ring when the app is closed", isOn: .constant(false)).disabled(true)
+            } footer: {
+                Text("Needs an admin user in Home Assistant. An admin can turn it on for this device in their own app: Profile → Doorbell.")
             }
         }
     }
 
-    private var canRingClosed: Bool {
-        guard preset == nil else { return preset!.admin }
-        return isAdmin && PushRegistration.hasVoIP(push.registration?.pushToken)
-    }
+    private var ownService: String? { preset == nil ? push.registration?.service : preset?.devices.first?.service }
 
-    private var closedFooter: LocalizedStringKey {
-        if !isAdmin { return "Needs an admin user in Home Assistant: the app writes an automation there that calls this device." }
-        if preset == nil, !PushRegistration.hasVoIP(push.registration?.pushToken) {
-            return "Turn on notifications first (Profile → Notifications)."
+    /// The Homatic devices in HA (admins only: `config_entries/get`) and which of them the automation calls.
+    private func loadRinging() async {
+        guard preset == nil, isAdmin, let c = config else { return }
+        if let entries = try? await store.connection.command(["type": "config_entries/get", "domain": "mobile_app"]).array {
+            devices = entries.compactMap { $0["title"]?.string }
+                .filter { $0.hasSuffix(" Homatic") }
+                .map { RingDevice(name: $0.replacingOccurrences(of: " Homatic", with: ""), service: PushRegistration.service(deviceName: $0)) }
+                .sorted { ($0.service == ownService ? 0 : 1, $0.name) < ($1.service == ownService ? 0 : 1, $1.name) }
         }
-        return "Like a phone call: rings and shows the caller even when the phone is locked. The app keeps an automation in Home Assistant (\"Homatic – …\") that calls every device with this on."
+        if let a = try? await DoorbellAutomation.load(c) { ringing = Set(DoorbellAutomation.services(in: a)) }
     }
 
-    private func loadRingsClosed() async {
-        guard let c = config, let service = push.registration?.service, isAdmin,
-              let a = try? await DoorbellAutomation.load(c) else { return }
-        ringsClosed = DoorbellAutomation.services(in: a).contains(service)
-    }
-
-    private func setRingsClosed(_ on: Bool, _ c: DoorbellConfig) async {
-        guard preset == nil else { ringsClosed = on; return }
-        guard let service = push.registration?.service else { return }
-        busy = true; defer { busy = false }
+    private func setRinging(_ service: String, _ on: Bool, _ c: DoorbellConfig) async {
+        guard preset == nil else {
+            if on { ringing.insert(service) } else { ringing.remove(service) }
+            return
+        }
+        busyService = service; defer { busyService = nil }
         error = nil
         do {
             try await DoorbellAutomation.set(service, ringing: on, config: c)
-            ringsClosed = on
-            Telemetry.signal("Doorbell.ringsClosed", ["on": String(on)])
+            if on { ringing.insert(service) } else { ringing.remove(service) }
+            Telemetry.signal("Doorbell.ringsClosed", ["on": String(on), "own": String(service == ownService)])
         } catch {
             self.error = error.localizedDescription
         }

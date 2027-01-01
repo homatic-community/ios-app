@@ -531,7 +531,8 @@ final class KioskChannel {
         }
         if let cmd = KioskCommand(event: event) {
             onCommand(cmd)
-        } else {
+        } else if event["data"]?["homatic_call"] == nil {
+            // A doorbell call (an admin added this device to the doorbell automation): the open app rings by itself.
             Self.notify(event)
         }
     }
