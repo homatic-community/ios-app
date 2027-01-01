@@ -27,6 +27,24 @@
       },
       "shouldTranslate" : false
     },
+    "NSCameraUsageDescription" : {
+      "comment" : "Privacy - Camera Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Homatic doesn't use your camera. The video call library it uses for the doorbell includes camera code, so iOS asks for this text."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Homatic nem használja a kamerádat. A kaputelefonhoz használt videóhívás-könyvtár tartalmaz kamerakódot, ezért kéri az iOS ezt a szöveget."
+          }
+        }
+      }
+    },
     "NSFaceIDUsageDescription" : {
       "comment" : "Privacy - Face ID Usage Description",
       "extractionState" : "extracted_with_value",

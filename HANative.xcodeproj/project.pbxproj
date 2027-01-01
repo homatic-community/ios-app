@@ -426,13 +426,14 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = HANative.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 40;
+				CURRENT_PROJECT_VERSION = 41;
 				DEVELOPMENT_TEAM = 2MABC8U5QU;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Homatic;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "To reach the Home Assistant server on the local network.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Homatic doesn't use your camera. The video call library it uses for the doorbell includes camera code, so iOS asks for this text.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Doorbell: so you can talk to the visitor at the door.";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Kiosk mode: Face ID unlocks the hidden tab bar and settings on a wall-mounted device.";
 				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "If you turn on Location in Homatic: your location goes to your own Home Assistant, also in the background, so zones and people know when you arrive or leave.";
@@ -460,13 +461,14 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = HANative.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 40;
+				CURRENT_PROJECT_VERSION = 41;
 				DEVELOPMENT_TEAM = 2MABC8U5QU;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Homatic;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "To reach the Home Assistant server on the local network.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Homatic doesn't use your camera. The video call library it uses for the doorbell includes camera code, so iOS asks for this text.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Doorbell: so you can talk to the visitor at the door.";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Kiosk mode: Face ID unlocks the hidden tab bar and settings on a wall-mounted device.";
 				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "If you turn on Location in Homatic: your location goes to your own Home Assistant, also in the background, so zones and people know when you arrive or leave.";
@@ -494,7 +496,7 @@
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_ENTITLEMENTS = HomaticWidgets/HomaticWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 40;
+				CURRENT_PROJECT_VERSION = 41;
 				DEVELOPMENT_TEAM = 2MABC8U5QU;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = HomaticWidgets/Info.plist;
@@ -521,7 +523,7 @@
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_ENTITLEMENTS = HomaticWidgets/HomaticWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 40;
+				CURRENT_PROJECT_VERSION = 41;
 				DEVELOPMENT_TEAM = 2MABC8U5QU;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = HomaticWidgets/Info.plist;
@@ -547,7 +549,7 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 40;
+				CURRENT_PROJECT_VERSION = 41;
 				DEVELOPMENT_TEAM = 2MABC8U5QU;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 0.2.0;
@@ -565,7 +567,7 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 40;
+				CURRENT_PROJECT_VERSION = 41;
 				DEVELOPMENT_TEAM = 2MABC8U5QU;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 0.2.0;
@@ -584,7 +586,7 @@
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_ENTITLEMENTS = HomaticNotifications/HomaticNotifications.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 40;
+				CURRENT_PROJECT_VERSION = 41;
 				DEVELOPMENT_TEAM = 2MABC8U5QU;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = HomaticNotifications/Info.plist;
@@ -610,7 +612,7 @@
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_ENTITLEMENTS = HomaticNotifications/HomaticNotifications.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 40;
+				CURRENT_PROJECT_VERSION = 41;
 				DEVELOPMENT_TEAM = 2MABC8U5QU;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = HomaticNotifications/Info.plist;
