@@ -214,6 +214,16 @@
         }
       }
     },
+    "Answer / hang-up: the intercom's own buttons, pressed when you answer and hang up. \"Hang up right after answering\" frees the door station for talking once the indoor station went quiet (Hikvision). Talking goes through Home Assistant where the camera supports two-way audio; for others (e.g. Hikvision) name a stream of the go2rtc add-on – admin users only." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fogadás / bontás: a kaputelefon saját gombjai, a hívás fogadásakor és bontásakor nyomja meg őket az app. A „Bontás rögtön a fogadás után” felszabadítja a kültérit a beszédhez, miután a beltéri elhallgatott (Hikvision). A beszéd a Home Assistanton át megy, ahol a kamera tudja a kétirányú hangot; másoknál (pl. Hikvision) add meg a go2rtc add-on egy streamjét – csak admin usernek."
+          }
+        }
+      }
+    },
     "Answer without opening the app" : {
       "localizations" : {
         "hu" : {
@@ -2275,6 +2285,26 @@
         }
       }
     },
+    "Answer" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fogadás"
+          }
+        }
+      }
+    },
+    "Answer button" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fogadás gomb"
+          }
+        }
+      }
+    },
     "Appearance" : {
       "localizations" : {
         "hu" : {
@@ -2425,6 +2455,26 @@
         }
       }
     },
+    "Call ended" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hívás vége"
+          }
+        }
+      }
+    },
+    "Camera" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kamera"
+          }
+        }
+      }
+    },
     "Can't be expanded" : {
       "localizations" : {
         "hu" : {
@@ -2535,6 +2585,16 @@
         }
       }
     },
+    "Connecting the microphone…" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mikrofon kapcsolódása…"
+          }
+        }
+      }
+    },
     "Connecting…" : {
       "localizations" : {
         "hu" : {
@@ -2591,6 +2651,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hűtés"
+          }
+        }
+      }
+    },
+    "Couldn't connect to the camera." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nem sikerült csatlakozni a kamerához."
           }
         }
       }
@@ -2712,6 +2782,16 @@
         }
       }
     },
+    "Decline" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elutasítás"
+          }
+        }
+      }
+    },
     "Decrease" : {
       "localizations" : {
         "hu" : {
@@ -2742,6 +2822,26 @@
         }
       }
     },
+    "Detect again" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Felismerés újra"
+          }
+        }
+      }
+    },
+    "Detect again keeps the camera and the go2rtc stream. Test ring rings only here; the door isn't opened unless you tap Open door." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Felismerés újra megtartja a kamerát és a go2rtc streamet. A Próbacsengetés csak itt csenget; az ajtó csak akkor nyílik, ha a Nyitásra koppintasz."
+          }
+        }
+      }
+    },
     "Detected" : {
       "localizations" : {
         "hu" : {
@@ -2758,6 +2858,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nincs kapcsolat"
+          }
+        }
+      }
+    },
+    "Door opened" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajtó kinyitva"
+          }
+        }
+      }
+    },
+    "Doorbell" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaputelefon"
+          }
+        }
+      }
+    },
+    "Doorbell on this device" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaputelefon ezen az eszközön"
           }
         }
       }
@@ -2912,6 +3042,36 @@
         }
       }
     },
+    "Hang up" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bontás"
+          }
+        }
+      }
+    },
+    "Hang up right after answering" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bontás rögtön a fogadás után"
+          }
+        }
+      }
+    },
+    "Hang-up button" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bontás gomb"
+          }
+        }
+      }
+    },
     "Heating" : {
       "localizations" : {
         "hu" : {
@@ -3052,6 +3212,16 @@
         }
       }
     },
+    "Intercom" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hívásvezérlés"
+          }
+        }
+      }
+    },
     "Invalid local address" : {
       "localizations" : {
         "hu" : {
@@ -3182,12 +3352,32 @@
         }
       }
     },
+    "Like a phone call: rings and shows the caller even when the phone is locked. The app keeps an automation in Home Assistant (\"Homatic – …\") that calls every device with this on." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mint egy telefonhívás: lezárt telefonon is csenget és mutatja, ki hív. Az app a Home Assistantban egy automatizmust tart fenn („Homatic – …”), ami minden eszközt felhív, ahol ez be van kapcsolva."
+          }
+        }
+      }
+    },
     "Line: average · band: min–max" : {
       "localizations" : {
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vonal: átlag · sáv: min–max"
+          }
+        }
+      }
+    },
+    "Listening only – this camera can't take your voice" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Csak hallgatás – ez a kamera nem tudja átvinni a hangodat"
           }
         }
       }
@@ -3342,6 +3532,16 @@
         }
       }
     },
+    "Missed doorbell ring" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nem fogadott csengetés"
+          }
+        }
+      }
+    },
     "Mode" : {
       "localizations" : {
         "hu" : {
@@ -3442,6 +3642,16 @@
         }
       }
     },
+    "Needs an admin user in Home Assistant: the app writes an automation there that calls this device." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Admin user kell a Home Assistantban: az app ott egy automatizmust ír, ami felhívja ezt az eszközt."
+          }
+        }
+      }
+    },
     "Net export to the grid" : {
       "localizations" : {
         "hu" : {
@@ -3468,6 +3678,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Új"
+          }
+        }
+      }
+    },
+    "No camera set for the doorbell." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nincs kamera beállítva a kaputelefonhoz."
           }
         }
       }
@@ -3538,6 +3758,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nincs Music Assistant lejátszó"
+          }
+        }
+      }
+    },
+    "No doorbell found. Pick its ring signal:" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nem találtam kaputelefont. Válaszd ki a csengetés jelét:"
           }
         }
       }
@@ -3712,12 +3942,52 @@
         }
       }
     },
+    "Open door" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nyitás"
+          }
+        }
+      }
+    },
+    "Open the door?" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kinyitod az ajtót?"
+          }
+        }
+      }
+    },
     "Open · %lld%%" : {
       "localizations" : {
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nyitva · %lld%%"
+          }
+        }
+      }
+    },
+    "Opened" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kinyitva"
+          }
+        }
+      }
+    },
+    "Opens the door" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajtónyitó"
           }
         }
       }
@@ -4112,6 +4382,56 @@
         }
       }
     },
+    "Ring" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Csengetés"
+          }
+        }
+      }
+    },
+    "Ring signal" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Csengetés jele"
+          }
+        }
+      }
+    },
+    "Ring when the app is closed" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Csengessen zárt appnál is"
+          }
+        }
+      }
+    },
+    "Ringing state" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Csengetés állapota"
+          }
+        }
+      }
+    },
+    "Ringing…" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Csengetnek…"
+          }
+        }
+      }
+    },
     "Run" : {
       "localizations" : {
         "hu" : {
@@ -4302,12 +4622,32 @@
         }
       }
     },
+    "Someone is at the door" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Csengetnek a kapunál"
+          }
+        }
+      }
+    },
     "Sort by" : {
       "localizations" : {
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rendezés"
+          }
+        }
+      }
+    },
+    "Speaker" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hangszóró"
           }
         }
       }
@@ -8412,6 +8752,16 @@
         }
       }
     },
+    "Test ring" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Próbacsengetés"
+          }
+        }
+      }
+    },
     "Thanks for the feedback!" : {
       "localizations" : {
         "hu" : {
@@ -8852,6 +9202,16 @@
         }
       }
     },
+    "The go2rtc add-on isn't installed." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A go2rtc add-on nincs telepítve."
+          }
+        }
+      }
+    },
     "The tab bar and these settings come back only after the device unlock. With Face ID, anyone whose face is set up on this device can unlock it." : {
       "localizations" : {
         "hu" : {
@@ -8868,6 +9228,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hogy a kezdőképernyő-gesztussal se lehessen kilépni, kapcsold be az Irányított hozzáférést (Beállítások → Kisegítő lehetőségek → Irányított hozzáférés), és a Homaticban nyomd meg háromszor az oldalsó gombot. Ezt az app magától nem tudja kikényszeríteni."
+          }
+        }
+      }
+    },
+    "Turn on notifications first (Profile → Notifications)." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Előbb kapcsold be az értesítéseket (Profil → Értesítések)."
           }
         }
       }
@@ -8998,6 +9368,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Képernyővédő indítása"
+          }
+        }
+      }
+    },
+    "When it rings, a call screen comes up with the camera, the door opener and – where the camera can – talking." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Csengetéskor hívásképernyő jelenik meg a kamerával, az ajtónyitóval és – ahol a kamera tudja – beszéddel."
+          }
+        }
+      }
+    },
+    "go2rtc stream" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "go2rtc stream"
+          }
+        }
+      }
+    },
+    "none" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nincs"
           }
         }
       }

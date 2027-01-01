@@ -359,6 +359,9 @@ struct RootView: View {
             }
         }
         .animation(.easeInOut(duration: 0.6), value: kiosk.dimmed)
+        // Over the screen saver too: a ring wakes the kiosk.
+        .doorbell(kiosk)
+        .environment(store)
         .statusBarHidden(kioskEnabled && kioskHideStatusBar)
         .persistentSystemOverlays(kioskEnabled ? .hidden : .automatic)
         .onChange(of: kioskConfig, initial: true) { _, c in kiosk.config = c }
@@ -580,6 +583,9 @@ struct ProfileView: View {
                     } label: {
                         Label("Kiosk mode", systemImage: "rectangle.inset.filled")
                     }
+                }
+                NavigationLink { DoorbellSettingsView() } label: {
+                    Label("Doorbell", systemImage: "video.doorbell")
                 }
                 NavigationLink { CommunityExtensionsView() } label: {
                     LabeledContent {

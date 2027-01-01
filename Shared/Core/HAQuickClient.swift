@@ -62,6 +62,21 @@ enum HAQuickClient {
         try await request(path, method: "POST", body: try body.data())
     }
 
+    /// Any REST call (`method`: GET / POST / DELETE), e.g. the doorbell's automation config.
+    @discardableResult
+    static func send(_ path: String, method: String, body: JSON? = nil) async throws -> JSON {
+        try await request(path, method: method, body: try body?.data())
+    }
+
+    /// The server and a valid access token over the picked route, plus a session that presents the client
+    /// certificate – for connections this client doesn't make itself (the doorbell's call signalling WebSocket).
+    static func endpoint() async throws -> (base: URL, token: String, session: URLSession) {
+        guard let c = Credentials.load() else { throw Failure.signedOut }
+        if auth?.auth != c.auth { auth = HAAuth(c.auth) }
+        guard let auth, let (base, _) = await route(c) else { throw HAError.notHome }
+        return (base, try await auth.accessToken(base: base), .haShared)
+    }
+
     /// Raw bytes (notification images: `camera_proxy`, `/api/image/...`).
     static func data(_ path: String) async throws -> Data {
         try await raw(path, method: "GET", body: nil)

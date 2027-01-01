@@ -22,6 +22,41 @@ struct ProfileStory {
         case kioskEntities
         /// A dashboard in kiosk mode: the tab bar hidden.
         case kioskDashboard
+        /// The doorbell's call screen.
+        case doorbellCall(DoorbellStory)
+        /// Profile → Doorbell; nil preset config: nothing detected.
+        case doorbellSettings(found: Bool, admin: Bool)
+        /// Profile → Doorbell → a searchable entity list (the door opener).
+        case doorbellEntities
+    }
+
+    /// One moment of a doorbell call.
+    struct DoorbellStory {
+        var phase: DoorbellCall.Phase = .ringing
+        /// nil: no media object (the camera's still); else the far end can / can't take the microphone.
+        var canTalk: Bool? = true
+        var muted = false
+        var micConnecting = false
+        var unlock: DoorbellCall.Unlock = .idle
+        var camera = true
+    }
+
+    static let doorbell = DoorbellConfig(name: "Bejárat", signal: "sensor.main_door_call_state", ringValue: "ringing",
+                                         camera: "camera.kapu", unlock: "switch.main_door_door_relay_0",
+                                         answer: "button.main_door_answer_call_2", hangup: "button.main_door_hangup_call_2",
+                                         go2rtcStream: "kapu")
+
+    static let doorbellStates: [String: JSON] = [
+        "camera.kapu": ["s": "idle", "a": ["friendly_name": "Kapu kamera", "entity_picture": "/api/camera_proxy/camera.kapu?token=x"]],
+        "sensor.main_door_call_state": ["s": "ringing", "a": ["friendly_name": "main_door Call state"]],
+        "switch.main_door_door_relay_0": ["s": "off", "a": ["friendly_name": "Bejárati ajtó"]],
+        "button.main_door_answer_call_2": ["s": "unknown", "a": ["friendly_name": "main_door Answer call"]],
+        "button.main_door_hangup_call_2": ["s": "unknown", "a": ["friendly_name": "main_door Hangup call"]],
+    ]
+
+    private static func doorbellCall(_ title: String, _ s: DoorbellStory) -> Story {
+        Story(group: "Kaputelefon", title: title, config: [:], variants: [Story.Variant(name: "alap", states: doorbellStates)],
+              kind: .profile(ProfileStory(screen: .doorbellCall(s), height: 760)))
     }
 
     enum Feedback {
@@ -46,10 +81,10 @@ struct ProfileStory {
 
     static let stories: [Story] = [
         Story(group: "Profil", title: "Főoldal", config: [:], variants: [Story.Variant(name: "alap", states: me)],
-              kind: .profile(ProfileStory(screen: .main, height: 1350))),
+              kind: .profile(ProfileStory(screen: .main, height: 1420))),
         Story(group: "Profil", title: "Főoldal – kép nélkül", config: [:],
               variants: [Story.Variant(name: "alap", states: ["person.demo": ["s": "home", "a": ["user_id": "mock"]]])],
-              kind: .profile(ProfileStory(screen: .main, height: 1350))),
+              kind: .profile(ProfileStory(screen: .main, height: 1420))),
         Story(group: "Profil", title: "Megjelenés", config: [:], variants: [Story.Variant(name: "alap", states: [:])],
               kind: .profile(ProfileStory(screen: .appearance, height: 400))),
         Story(group: "Profil", title: "Alsó sáv", config: [:], variants: [Story.Variant(name: "alap", states: [:])],
@@ -110,6 +145,25 @@ struct ProfileStory {
         Story(group: "Kiosk", title: "Dashboard tabbár nélkül", config: [:],
               variants: [Story.Variant(name: "alap", states: kioskStates)],
               kind: .profile(ProfileStory(screen: .kioskDashboard, height: 700))),
+        doorbellCall("Hívás – csenget", .init()),
+        doorbellCall("Hívás – beszélgetés", .init(phase: .active)),
+        doorbellCall("Hívás – némítva", .init(phase: .active, muted: true)),
+        doorbellCall("Hívás – mikrofon kapcsolódik", .init(phase: .active, micConnecting: true)),
+        doorbellCall("Hívás – csak hallgatás", .init(phase: .active, canTalk: false)),
+        doorbellCall("Hívás – nyitás folyamatban", .init(unlock: .busy)),
+        doorbellCall("Hívás – nyitás hiba", .init(phase: .active, unlock: .failed("Entity not found"))),
+        doorbellCall("Hívás – kinyitva", .init(phase: .ended, unlock: .done)),
+        doorbellCall("Hívás – kamera nélkül", .init(canTalk: nil, camera: false)),
+        Story(group: "Kaputelefon", title: "Beállítások", config: [:], variants: [Story.Variant(name: "alap", states: doorbellStates)],
+              kind: .profile(ProfileStory(screen: .doorbellSettings(found: true, admin: true), height: 1300))),
+        Story(group: "Kaputelefon", title: "Beállítások – nem admin", config: [:],
+              variants: [Story.Variant(name: "alap", states: doorbellStates)],
+              kind: .profile(ProfileStory(screen: .doorbellSettings(found: true, admin: false), height: 1300))),
+        Story(group: "Kaputelefon", title: "Entitás választó", config: [:], variants: [Story.Variant(name: "alap", states: doorbellStates)],
+              kind: .profile(ProfileStory(screen: .doorbellEntities, height: 500))),
+        Story(group: "Kaputelefon", title: "Beállítások – nincs kaputelefon", config: [:],
+              variants: [Story.Variant(name: "alap", states: [:])],
+              kind: .profile(ProfileStory(screen: .doorbellSettings(found: false, admin: true), height: 400))),
         Story(group: "Betöltés", title: "Betöltés", config: [:], variants: [Story.Variant(name: "alap", states: [:])],
               kind: .loading(height: 500)),
         Story(group: "Kapcsolat", title: "Kapcsolódás", config: [:], variants: [Story.Variant(name: "alap", states: [:])],
@@ -226,9 +280,25 @@ struct ProfileStoryScreen: View {
                 Tab("Profile", systemImage: "person.crop.circle") { Color.clear.kioskTabBar(kiosk) }
             }
             .overlay(alignment: .top) { ConnectionIndicator().padding(.top, 52) }
+        case .doorbellCall(let s):
+            DoorbellScreen(call: Self.call(s), now: Date(timeIntervalSince1970: 1_767_261_421))
         default:
             screens
         }
+    }
+
+    /// A call 1:15 into the fixed clock.
+    private static func call(_ s: ProfileStory.DoorbellStory) -> DoorbellCall {
+        var config = ProfileStory.doorbell
+        if !s.camera { config.camera = nil; config.go2rtcStream = nil }
+        let c = DoorbellCall(id: "story", config: config, viaCallKit: false, started: Date(timeIntervalSince1970: 1_767_261_346))
+        c.phase = s.phase
+        c.muted = s.muted
+        c.micConnecting = s.micConnecting
+        c.unlock = s.unlock
+        c.speaker = true
+        c.media = s.canTalk.map { DoorbellMedia.preview(canTalk: $0) }
+        return c
     }
 
     private var screens: some View {
@@ -237,7 +307,13 @@ struct ProfileStoryScreen: View {
             case .kiosk(let passcode):
                 KioskSettingsView(preset: .init(enabled: true, authAvailable: passcode))
             case .kioskEntities: KioskEntitiesView(preset: Array(ProfileStory.kioskEntities.prefix(4)))
-            case .screensaver, .kioskDashboard: EmptyView()
+            case .screensaver, .kioskDashboard, .doorbellCall: EmptyView()
+            case .doorbellEntities:
+                EntityChoiceList(title: "Opens the door", ids: ["button.main_door_answer_call_2", "button.main_door_hangup_call_2",
+                                                                "switch.main_door_door_relay_0"],
+                                 selection: .constant("switch.main_door_door_relay_0"))
+            case .doorbellSettings(let found, let admin):
+                DoorbellSettingsView(preset: .init(config: found ? ProfileStory.doorbell : nil, ringsClosed: admin, admin: admin))
             case .main:
                 ProfileView(others: ProfileStory.others, onSignOut: {})
                     .scrollContentBackground(.hidden)

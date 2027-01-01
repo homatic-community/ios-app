@@ -98,6 +98,24 @@
           }
         }
       }
+    },
+    "NSMicrophoneUsageDescription" : {
+      "comment" : "Privacy - Microphone Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Doorbell: so you can talk to the visitor at the door."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaputelefon: hogy beszélni tudj a kapunál álló látogatóval."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

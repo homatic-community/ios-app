@@ -21,6 +21,8 @@ final class PushManager {
     private var tokenWaiter: CheckedContinuation<Data, Error>?
     /// The latest APNs token of this launch.
     private var lastToken: Data?
+    /// The PushKit (VoIP) token (`DoorbellVoIP`): sent along with the APNs one, for doorbell calls.
+    private var voipToken: Data?
     /// A token update to HA in flight (launch and activation both hand over the token).
     private var updatingToken = false
     /// `kioskStarted` updated the registration's `app_data` this launch.
@@ -78,7 +80,7 @@ final class PushManager {
                 Telemetry.signal("Push.enable", ["result": "denied"])
                 return
             }
-            let token = PushRegistration.token(try await deviceToken())
+            let token = PushRegistration.token(try await deviceToken(), voip: voipToken)
             if var r = registration {
                 do {
                     try await updateRegistration(r.webhookID, token: token)
@@ -212,7 +214,7 @@ final class PushManager {
         // Launches with an existing registration: tell HA if APNs handed out a new token (reinstall, restore, debug →
         // TestFlight: sandbox → prod). Right after launch HA may not be reachable yet, so a few retries here, and
         // `syncToken` tries again on every return to the foreground.
-        let t = PushRegistration.token(token)
+        let t = PushRegistration.token(token, voip: voipToken)
         guard Self.available, let current = registration?.pushToken, current != t, !updatingToken else { return }
         updatingToken = true
         Task {
@@ -234,6 +236,13 @@ final class PushManager {
                 }
             }
         }
+    }
+
+    /// PushKit handed out (or dropped) its token: HA gets the combined token, like a new APNs one.
+    func didRegisterVoIP(_ token: Data?) {
+        guard voipToken != token else { return }
+        voipToken = token
+        if let lastToken, tokenWaiter == nil { didRegister(lastToken) }
     }
 
     func didFail(_ error: Error) {
@@ -310,6 +319,11 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         MainActor.assumeIsolated { LocationTracker.shared.resume() }
         MetricReports.shared.apply()
         Telemetry.start()
+        // Doorbell calls: the VoIP push that launched the app (in the background) comes right after.
+        MainActor.assumeIsolated {
+            DoorbellMedia.configureAudio()
+            DoorbellVoIP.shared.start()
+        }
         return true
     }
 

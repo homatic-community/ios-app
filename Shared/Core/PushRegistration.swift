@@ -67,13 +67,21 @@ struct PushRegistration: Codable, Equatable {
     }
 
     /// `sandbox:<hex>` / `prod:<hex>`: the relay picks the APNs host by it. Debug builds are signed for the
-    /// development environment, TestFlight / App Store ones for production.
-    static func token(_ deviceToken: Data) -> String {
+    /// development environment, TestFlight / App Store ones for production. `voip`: the PushKit token, appended as
+    /// `;voip:<hex>` – the relay sends doorbell calls there (CallKit rings even with the app closed).
+    static func token(_ deviceToken: Data, voip: Data? = nil) -> String {
         #if DEBUG
         let env = "sandbox"
         #else
         let env = "prod"
         #endif
-        return env + ":" + deviceToken.map { String(format: "%02x", $0) }.joined()
+        var t = env + ":" + hex(deviceToken)
+        if let voip { t += ";voip:" + hex(voip) }
+        return t
     }
+
+    /// The token already has a PushKit part (this device can ring for doorbell calls).
+    static func hasVoIP(_ token: String?) -> Bool { token?.contains(";voip:") == true }
+
+    private static func hex(_ d: Data) -> String { d.map { String(format: "%02x", $0) }.joined() }
 }
