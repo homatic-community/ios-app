@@ -13,6 +13,8 @@ enum HAError: LocalizedError {
     case unauthorized(String)
     /// HA's `not_found` (e.g. a `mobile_app` webhook deleted in HA – the webhook itself still answers 200).
     case notFound(String)
+    /// HA's `unknown_command`: an integration the command belongs to isn't installed (e.g. Homatic).
+    case unknownCommand(String)
 
     var errorDescription: String? {
         switch self {
@@ -22,7 +24,7 @@ enum HAError: LocalizedError {
         case .configNotFound: return String(localized: "No config found.")
         case .timeout: return String(localized: "The server is not responding")
         case .notHome: return String(localized: "The local address is unreachable and no remote address is set")
-        case .unauthorized(let m), .notFound(let m): return m
+        case .unauthorized(let m), .notFound(let m), .unknownCommand(let m): return m
         }
     }
 }

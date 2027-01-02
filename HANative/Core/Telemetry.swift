@@ -89,6 +89,7 @@ enum Telemetry {
             case .notHome: return "notHome"
             case .unauthorized: return "unauthorized"
             case .notFound: return "notFound"
+            case .unknownCommand: return "unknownCommand"
             }
         case let e as ASWebAuthenticationSessionError: return "webAuth.\(e.code.rawValue)"
         case is DashboardStrategy.Unsupported: return "unsupportedStrategy"

@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// Profile → Doorbell: any video intercom in Home Assistant rings here like a call – the camera live, talking where the
-/// camera can, and the door's opener. Guessed from the entities, every part can be changed. Stored on this device.
+/// camera can, and the door's opener. With the Homatic integration in HA the setup comes from there (read-only here);
+/// without it it's guessed from the entities, every part can be changed, and it's stored on this device.
 struct DoorbellSettingsView: View {
     struct Preset {
         var config: DoorbellConfig?
@@ -10,6 +11,9 @@ struct DoorbellSettingsView: View {
         /// Homatic devices in HA, this device first; `ringing`: the ones the automation calls.
         var devices: [RingDevice] = []
         var ringing: Set<String> = []
+        /// Set up in the Homatic integration (HA) instead of on this device; `homaticDevices`: its device list (admins).
+        var remote: DoorbellRemote?
+        var homaticDevices: [HomaticDevice] = []
     }
 
     /// nil: the live settings; fixed for stories.
@@ -23,10 +27,14 @@ struct DoorbellSettingsView: View {
     @State private var ringing: Set<String> = []
     @State private var busyService: String?
     @State private var error: String?
+    @State private var integration = DoorbellIntegration.shared
+    @State private var homaticDevices: [HomaticDevice] = []
+    @Environment(\.openURL) private var openURL
 
     private var server: String { store.credentials.auth.id }
     private var isAdmin: Bool { preset?.admin ?? store.isAdmin }
     private var push: PushManager { .shared }
+    private var remote: DoorbellRemote? { preset == nil ? integration.remote(server: server) : preset?.remote }
 
     var body: some View {
         Form {
@@ -35,7 +43,9 @@ struct DoorbellSettingsView: View {
             } footer: {
                 Text("When it rings, a call screen comes up with the camera, the door opener and – where the camera can – talking.")
             }
-            if let c = config {
+            if let remote {
+                integrationSections(remote)
+            } else if let c = config {
                 setup(c)
                 closedSection(c)
                 Section {
@@ -63,6 +73,11 @@ struct DoorbellSettingsView: View {
         .navigationTitle("Doorbell")
         .navigationBarTitleDisplayMode(.inline)
         .task { load() }
+        .task(id: store.epoch) {
+            guard preset == nil, store.epoch > 0 else { return }
+            await integration.refresh(store)
+            await loadHomaticDevices()
+        }
     }
 
     private func load() {
@@ -70,8 +85,10 @@ struct DoorbellSettingsView: View {
             config = preset.config
             devices = preset.devices
             ringing = preset.ringing
+            homaticDevices = preset.homaticDevices
             return
         }
+        guard remote == nil else { return }
         config = DoorbellConfig.load(server: server) ?? DoorbellConfig.detect(store)
         if let c = config, DoorbellConfig.load(server: server) == nil { save(c) }
         Task { await loadRinging() }
@@ -150,6 +167,138 @@ struct DoorbellSettingsView: View {
         }
     }
 
+    // MARK: - Set up in Home Assistant (Homatic integration)
+
+    @ViewBuilder private func integrationSections(_ r: DoorbellRemote) -> some View {
+        if r.doorbells.isEmpty {
+            Section {
+                Text("No doorbell is set up in the Homatic integration yet.").foregroundStyle(.secondary)
+            }
+        }
+        ForEach(r.doorbells, id: \.signal) { c in
+            Section {
+                summaryRow("Ring signal", c.signal)
+                summaryRow("Camera", c.camera)
+                summaryRow("Opens the door", c.unlock)
+                if c.answer != nil { summaryRow("Answer button", c.answer) }
+                if c.hangup != nil { summaryRow("Hang-up button", c.hangup) }
+                LabeledContent("Talking") {
+                    Text(c.go2rtcStream.map { "go2rtc: \($0)" } ?? String(localized: "Home Assistant"))
+                }
+                Button { DoorbellCenter.shared.ring(c, id: "test-\(UUID().uuidString)") } label: {
+                    Label("Test ring", systemImage: "bell.and.waves.left.and.right")
+                }
+            } header: {
+                Text(c.name)
+            } footer: {
+                if c.signal == r.doorbells.last?.signal {
+                    Text("Set up in Home Assistant (Homatic integration), the same on every device. Test ring rings only here; the door isn't opened unless you tap Open door.")
+                }
+            }
+        }
+        if isAdmin {
+            Section {
+                Button {
+                    if let u = store.connection.baseURL?.appending(path: "config/integrations/integration/homatic") { openURL(u) }
+                } label: {
+                    Label("Set up in Home Assistant", systemImage: "arrow.up.forward.app")
+                }
+            }
+        }
+        integrationRingSection(r)
+    }
+
+    private func summaryRow(_ title: LocalizedStringKey, _ id: String?) -> some View {
+        LabeledContent(title) {
+            Text(id.map { store.entity($0).name } ?? String(localized: "None"))
+        }
+    }
+
+    /// HA rings the devices on its list: admins see and change every Homatic device, others their own.
+    @ViewBuilder private func integrationRingSection(_ r: DoorbellRemote) -> some View {
+        if isAdmin {
+            Section {
+                if homaticDevices.isEmpty {
+                    Text("No Homatic devices with notifications in Home Assistant yet.").foregroundStyle(.secondary)
+                }
+                ForEach(homaticDevices, id: \.id) { d in
+                    Toggle(isOn: Binding(get: { d.ring }, set: { on in Task { await setHomaticRing(d.id, on) } })) {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(d.name)
+                                if let note = note(d, own: d.id == r.device?.id) {
+                                    Text(note).font(.caption).foregroundStyle(d.problems.isEmpty ? Color.secondary : Color.orange)
+                                }
+                            }
+                            if busyService == d.id { Spacer(); ProgressView() }
+                        }
+                    }
+                    .disabled(busyService != nil)
+                }
+            } header: {
+                Text("Ring when the app is closed")
+            } footer: {
+                Text("Like a phone call: rings and shows the caller even when the phone is locked. Home Assistant rings every device turned on here.")
+            }
+        } else if !kioskEnabled {
+            Section {
+                Toggle(isOn: Binding(get: { r.device?.ring == true }, set: { on in
+                    guard let id = r.device?.id else { return }
+                    Task { await setHomaticRing(id, on) }
+                })) {
+                    HStack {
+                        Text("Ring when the app is closed")
+                        if busyService != nil { Spacer(); ProgressView() }
+                    }
+                }
+                .disabled(r.device == nil || busyService != nil)
+            } footer: {
+                Text(r.device == nil
+                     ? "Turn notifications on first (Profile → Notifications): Home Assistant reaches this device through them."
+                     : "Like a phone call: rings and shows the caller even when the phone is locked.")
+            }
+        }
+    }
+
+    /// The caption under a device: this device, and what keeps it from ringing with the app closed.
+    private func note(_ d: HomaticDevice, own: Bool) -> String? {
+        var parts: [String] = []
+        if own { parts.append(String(localized: "This device")) } else if let u = d.user { parts.append(u) }
+        for p in d.problems {
+            switch p {
+            case "no_push": parts.append(String(localized: "no push token"))
+            case "no_voip": parts.append(String(localized: "no VoIP token"))
+            case "old_app": parts.append(String(localized: "old app version"))
+            default: break
+            }
+        }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
+    private func loadHomaticDevices() async {
+        guard preset == nil, isAdmin, remote != nil else { return }
+        if let list = try? await integration.devices(store: store) {
+            let own = remote?.device?.id
+            homaticDevices = list.sorted { ($0.id == own ? 0 : 1, $0.name) < ($1.id == own ? 0 : 1, $1.name) }
+        }
+    }
+
+    private func setHomaticRing(_ id: String, _ on: Bool) async {
+        func apply() {
+            if let i = homaticDevices.firstIndex(where: { $0.id == id }) { homaticDevices[i].ring = on }
+        }
+        guard preset == nil else { apply(); return }
+        busyService = id; defer { busyService = nil }
+        error = nil
+        do {
+            try await integration.setRing(id, on, store: store)
+            apply()
+            Telemetry.signal("Doorbell.ringsClosed", ["on": String(on), "own": String(id == remote?.device?.id), "source": "integration"])
+        } catch {
+            self.error = error.localizedDescription
+        }
+    }
+
     // MARK: - Ringing with the app closed
 
     /// One Homatic device registered in HA (its `mobile_app` entry) and the `notify` service that reaches it.
@@ -195,7 +344,7 @@ struct DoorbellSettingsView: View {
 
     /// The Homatic devices in HA (admins only: `config_entries/get`) and which of them the automation calls.
     private func loadRinging() async {
-        guard preset == nil, isAdmin, let c = config else { return }
+        guard preset == nil, isAdmin, remote == nil, let c = config else { return }
         if let entries = try? await store.connection.command(["type": "config_entries/get", "domain": "mobile_app"]).array {
             devices = entries.compactMap { $0["title"]?.string }
                 .filter { $0.hasSuffix(" Homatic") }

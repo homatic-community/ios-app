@@ -24,6 +24,10 @@ struct DoorbellConfig: Codable, Equatable, Sendable {
     /// Talk through a go2rtc add-on stream (HA's own camera chain carries no backchannel for e.g. Hikvision ISAPI).
     /// nil: HA's two-way audio, where the camera supports it (`camera/capabilities` → `two_way_audio`).
     var go2rtcStream: String?
+    /// Seconds an unanswered call rings (nil: `DoorbellCenter.ringTimeout`). Set in the Homatic integration.
+    var timeout: Int?
+    /// The Homatic integration's id of this doorbell (nil: set up on this device).
+    var id: String?
 
     enum SignalKind: Equatable { case state(String), event, binary }
 
@@ -73,7 +77,7 @@ struct DoorbellConfig: Codable, Equatable, Sendable {
 
     // MARK: - Call payload
 
-    /// The `homatic_call` object of a doorbell push (written by `DoorbellAutomation`).
+    /// The `homatic_call` object of a doorbell push (sent by the Homatic integration, or written by `DoorbellAutomation`).
     var payload: JSON {
         var o: [String: JSON] = ["name": .string(name), "signal": .string(signal)]
         if let ringValue { o["ring_value"] = .string(ringValue) }
@@ -83,11 +87,13 @@ struct DoorbellConfig: Codable, Equatable, Sendable {
         if let hangup { o["hangup"] = .string(hangup) }
         if hangUpOnAnswer == true { o["hangup_on_answer"] = true }
         if let go2rtcStream { o["go2rtc_stream"] = .string(go2rtcStream) }
+        if let timeout { o["timeout"] = .number(Double(timeout)) }
         return .object(o)
     }
 
     init(name: String, signal: String, ringValue: String? = nil, camera: String? = nil, unlock: String? = nil,
-         answer: String? = nil, hangup: String? = nil, hangUpOnAnswer: Bool? = nil, go2rtcStream: String? = nil) {
+         answer: String? = nil, hangup: String? = nil, hangUpOnAnswer: Bool? = nil, go2rtcStream: String? = nil,
+         timeout: Int? = nil, id: String? = nil) {
         self.name = name
         self.signal = signal
         self.ringValue = ringValue
@@ -97,13 +103,16 @@ struct DoorbellConfig: Codable, Equatable, Sendable {
         self.hangup = hangup
         self.hangUpOnAnswer = hangUpOnAnswer
         self.go2rtcStream = go2rtcStream
+        self.timeout = timeout
+        self.id = id
     }
 
     init?(payload j: JSON) {
         guard let signal = j["signal"]?.string else { return nil }
         self.init(name: j["name"]?.string ?? String(localized: "Doorbell"), signal: signal, ringValue: j["ring_value"]?.string,
                   camera: j["camera"]?.string, unlock: j["unlock"]?.string, answer: j["answer"]?.string,
-                  hangup: j["hangup"]?.string, hangUpOnAnswer: j["hangup_on_answer"]?.bool, go2rtcStream: j["go2rtc_stream"]?.string)
+                  hangup: j["hangup"]?.string, hangUpOnAnswer: j["hangup_on_answer"]?.bool, go2rtcStream: j["go2rtc_stream"]?.string,
+                  timeout: j["timeout"]?.int)
     }
 
     // MARK: - Detection

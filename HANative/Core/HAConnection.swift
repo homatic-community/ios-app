@@ -386,7 +386,8 @@ final class HAConnection {
                 let message = m.isEmpty ? String(localized: "Unknown error") : m
                 c.resume(throwing: code == "config_not_found" ? HAError.configNotFound
                          : code == "unauthorized" ? HAError.unauthorized(message)
-                         : code == "not_found" ? HAError.notFound(message) : HAError.server(message))
+                         : code == "not_found" ? HAError.notFound(message)
+                         : code == "unknown_command" ? HAError.unknownCommand(message) : HAError.server(message))
             }
         case "event":
             if let id = msg["id"]?.int, let h = subscriptions[id] { h(msg["event"] ?? .null) }

@@ -159,4 +159,74 @@ import Testing
         #expect(PushRegistration.hasVoIP(t))
         #expect(!PushRegistration.hasVoIP(PushRegistration.token(Data([0x0a]))))
     }
+
+    // MARK: - Homatic integration
+
+    /// `homatic/doorbells` as the integration answers it.
+    private static let integrationResult: JSON = [
+        "doorbells": [["id": "01SUB", "name": "Bejárati ajtó", "signal": "sensor.main_door_call_state", "ring_value": "ringing",
+                       "camera": "camera.192_168_2_151", "unlock": "switch.main_door_door_relay_0",
+                       "answer": "button.indoor_answer_call", "hangup": "button.indoor_hangup_call", "hangup_on_answer": true,
+                       "go2rtc_stream": "kapu", "timeout": 60]],
+        "device": ["id": "01DEV", "name": "Lilla’s iPhone Homatic", "service": "mobile_app_lillas_iphone_homatic", "ring": true],
+    ]
+
+    @Test func integrationDoorbellsParse() throws {
+        let r = try #require(DoorbellRemote(result: Self.integrationResult))
+        let c = try #require(r.doorbells.first)
+        #expect(c.id == "01SUB")
+        #expect(c.go2rtcStream == "kapu")
+        #expect(c.hangUpOnAnswer == true)
+        #expect(c.timeout == 60)
+        #expect(r.device == .init(id: "01DEV", name: "Lilla’s iPhone Homatic", service: "mobile_app_lillas_iphone_homatic", ring: true))
+        #expect(DoorbellRemote(result: ["doorbells": [], "device": .null])?.device == nil)
+        #expect(DoorbellRemote(result: .null) == nil)
+    }
+
+    @Test func timeoutTravelsInThePush() throws {
+        let c = DoorbellConfig(name: "Kapu", signal: "event.front_doorbell", timeout: 90)
+        #expect(DoorbellConfig(payload: c.payload)?.timeout == 90)
+        // A push's "id" is the ring's, not the doorbell's.
+        var p = c.payload.object ?? [:]
+        p["id"] = "1767261346"
+        #expect(DoorbellConfig(payload: .object(p))?.id == nil)
+    }
+
+    @Test func fetchTellsIntegrationFromNone() async {
+        var sent: JSON?
+        let ok = await DoorbellIntegration.fetch({ m in sent = m; return Self.integrationResult }, webhookID: "hook")
+        #expect(sent?["type"]?.string == "homatic/doorbells")
+        #expect(sent?["webhook_id"]?.string == "hook")
+        guard case .integration(let r) = ok else { Issue.record("no integration"); return }
+        #expect(r.doorbells.count == 1)
+        #expect(await DoorbellIntegration.fetch({ _ in throw HAError.unknownCommand("Unknown command.") }, webhookID: nil) == .none)
+        // Anything else (a reconnect, not loaded yet) keeps what was known.
+        #expect(await DoorbellIntegration.fetch({ _ in throw HAError.server("not_loaded") }, webhookID: nil) == .failed)
+        #expect(await DoorbellIntegration.fetch({ _ in throw HAError.timeout }, webhookID: nil) == .failed)
+    }
+
+    @Test func integrationBeatsTheLocalSetup() {
+        let server = "unit-test-doorbell"
+        let i = DoorbellIntegration()
+        DoorbellConfig.save(DoorbellConfig(name: "Helyi", signal: "event.local"), server: server)
+        defer { DoorbellConfig.save(nil, server: server); i.set(nil, server: server) }
+        #expect(i.configs(server: server).map(\.signal) == ["event.local"])
+        i.set(DoorbellRemote(doorbells: [DoorbellConfig(name: "HA", signal: "sensor.main_door_call_state")]), server: server)
+        #expect(i.configs(server: server).map(\.name) == ["HA"])
+        // Kept for the next launch.
+        #expect(DoorbellIntegration().configs(server: server).map(\.name) == ["HA"])
+        i.set(nil, server: server)
+        #expect(i.configs(server: server).map(\.signal) == ["event.local"])
+    }
+
+    @Test func homaticDevicesParse() {
+        let list = HomaticDevice.list(["devices": [
+            ["id": "a", "name": "Isti’s iPhone Homatic", "service": "mobile_app_istis_iphone_homatic", "user": "Isti", "ring": true,
+             "problems": []],
+            ["id": "b", "name": "Lilla’s iPhone Homatic", "service": "s", "ring": false, "problems": ["no_voip", "old_app"]],
+        ]])
+        #expect(list.map(\.name) == ["Isti’s iPhone", "Lilla’s iPhone"])
+        #expect(list[0].ring && list[0].user == "Isti")
+        #expect(list[1].problems == ["no_voip", "old_app"])
+    }
 }

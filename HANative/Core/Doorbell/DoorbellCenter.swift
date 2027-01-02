@@ -61,7 +61,7 @@ final class DoorbellCenter: NSObject {
 
     /// The call on screen (`DoorbellScreen`), kept a moment after it ended.
     private(set) var call: DoorbellCall?
-    /// How long an unanswered ring lasts.
+    /// How long an unanswered ring lasts (unless the doorbell sets its own, `DoorbellConfig.timeout`).
     var ringTimeout: TimeInterval = 45
 
     @ObservationIgnored private lazy var provider: CXProvider = {
@@ -143,8 +143,8 @@ final class DoorbellCenter: NSObject {
 
     /// The signal changed while the app is open (`DoorbellWatcher`): the intercom stopped ringing (answered on the
     /// indoor station, or dismissed) ends a call that is still ringing here.
-    func signalChanged(_ state: String) {
-        guard let c = call, c.phase == .ringing, c.config.isOver(state) else { return }
+    func signalChanged(_ state: String, signal: String) {
+        guard let c = call, c.phase == .ringing, c.config.signal == signal, c.config.isOver(state) else { return }
         end(c, reason: .answeredElsewhere)
     }
 
@@ -152,13 +152,13 @@ final class DoorbellCenter: NSObject {
     private func watchRing(_ c: DoorbellCall) {
         watch?.cancel()
         watch = Task { [weak self] in
-            let deadline = c.started.addingTimeInterval(self?.ringTimeout ?? 45)
+            let deadline = c.started.addingTimeInterval(c.config.timeout.map(TimeInterval.init) ?? self?.ringTimeout ?? 45)
             while !Task.isCancelled, c.phase == .ringing, Date() < deadline {
                 try? await Task.sleep(for: .seconds(2))
                 guard !Task.isCancelled, c.phase == .ringing else { return }
                 if UIApplication.shared.applicationState != .active, c.config.hasEndSignal,
                    let s = try? await HAQuickClient.state(c.config.signal)?.state {
-                    self?.signalChanged(s)
+                    self?.signalChanged(s, signal: c.config.signal)
                 }
             }
             guard !Task.isCancelled, c.phase == .ringing else { return }

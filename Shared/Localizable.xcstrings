@@ -9411,6 +9411,106 @@
           }
         }
       }
+    },
+    "No doorbell is set up in the Homatic integration yet." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Homatic integrációban még nincs kaputelefon beállítva."
+          }
+        }
+      }
+    },
+    "Talking" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beszéd"
+          }
+        }
+      }
+    },
+    "Set up in Home Assistant" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beállítás a Home Assistantban"
+          }
+        }
+      }
+    },
+    "Set up in Home Assistant (Homatic integration), the same on every device. Test ring rings only here; the door isn't opened unless you tap Open door." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Home Assistantban van beállítva (Homatic integráció), minden eszközön ugyanígy. A próbacsengetés csak itt csenget; az ajtó csak akkor nyílik, ha megnyomod a Nyitás gombot."
+          }
+        }
+      }
+    },
+    "Like a phone call: rings and shows the caller even when the phone is locked. Home Assistant rings every device turned on here." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mint egy telefonhívás: lezárt telefonon is csenget és mutatja, ki van a kapuban. A Home Assistant minden itt bekapcsolt eszközt kicsenget."
+          }
+        }
+      }
+    },
+    "Turn notifications on first (Profile → Notifications): Home Assistant reaches this device through them." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Előbb kapcsold be az értesítéseket (Profil → Értesítések): a Home Assistant ezeken keresztül éri el ezt az eszközt."
+          }
+        }
+      }
+    },
+    "Like a phone call: rings and shows the caller even when the phone is locked." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mint egy telefonhívás: lezárt telefonon is csenget és mutatja, ki van a kapuban."
+          }
+        }
+      }
+    },
+    "no push token" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nincs push token"
+          }
+        }
+      }
+    },
+    "no VoIP token" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nincs VoIP token"
+          }
+        }
+      }
+    },
+    "old app version" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "régi app verzió"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
