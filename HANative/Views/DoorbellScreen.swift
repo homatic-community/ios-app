@@ -244,19 +244,17 @@ private struct RTCVideo: UIViewRepresentable {
 
 /// While the app is open: the doorbell signals' changes become rings (`DoorbellCenter.ring`) and ends, the call screen
 /// covers everything, and a kiosk wakes and stays awake while it's up. The doorbells come from the Homatic integration
-/// when HA has it (asked at every connect), else from this device's own setup.
+/// (asked at every connect).
 struct DoorbellWatcher: ViewModifier {
     let kiosk: KioskController
     @Environment(HAStore.self) private var store
     @AppStorage(DoorbellConfig.enabledKey) private var enabled = true
     @State private var center = DoorbellCenter.shared
     @State private var integration = DoorbellIntegration.shared
-    /// Bumped when the settings change the setup (UserDefaults has no observation for the stored struct).
-    @AppStorage("doorbell_config_version") private var version = 0
 
     func body(content: Content) -> some View {
-        // Read again whenever the settings bump `version` or the integration answers.
-        let configs = enabled && version >= 0 ? integration.configs(server: store.credentials.auth.id) : []
+        // Read again whenever the integration answers.
+        let configs = enabled ? integration.configs(server: store.credentials.auth.id) : []
         content
             .overlay {
                 if let call = center.call {
@@ -283,8 +281,7 @@ struct DoorbellWatcher: ViewModifier {
             }
     }
 
-    /// The ring's id from the signal's `last_changed` – the same the Homatic integration (and the old
-    /// `DoorbellAutomation.idTemplate`) computes.
+    /// The ring's id from the signal's `last_changed` – the same the Homatic integration computes.
     static func ringID(_ changed: Date) -> String { String(Int(changed.timeIntervalSince1970)) }
 }
 

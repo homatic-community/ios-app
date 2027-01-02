@@ -2,73 +2,13 @@ import Foundation
 import Testing
 @testable import HANative
 
-/// Doorbell calls: guessing the setup, what counts as a ring, the automation the app writes, the VoIP push payload.
+/// Doorbell calls: what counts as a ring, the VoIP push payload, the Homatic integration's answers.
 @MainActor @Suite struct DoorbellTests {
-    /// The Hikvision Doorbell add-on's entities (as on the real server), plus noise.
-    private static let hikvision = ["sensor.main_door_call_state", "button.main_door_answer_call_2", "button.main_door_hangup_call_2",
-                                    "button.main_door_reject_call_2", "switch.main_door_door_relay_0", "switch.main_door_door_relay_1",
-                                    "event.main_door_ring", "camera.192_168_2_151", "sensor.kinti_homerseklet"]
-
-    @Test func detectsHikvision() throws {
-        let c = try #require(DoorbellConfig.detect(ids: Self.hikvision, attributes: { id in
-            id == "switch.main_door_door_relay_0" ? ["friendly_name": "Bejárati ajtó"] : [:]
-        }, device: { _ in nil }))
-        #expect(c.signal == "sensor.main_door_call_state")
-        #expect(c.ringValue == "ringing")
-        #expect(c.answer == "button.main_door_answer_call_2")
-        #expect(c.hangup == "button.main_door_hangup_call_2")
-        #expect(c.unlock == "switch.main_door_door_relay_0")
-        #expect(c.name == "Bejárati ajtó")
-        #expect(c.camera == nil) // the add-on has no camera of its own: picked in the settings
-    }
-
-    @Test func hikvisionWithIndoorStationAnswersAndReleasesOnIt() throws {
-        // Sorted like HA's entity list: the indoor station's call state comes first.
-        let ids = (Self.hikvision + ["button.indoor_reject_call", "button.indoor_answer_call", "button.indoor_hangup_call",
-                                     "button.indoor_broadcast_on", "sensor.indoor_call_state", "switch.indoor_door_1_relay"]).sorted()
-        let c = try #require(DoorbellConfig.detect(ids: ids, attributes: { _ in [:] }, device: { _ in nil }))
-        #expect(c.signal == "sensor.main_door_call_state")
-        #expect(c.unlock == "switch.main_door_door_relay_0")
-        #expect(c.answer == "button.indoor_answer_call")
-        #expect(c.hangup == "button.indoor_hangup_call")
-        #expect(c.hangUpOnAnswer == true)
-        #expect(DoorbellConfig(payload: c.payload) == c)
-    }
-
     @Test func savedSetupWithoutTheNewFieldStillLoads() throws {
         let old = #"{"name":"Kapu","signal":"sensor.main_door_call_state","answer":"button.a"}"#
         let c = try JSONDecoder().decode(DoorbellConfig.self, from: Data(old.utf8))
         #expect(c.hangUpOnAnswer == nil)
         #expect(c.answer == "button.a")
-    }
-
-    @Test func redetectKeepsTheUsersPicks() {
-        let saved = DoorbellConfig(name: "Kapu", signal: "sensor.main_door_call_state", camera: "camera.kapu",
-                                   answer: "button.main_door_answer_call_2", go2rtcStream: "kapu")
-        let detected = DoorbellConfig(name: "Bejárati ajtó", signal: "sensor.main_door_call_state", answer: "button.indoor_reject_call")
-        let n = saved.redetected(detected)
-        #expect(n.answer == "button.indoor_reject_call")
-        #expect(n.camera == "camera.kapu")
-        #expect(n.go2rtcStream == "kapu")
-        #expect(n.name == "Kapu")
-    }
-
-    @Test func detectsADoorbellEventWithItsDevice() throws {
-        let ids = ["event.front_doorbell", "camera.front", "lock.front", "camera.garden", "event.other"]
-        let devices = ["event.front_doorbell": "d1", "camera.front": "d1", "lock.front": "d1", "camera.garden": "d2"]
-        let c = try #require(DoorbellConfig.detect(ids: ids, attributes: { id in
-            id == "event.front_doorbell" ? ["device_class": "doorbell", "friendly_name": "Front door"] : [:]
-        }, device: { devices[$0] }))
-        #expect(c.signal == "event.front_doorbell")
-        #expect(c.camera == "camera.front")
-        #expect(c.unlock == "lock.front")
-        #expect(c.signalKind == .event)
-        #expect(!c.hasEndSignal)
-        #expect(c.unlockService! == ("lock", "unlock"))
-    }
-
-    @Test func nothingToDetect() {
-        #expect(DoorbellConfig.detect(ids: ["sensor.a", "event.b"], attributes: { _ in [:] }, device: { _ in nil }) == nil)
     }
 
     @Test func ringsAndEnds() {
@@ -116,29 +56,8 @@ import Testing
         #expect(DoorbellVoIP.call(from: ["aps": ["alert": "x"]]) == nil)
     }
 
-    @Test func automationRingsTheDevices() throws {
-        let c = DoorbellConfig(name: "Bejárat", signal: "sensor.main_door_call_state", ringValue: "ringing", camera: "camera.kapu")
-        let a = DoorbellAutomation.build(c, services: ["mobile_app_lilla_iphone_homatic", "mobile_app_istvan_iphone_homatic"],
-                                         message: "Csengetnek")
-        #expect(a["id"]?.string == "homatic_doorbell_sensor_main_door_call_state")
-        #expect(a["triggers"]?[0]?["entity_id"]?.string == "sensor.main_door_call_state")
-        #expect(a["triggers"]?[0]?["to"]?.string == "ringing")
-        #expect(DoorbellAutomation.services(in: a) == ["mobile_app_istvan_iphone_homatic", "mobile_app_lilla_iphone_homatic"])
-        let call = try #require(a["actions"]?[0]?["data"]?["data"]?["homatic_call"])
-        #expect(call["id"]?.string == DoorbellAutomation.idTemplate)
-        #expect(call["camera"]?.string == "camera.kapu")
-        #expect(a["actions"]?[0]?["data"]?["title"]?.string == "Bejárat")
-        #expect(a["actions"]?[0]?["data"]?["data"]?["ttl"]?.int == 0)
-    }
-
-    @Test func eventAutomationSkipsReconnects() {
-        let a = DoorbellAutomation.build(DoorbellConfig(name: "Kapu", signal: "event.front_doorbell"), services: ["x"])
-        #expect(a["triggers"]?[0]?["not_from"]?.array?.count == 2)
-        #expect(a["triggers"]?[0]?["to"] == nil)
-    }
-
-    @Test func ringIDMatchesTheAutomation() {
-        // `{{ as_timestamp(trigger.to_state.last_changed) | int }}`: whole seconds.
+    @Test func ringIDMatchesTheIntegration() {
+        // The Homatic integration's ring id: `last_changed` in whole seconds.
         #expect(DoorbellWatcher.ringID(Date(timeIntervalSince1970: 1_767_261_346.515)) == "1767261346")
     }
 
@@ -205,18 +124,17 @@ import Testing
         #expect(await DoorbellIntegration.fetch({ _ in throw HAError.timeout }, webhookID: nil) == .failed)
     }
 
-    @Test func integrationBeatsTheLocalSetup() {
+    @Test func doorbellsOnlyFromTheIntegration() {
         let server = "unit-test-doorbell"
         let i = DoorbellIntegration()
-        DoorbellConfig.save(DoorbellConfig(name: "Helyi", signal: "event.local"), server: server)
-        defer { DoorbellConfig.save(nil, server: server); i.set(nil, server: server) }
-        #expect(i.configs(server: server).map(\.signal) == ["event.local"])
+        defer { i.set(nil, server: server) }
+        #expect(i.configs(server: server).isEmpty)
         i.set(DoorbellRemote(doorbells: [DoorbellConfig(name: "HA", signal: "sensor.main_door_call_state")]), server: server)
         #expect(i.configs(server: server).map(\.name) == ["HA"])
         // Kept for the next launch.
         #expect(DoorbellIntegration().configs(server: server).map(\.name) == ["HA"])
         i.set(nil, server: server)
-        #expect(i.configs(server: server).map(\.signal) == ["event.local"])
+        #expect(i.configs(server: server).isEmpty)
     }
 
     @Test func homaticDevicesParse() {

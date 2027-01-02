@@ -24,12 +24,10 @@ struct ProfileStory {
         case kioskDashboard
         /// The doorbell's call screen.
         case doorbellCall(DoorbellStory)
-        /// Profile → Doorbell; nil preset config: nothing detected.
-        case doorbellSettings(found: Bool, admin: Bool)
-        /// Profile → Doorbell set up in the Homatic integration (HA): read-only, ringing through HA.
+        /// Profile → Doorbell with the Homatic integration: this device's switches, ringing through HA.
         case doorbellIntegration(admin: Bool)
-        /// Profile → Doorbell → a searchable entity list (the door opener).
-        case doorbellEntities
+        /// Profile → Doorbell without the Homatic integration.
+        case doorbellMissing
     }
 
     /// One moment of a doorbell call.
@@ -47,13 +45,6 @@ struct ProfileStory {
                                          camera: "camera.kapu", unlock: "switch.main_door_door_relay_0",
                                          answer: "button.main_door_answer_call_2", hangup: "button.main_door_hangup_call_2",
                                          go2rtcStream: "kapu")
-
-    static let ringDevices: [DoorbellSettingsView.RingDevice] = [
-        .init(name: "Isti’s iPhone", service: "mobile_app_isti_s_iphone_homatic"),
-        .init(name: "Kiosk’s iPad", service: "mobile_app_kiosk_s_ipad_homatic"),
-        .init(name: "Lilla’s iPhone", service: "mobile_app_lilla_s_iphone_homatic"),
-        .init(name: "Lilla’s Pixel", service: "mobile_app_lilla_s_pixel_homatic"),
-    ]
 
     /// The doorbell as the Homatic integration hands it over, and its device list.
     static let remoteDoorbell: DoorbellRemote = {
@@ -179,22 +170,15 @@ struct ProfileStory {
         doorbellCall("Hívás – nyitás hiba", .init(phase: .active, unlock: .failed("Entity not found"))),
         doorbellCall("Hívás – kinyitva", .init(phase: .ended, unlock: .done)),
         doorbellCall("Hívás – kamera nélkül", .init(canTalk: nil, camera: false)),
-        Story(group: "Kaputelefon", title: "Beállítások", config: [:], variants: [Story.Variant(name: "alap", states: doorbellStates)],
-              kind: .profile(ProfileStory(screen: .doorbellSettings(found: true, admin: true), height: 1600))),
-        Story(group: "Kaputelefon", title: "Beállítások – nem admin", config: [:],
-              variants: [Story.Variant(name: "alap", states: doorbellStates)],
-              kind: .profile(ProfileStory(screen: .doorbellSettings(found: true, admin: false), height: 1300))),
         Story(group: "Kaputelefon", title: "Beállítások – HA-ból (admin)", config: [:],
               variants: [Story.Variant(name: "alap", states: doorbellStates)],
               kind: .profile(ProfileStory(screen: .doorbellIntegration(admin: true), height: 1300))),
         Story(group: "Kaputelefon", title: "Beállítások – HA-ból (nem admin)", config: [:],
               variants: [Story.Variant(name: "alap", states: doorbellStates)],
               kind: .profile(ProfileStory(screen: .doorbellIntegration(admin: false), height: 1000))),
-        Story(group: "Kaputelefon", title: "Entitás választó", config: [:], variants: [Story.Variant(name: "alap", states: doorbellStates)],
-              kind: .profile(ProfileStory(screen: .doorbellEntities, height: 500))),
-        Story(group: "Kaputelefon", title: "Beállítások – nincs kaputelefon", config: [:],
+        Story(group: "Kaputelefon", title: "Beállítások – nincs integráció", config: [:],
               variants: [Story.Variant(name: "alap", states: [:])],
-              kind: .profile(ProfileStory(screen: .doorbellSettings(found: false, admin: true), height: 400))),
+              kind: .profile(ProfileStory(screen: .doorbellMissing, height: 600))),
         Story(group: "Betöltés", title: "Betöltés", config: [:], variants: [Story.Variant(name: "alap", states: [:])],
               kind: .loading(height: 500)),
         Story(group: "Kapcsolat", title: "Kapcsolódás", config: [:], variants: [Story.Variant(name: "alap", states: [:])],
@@ -339,17 +323,11 @@ struct ProfileStoryScreen: View {
                 KioskSettingsView(preset: .init(enabled: true, authAvailable: passcode))
             case .kioskEntities: KioskEntitiesView(preset: Array(ProfileStory.kioskEntities.prefix(4)))
             case .screensaver, .kioskDashboard, .doorbellCall: EmptyView()
-            case .doorbellEntities:
-                EntityChoiceList(title: "Opens the door", ids: ["button.main_door_answer_call_2", "button.main_door_hangup_call_2",
-                                                                "switch.main_door_door_relay_0"],
-                                 selection: .constant("switch.main_door_door_relay_0"))
             case .doorbellIntegration(let admin):
                 DoorbellSettingsView(preset: .init(admin: admin, remote: ProfileStory.remoteDoorbell,
                                                    homaticDevices: admin ? ProfileStory.homaticDevices : []))
-            case .doorbellSettings(let found, let admin):
-                DoorbellSettingsView(preset: .init(config: found ? ProfileStory.doorbell : nil, admin: admin,
-                                                   devices: admin ? ProfileStory.ringDevices : [],
-                                                   ringing: ["mobile_app_isti_s_iphone_homatic", "mobile_app_lilla_s_iphone_homatic"]))
+            case .doorbellMissing:
+                DoorbellSettingsView(preset: .init(admin: true))
             case .main:
                 ProfileView(others: ProfileStory.others, onSignOut: {})
                     .scrollContentBackground(.hidden)

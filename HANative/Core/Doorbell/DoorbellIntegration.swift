@@ -1,8 +1,8 @@
 import Foundation
 
 /// The Homatic integration in Home Assistant (homatic-community/ha-integration): the doorbells are set up there once
-/// for every device, and HA itself rings the devices on its list – no automation written by the app, no admin needed.
-/// Without it (`unknown_command`) each device keeps its own setup (`DoorbellConfig.load`) and `DoorbellAutomation`.
+/// for every device, and HA itself rings the devices on its list. Without it (`unknown_command`) there's no doorbell
+/// in the app: Profile → Doorbell points to the integration.
 struct DoorbellRemote: Codable, Equatable, Sendable {
     var doorbells: [DoorbellConfig]
     /// This device in HA (found by its webhook id); nil: not registered (notifications and location off).
@@ -80,19 +80,22 @@ final class DoorbellIntegration {
         return r
     }
 
-    /// The doorbells this device reacts to: the integration's, else the one set up on this device.
-    func configs(server: String) -> [DoorbellConfig] {
-        if let r = remote(server: server) { return r.doorbells }
-        return DoorbellConfig.load(server: server).map { [$0] } ?? []
-    }
+    /// The doorbells this device reacts to (none without the integration).
+    func configs(server: String) -> [DoorbellConfig] { remote(server: server)?.doorbells ?? [] }
 
-    /// Asks HA. `unknown_command`: no integration – back to this device's own setup. Any other failure keeps what
-    /// was known (a reconnect mustn't switch a kiosk back to a setup it never had).
+    /// The servers that answered this launch (integration or not): until then Profile → Doorbell waits instead of
+    /// pointing to the integration.
+    private(set) var asked: Set<String> = []
+
+    /// Asks HA. `unknown_command`: no integration. Any other failure keeps what was known (a reconnect mustn't switch
+    /// a kiosk's doorbell off).
     func refresh(_ store: HAStore) async {
         let server = store.credentials.auth.id
+        // The per-device setup of app versions before the integration (build 43 and older).
+        UserDefaults.standard.removeObject(forKey: "doorbell_config.\(server)")
         switch await Self.fetch({ try await store.connection.command($0) }, webhookID: PushManager.shared.registration?.webhookID) {
-        case .integration(let r): set(r, server: server)
-        case .none: set(nil, server: server)
+        case .integration(let r): set(r, server: server); asked.insert(server)
+        case .none: set(nil, server: server); asked.insert(server)
         case .failed: break
         }
     }

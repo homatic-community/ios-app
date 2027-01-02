@@ -9511,6 +9511,46 @@
           }
         }
       }
+    },
+    "Homatic integration" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homatic integráció"
+          }
+        }
+      }
+    },
+    "Needs the Homatic integration" : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homatic integráció kell hozzá"
+          }
+        }
+      }
+    },
+    "Doorbells are set up in Home Assistant, once for every device. Add the Homatic integration (custom repository homatic-community/ha-integration), then add your doorbell there." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A kaputelefont a Home Assistantban kell beállítani, egyszer, minden eszközre. Add hozzá a Homatic integrációt (custom repository: homatic-community/ha-integration), és ott vedd fel a kaputelefont."
+          }
+        }
+      }
+    },
+    "Doorbells are set up in Home Assistant, once for every device. Ask an admin to add the Homatic integration." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A kaputelefont a Home Assistantban kell beállítani, egyszer, minden eszközre. Kérd meg az egyik admint, hogy adja hozzá a Homatic integrációt."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
