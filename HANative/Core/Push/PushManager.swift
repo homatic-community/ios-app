@@ -70,6 +70,7 @@ final class PushManager {
             error = String(localized: "Notifications don't work in Debug builds – install the TestFlight build.")
             return
         }
+        if !userName.isEmpty { self.userName = userName }
         error = nil
         busy = true; defer { busy = false }
         do {
@@ -83,7 +84,7 @@ final class PushManager {
             let token = PushRegistration.token(try await deviceToken(), voip: voipToken)
             if var r = registration {
                 do {
-                    try await updateRegistration(r.webhookID, token: token)
+                    try await updateRegistration(&r, token: token)
                     r.pushToken = token
                     r.save()
                     registration = r
@@ -115,7 +116,8 @@ final class PushManager {
         r.save()
         registration = r
         Task {
-            do { try await updateRegistration(r.webhookID, token: nil) } catch {
+            var r = r
+            do { try await updateRegistration(&r, token: nil); r.save() } catch {
                 log.error("dropping the push token failed: \(error.localizedDescription, privacy: .public)")
             }
         }
@@ -150,10 +152,14 @@ final class PushManager {
     /// Kiosk mode on: the registration (made without APNs if there is none), told once per launch that this device
     /// listens on the local push channel – a registration from before kiosk mode doesn't say so yet.
     func kioskStarted(userName: String, userID: String?) async throws -> PushRegistration {
+        if !userName.isEmpty { self.userName = userName }
         let r = try await ensureRegistration(userName: userName, userID: userID)
         if !channelAnnounced {
             do {
-                try await updateRegistration(r.webhookID, token: r.pushToken)
+                var r = r
+                try await updateRegistration(&r, token: r.pushToken)
+                r.save()
+                registration = r
                 channelAnnounced = true
             } catch HAQuickClient.Failure.http(410, _) {
                 registrationGone()
@@ -223,7 +229,7 @@ final class PushManager {
                 try? await Task.sleep(for: .seconds(delay))
                 guard var r = registration, r.pushToken != nil, r.pushToken != t || !versionAnnounced else { return }
                 do {
-                    try await updateRegistration(r.webhookID, token: t)
+                    try await updateRegistration(&r, token: t)
                     r.pushToken = t
                     r.save()
                     registration = r
@@ -270,21 +276,53 @@ final class PushManager {
         body["supports_encryption"] = .bool(false)
         let reply = try await HAQuickClient.post("api/mobile_app/registrations", .object(body))
         guard let id = reply["webhook_id"]?.string else { throw HAError.server("mobile_app: no webhook_id") }
-        return PushRegistration(webhookID: id, pushToken: token, service: PushRegistration.service(deviceName: name), userID: userID)
+        return PushRegistration(webhookID: id, pushToken: token, service: PushRegistration.service(deviceName: name), userID: userID,
+                                deviceName: name)
     }
 
     /// HA answers with the updated registration. A webhook it doesn't know (the device was deleted in HA) still gets
     /// 200, but with an empty body – treated like a 410, or the app would keep "updating" a registration that's gone.
-    private func updateRegistration(_ webhookID: String, token: String?) async throws {
-        let reply = try await HAQuickClient.post("api/webhook/\(webhookID)",
-                                                 .object(["type": .string("update_registration"), "data": .object(deviceInfo(token))]))
-        guard reply["app_id"] != nil || reply["device_name"] != nil else {
+    /// `{}` is something else: HA refused the payload (its schema) – an error, never a reason to forget the device.
+    /// HA requires the device name with every update (the same one, or it renames the device and its `notify`
+    /// service): the registration keeps it; one from before that is named again like at registration.
+    private func updateRegistration(_ r: inout PushRegistration, token: String?) async throws {
+        guard let name = r.deviceName ?? userName.map({ PushRegistration.deviceName(user: $0, model: UIDevice.current.model) }) else {
+            throw HAError.server("update_registration: the device name isn't known yet")
+        }
+        let reply = try await HAQuickClient.post("api/webhook/\(r.webhookID)",
+                                                 .object(["type": "update_registration",
+                                                          "data": .object(Self.updateData(deviceInfo(token), deviceName: name))]))
+        switch Self.updateReply(reply) {
+        case .gone:
             log.notice("update_registration: empty answer – the registration is gone in HA")
             throw HAQuickClient.Failure.http(410, nil)
+        case .refused:
+            log.error("update_registration: HA refused the payload")
+            throw HAError.server("update_registration refused")
+        case .updated(let confirmed):
+            r.deviceName = confirmed ?? name
         }
         UserDefaults.standard.set(Self.appVersion, forKey: Self.announcedVersionKey)
         log.notice("update_registration: HA has the token (voip: \(PushRegistration.hasVoIP(token)))")
     }
+
+    enum UpdateReply: Equatable { case updated(deviceName: String?), gone, refused }
+
+    /// What HA's answer to `update_registration` means (`.null`: empty body – the webhook is unknown).
+    nonisolated static func updateReply(_ reply: JSON) -> UpdateReply {
+        if reply["app_id"] != nil || reply["device_name"] != nil { return .updated(deviceName: reply["device_name"]?.string) }
+        if reply == .null { return .gone }
+        return .refused
+    }
+
+    nonisolated static func updateData(_ info: [String: JSON], deviceName: String) -> [String: JSON] {
+        var d = info
+        d["device_name"] = .string(deviceName)
+        return d
+    }
+
+    /// The HA user's name (`HAStore` sets it once signed in): names a registration from before the name was kept.
+    var userName: String?
 
     /// The app version HA was last told (update_registration carries it): a new version tells HA again even with the
     /// same token, so HA's device info – and the PushKit part of the token – can't stay behind.

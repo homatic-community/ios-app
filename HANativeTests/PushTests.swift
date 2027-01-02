@@ -78,4 +78,29 @@ import UserNotifications
     @Test func pushTokenCarriesEnvironment() {
         #expect(PushRegistration.token(Data([0x0a, 0xff])) == "sandbox:0aff")
     }
+
+    // MARK: - update_registration
+
+    @Test func updateCarriesTheDeviceName() {
+        // HA's schema requires device_name: without it the answer is `{}` and nothing is updated.
+        let d = PushManager.updateData(["app_version": "0.2.0", "model": "iPhone"], deviceName: "Isti’s iPhone Homatic")
+        #expect(d["device_name"]?.string == "Isti’s iPhone Homatic")
+        #expect(d["app_version"]?.string == "0.2.0")
+    }
+
+    @Test func updateReplies() {
+        #expect(PushManager.updateReply(["app_id": "com.istvanmakary.homatic", "device_name": "Isti’s iPhone Homatic"])
+                == .updated(deviceName: "Isti’s iPhone Homatic"))
+        // Unknown webhook (deleted in HA): 200 with an empty body.
+        #expect(PushManager.updateReply(.null) == .gone)
+        // `{}`: HA refused the payload – not a reason to forget the device.
+        #expect(PushManager.updateReply(.object([:])) == .refused)
+    }
+
+    @Test func oldRegistrationsDecodeWithoutADeviceName() throws {
+        let old = #"{"webhookID":"w","pushToken":"prod:00","service":"mobile_app_x"}"#
+        let r = try JSONDecoder().decode(PushRegistration.self, from: Data(old.utf8))
+        #expect(r.deviceName == nil)
+        #expect(r.pushToken == "prod:00")
+    }
 }

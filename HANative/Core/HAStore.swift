@@ -262,6 +262,7 @@ final class HAStore {
         isAdmin = u["is_admin"]?.bool ?? false
         isOwner = u["is_owner"]?.bool ?? false
         userName = u["name"]?.string ?? ""
+        PushManager.shared.userName = userName
         userID = u["id"]?.string
     }
 

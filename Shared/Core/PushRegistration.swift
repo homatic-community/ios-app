@@ -12,6 +12,8 @@ struct PushRegistration: Codable, Equatable {
     var service: String
     /// The HA user it was made for (nil: made before this was kept). HA lets only that user open its push channel.
     var userID: String? = nil
+    /// The device name HA knows it by (nil: registered before it was kept). Sent with every update – HA requires it.
+    var deviceName: String? = nil
 
     /// Still this user's (or can't tell: no user given, or made before the user was kept).
     func belongs(to user: String?) -> Bool { user == nil || userID == nil || userID == user }
