@@ -175,7 +175,8 @@ final class HACameraSignaling: DoorbellSignaling {
 
 /// A go2rtc stream: the go2rtc WebSocket API (`webrtc/offer` / `webrtc/answer` / `webrtc/candidate`), reached through
 /// Home Assistant – no port opened, also away from home (Nabu Casa). go2rtc talks to e.g. Hikvision ISAPI two-way
-/// audio, so the microphone works. Two ways in, the first that exists:
+/// audio, so the microphone works. Three ways in, the first that exists:
+/// - the Homatic integration's proxy `/api/homatic/go2rtc/ws?src=<stream>` (a doorbell's own stream) – any HA user;
 /// - the WebRTC Camera integration (AlexxIT) proxy `/api/webrtc/ws?url=<stream>` with a signed path – any HA user;
 /// - the go2rtc add-on's ingress (`<ingress_url>api/ws?src=<stream>` with an ingress session) – admin users only.
 @MainActor
@@ -190,7 +191,8 @@ final class Go2RTCSignaling: DoorbellSignaling {
 
     init(stream: String) { self.stream = stream }
 
-    /// The WebRTC Camera proxy if it's installed, else the add-on (slug containing "go2rtc"), its ingress URL and a session.
+    /// The Homatic or the WebRTC Camera proxy if one is there, else the add-on (slug containing "go2rtc"), its ingress
+    /// URL and a session.
     func prepare(camera: String?) async throws {
         try await socket.open()
         guard let base = socket.base else { throw HAError.notConnected }
@@ -198,7 +200,12 @@ final class Go2RTCSignaling: DoorbellSignaling {
             iceServers = DoorbellMedia.iceServers(cfg["configuration"]?["iceServers"])
         }
         if iceServers.isEmpty { iceServers = [RTCIceServer(urlStrings: ["stun:stun.cloudflare.com:3478"])] }
-        if let proxy = await webRTCCameraProxy(base) {
+        if let proxy = await signedProxy(base, path: "/api/homatic/go2rtc/ws", query: "src") {
+            url = proxy
+            log.notice("doorbell media: go2rtc through the Homatic integration")
+            return
+        }
+        if let proxy = await signedProxy(base, path: "/api/webrtc/ws", query: "url") {
             url = proxy
             log.notice("doorbell media: go2rtc through the WebRTC Camera integration")
             return
@@ -219,11 +226,12 @@ final class Go2RTCSignaling: DoorbellSignaling {
         log.notice("doorbell media: go2rtc through the add-on's ingress")
     }
 
-    /// The integration's signed WebSocket URL, if it answers (a plain GET without the upgrade is refused by it, but
-    /// isn't a 404). Signed like the integration's own card does: HA signs the path, only `authSig` is taken.
-    private func webRTCCameraProxy(_ base: URL) async -> URL? {
-        let query = "url=" + (stream.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? stream)
-        let path = "/api/webrtc/ws?" + query
+    /// An integration's signed WebSocket URL, if it answers (a plain GET without the upgrade is refused by it, but
+    /// isn't a 404 – neither is a missing integration, nor, for Homatic, another stream than a doorbell's). Signed like
+    /// the WebRTC Camera card does: HA signs the path, only `authSig` is taken.
+    private func signedProxy(_ base: URL, path endpoint: String, query name: String) async -> URL? {
+        let query = name + "=" + (stream.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? stream)
+        let path = endpoint + "?" + query
         guard let signed = try? await socket.command(["type": "auth/sign_path", "path": .string(path), "expires": 300])["path"]?.string,
               let sig = signed.split(separator: "&").last(where: { $0.hasPrefix("authSig=") }) ?? signed.split(separator: "?").last(where: { $0.hasPrefix("authSig=") }),
               let probe = URL(string: base.absoluteString.trimmingCharacters(in: CharacterSet(charactersIn: "/")) + path + "&" + sig)
