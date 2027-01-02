@@ -5,20 +5,9 @@ import Foundation
 /// in the app: Profile → Doorbell points to the integration.
 struct DoorbellRemote: Codable, Equatable, Sendable {
     var doorbells: [DoorbellConfig]
-    /// This device in HA (found by its webhook id); nil: not registered (notifications and location off).
-    var device: Device?
 
-    struct Device: Codable, Equatable, Sendable {
-        var id: String
-        var name: String
-        var service: String
-        /// Rings with the app closed.
-        var ring: Bool
-    }
-
-    init(doorbells: [DoorbellConfig], device: Device? = nil) {
+    init(doorbells: [DoorbellConfig]) {
         self.doorbells = doorbells
-        self.device = device
     }
 
     /// `homatic/doorbells`' result.
@@ -29,39 +18,7 @@ struct DoorbellRemote: Codable, Equatable, Sendable {
             c?.id = d["id"]?.string
             return c
         }
-        if let d = j["device"], let id = d["id"]?.string {
-            device = Device(id: id, name: d["name"]?.string ?? "", service: d["service"]?.string ?? "", ring: d["ring"]?.bool ?? false)
-        }
     }
-}
-
-/// One Homatic device in HA (`homatic/devices`, admins only).
-struct HomaticDevice: Equatable, Hashable, Sendable {
-    var id: String
-    var name: String
-    var service: String
-    var user: String?
-    var ring: Bool
-    /// `no_push`, `no_voip`, `old_app`: why it can't ring with the app closed.
-    var problems: [String] = []
-
-    init(id: String, name: String, service: String, user: String? = nil, ring: Bool, problems: [String] = []) {
-        self.id = id
-        self.name = name
-        self.service = service
-        self.user = user
-        self.ring = ring
-        self.problems = problems
-    }
-
-    init?(_ j: JSON) {
-        guard let id = j["id"]?.string else { return nil }
-        self.init(id: id, name: (j["name"]?.string ?? "").replacingOccurrences(of: " Homatic", with: ""),
-                  service: j["service"]?.string ?? "", user: j["user"]?.string, ring: j["ring"]?.bool ?? false,
-                  problems: j["problems"]?.array?.compactMap(\.string) ?? [])
-    }
-
-    static func list(_ result: JSON) -> [HomaticDevice] { result["devices"]?.array?.compactMap(HomaticDevice.init) ?? [] }
 }
 
 /// Where this device's doorbells come from, per server: asked at every connect, kept for the next launch (the watcher
@@ -93,7 +50,7 @@ final class DoorbellIntegration {
         let server = store.credentials.auth.id
         // The per-device setup of app versions before the integration (build 43 and older).
         UserDefaults.standard.removeObject(forKey: "doorbell_config.\(server)")
-        switch await Self.fetch({ try await store.connection.command($0) }, webhookID: PushManager.shared.registration?.webhookID) {
+        switch await Self.fetch({ try await store.connection.command($0) }) {
         case .integration(let r): set(r, server: server); asked.insert(server)
         case .none: set(nil, server: server); asked.insert(server)
         case .failed: break
@@ -108,32 +65,15 @@ final class DoorbellIntegration {
 
     enum Fetched: Equatable { case integration(DoorbellRemote), none, failed }
 
-    static func fetch(_ send: (JSON) async throws -> JSON, webhookID: String?) async -> Fetched {
-        var msg: [String: JSON] = ["type": "homatic/doorbells"]
-        if let webhookID { msg["webhook_id"] = .string(webhookID) }
+    static func fetch(_ send: (JSON) async throws -> JSON) async -> Fetched {
         do {
-            guard let r = DoorbellRemote(result: try await send(.object(msg))) else { return .failed }
+            guard let r = DoorbellRemote(result: try await send(["type": "homatic/doorbells"])) else { return .failed }
             return .integration(r)
         } catch HAError.unknownCommand {
             return .none
         } catch {
             return .failed
         }
-    }
-
-    /// Rings `device` (a `mobile_app` entry id) with the app closed, or stops: one's own device for anyone, any for admins.
-    func setRing(_ device: String, _ on: Bool, store: HAStore) async throws {
-        _ = try await store.connection.command(["type": "homatic/doorbell/ring", "device": .string(device), "enabled": .bool(on)])
-        let server = store.credentials.auth.id
-        if var r = remote(server: server), r.device?.id == device {
-            r.device?.ring = on
-            set(r, server: server)
-        }
-    }
-
-    /// Every Homatic device (admins).
-    func devices(store: HAStore) async throws -> [HomaticDevice] {
-        HomaticDevice.list(try await store.connection.command(["type": "homatic/devices"]))
     }
 
     private static func key(server: String) -> String { "doorbell_remote.\(server)" }

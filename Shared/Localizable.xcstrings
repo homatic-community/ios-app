@@ -9551,6 +9551,16 @@
           }
         }
       }
+    },
+    "Set up in Home Assistant (Homatic integration), the same on every device – also which devices ring with the app closed. Test ring rings only here; the door isn't opened unless you tap Open door." : {
+      "localizations" : {
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Home Assistantban van beállítva (Homatic integráció), minden eszközön ugyanígy – az is, hogy mely eszközök csengetnek zárt appnál. A próbacsengetés csak itt csenget; az ajtó csak akkor nyílik, ha megnyomod a Nyitás gombot."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -24,7 +24,7 @@ struct ProfileStory {
         case kioskDashboard
         /// The doorbell's call screen.
         case doorbellCall(DoorbellStory)
-        /// Profile → Doorbell with the Homatic integration: this device's switches, ringing through HA.
+        /// Profile → Doorbell with the Homatic integration: this device's switch and test ring.
         case doorbellIntegration(admin: Bool)
         /// Profile → Doorbell without the Homatic integration.
         case doorbellMissing
@@ -46,21 +46,12 @@ struct ProfileStory {
                                          answer: "button.main_door_answer_call_2", hangup: "button.main_door_hangup_call_2",
                                          go2rtcStream: "kapu")
 
-    /// The doorbell as the Homatic integration hands it over, and its device list.
+    /// The doorbell as the Homatic integration hands it over.
     static let remoteDoorbell: DoorbellRemote = {
         var c = doorbell
         c.id = "01SUB"
-        return DoorbellRemote(doorbells: [c], device: .init(id: "dev-isti", name: "Isti’s iPhone Homatic",
-                                                             service: "mobile_app_isti_s_iphone_homatic", ring: true))
+        return DoorbellRemote(doorbells: [c])
     }()
-
-    static let homaticDevices: [HomaticDevice] = [
-        .init(id: "dev-isti", name: "Isti’s iPhone", service: "mobile_app_isti_s_iphone_homatic", user: "Isti", ring: true),
-        .init(id: "dev-kiosk", name: "Kiosk’s iPad", service: "mobile_app_kiosk_s_ipad_homatic", user: "Kiosk", ring: true),
-        .init(id: "dev-lilla", name: "Lilla’s iPhone", service: "mobile_app_lilla_s_iphone_homatic", user: "Lilla", ring: true,
-              problems: ["no_voip"]),
-        .init(id: "dev-pixel", name: "Lilla’s Pixel", service: "mobile_app_lilla_s_pixel_homatic", user: "Lilla", ring: false),
-    ]
 
     static let doorbellStates: [String: JSON] = [
         "camera.kapu": ["s": "idle", "a": ["friendly_name": "Kapu kamera", "entity_picture": "/api/camera_proxy/camera.kapu?token=x"]],
@@ -172,10 +163,10 @@ struct ProfileStory {
         doorbellCall("Hívás – kamera nélkül", .init(canTalk: nil, camera: false)),
         Story(group: "Kaputelefon", title: "Beállítások – HA-ból (admin)", config: [:],
               variants: [Story.Variant(name: "alap", states: doorbellStates)],
-              kind: .profile(ProfileStory(screen: .doorbellIntegration(admin: true), height: 1300))),
+              kind: .profile(ProfileStory(screen: .doorbellIntegration(admin: true), height: 600))),
         Story(group: "Kaputelefon", title: "Beállítások – HA-ból (nem admin)", config: [:],
               variants: [Story.Variant(name: "alap", states: doorbellStates)],
-              kind: .profile(ProfileStory(screen: .doorbellIntegration(admin: false), height: 1000))),
+              kind: .profile(ProfileStory(screen: .doorbellIntegration(admin: false), height: 600))),
         Story(group: "Kaputelefon", title: "Beállítások – nincs integráció", config: [:],
               variants: [Story.Variant(name: "alap", states: [:])],
               kind: .profile(ProfileStory(screen: .doorbellMissing, height: 600))),
@@ -324,8 +315,7 @@ struct ProfileStoryScreen: View {
             case .kioskEntities: KioskEntitiesView(preset: Array(ProfileStory.kioskEntities.prefix(4)))
             case .screensaver, .kioskDashboard, .doorbellCall: EmptyView()
             case .doorbellIntegration(let admin):
-                DoorbellSettingsView(preset: .init(admin: admin, remote: ProfileStory.remoteDoorbell,
-                                                   homaticDevices: admin ? ProfileStory.homaticDevices : []))
+                DoorbellSettingsView(preset: .init(admin: admin, remote: ProfileStory.remoteDoorbell))
             case .doorbellMissing:
                 DoorbellSettingsView(preset: .init(admin: true))
             case .main:
